@@ -1,5 +1,19 @@
 # Changes
 
+## 2027.3.0 (2026-12-14)
+
+Alignment with the Data Science track: this course now owns privacy-preserving linkage, late data and backfills at scale, change data capture at scale, synthetic data and budgets over many releases.
+
+- Changed: day 1, session 3 is now "Privacy-preserving linkage across producers": `separation`, `bloom-encoding`, `dice-threshold`, `link-ids`, `frequency-attack`, `encodings-personal` and `check-linkage` replace `pseudonym-vs-anonymous`, `plain-hash-reversed` and `check-hash`. Lab 1.3 is now "Linkage without sharing identifiers" (`D1_3_privacy_linkage`), with record-level Bloom filters under a key the linkage unit never receives.
+- Changed: day 2, session 2 is now "Partitions, late data and backfills" (13 slides, from `late-rows` to `check-backfill`), with one recall slide on idempotent loads. Lab 2.2 is now "Late data and a backfill" (`D2_2_late_data_backfill`): partition pruning, a touched-partitions report, a rewrite per month, a resumable backfill and files no table registered.
+- Changed: day 2, session 3 is now "Change data capture at scale" (12 slides, from `discharge-question` to `check-cdc`), with one slide on table versions, vacuum and reproduction. Lab 2.3 is now "History from a change stream" (`D2_3_change_stream_history`): repeats, log order, deletes, a history table, an as-of query, reconciliation and a gap found by partition offsets. Type 2 slowly changing dimensions stay with DS-307.
+- Removed: `loads-run-twice`, `append-doubles`, `fingerprint`, `partition-overwrite`, `merge-on-key`, `proof-twice`, `change-log`, `check-idempotent`, `reproduce-question`, `table-formats`, `history-log`, `record-version`, `rebuild-identical`, `vacuum` and `check-history` (day 2), and the labs `D1_3_keyed_linkage`, `D2_2_idempotent_load` and `D2_3_table_snapshots`.
+- Added: `synthetic-terms`, `parent-then-children`, `utility-ladder`, `build-then-conclude` and `two-promises` (day 3), and `history-identifies`, `sequential`, `parallel`, `every-release` and `protect-what` (day 4). Counts by region are disjoint in people and use parallel composition; counts by hospital group are not (22% of patients visit two or three groups) and add up.
+- Fixed: `dp-recap` (day 4) now says what DS-309 covered and what is new here.
+- Changed: the data generator writes January deliveries with late and corrected rows, and a pharmacy change stream with repeats and one lost range of events.
+- Changed: prerequisites add DS-311 (and keep DS-309); outcomes LO1, LO2 and LO4 name the new linkage, late-data, change-capture and composition work. Three sources added (Debezium PostgreSQL connector, Apache Kafka design, Christen, Ranbaduge and Schnell 2020).
+- Added: 20 exam-style practice questions, one per session plus one more for day 1 session 3, day 2 sessions 2 and 3, and day 4 session 2. `q-d1-key-custody` and `q-d1-linkage-report` follow the new linkage session; `q-d2-written-not-found` moves to session 2 and `q-d2-capture-or-reload` to session 3. Option lengths of the older questions are evened out, so the key is no longer the longest option in most of them.
+
 ## 2027.2.0 (2026-11-24)
 
 - Added: `reload-or-capture` and `change-log` (day 2, session 2): choosing log-based change data capture or a full reload for a source copied often, with a simulated day of copies.
