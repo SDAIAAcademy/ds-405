@@ -146,7 +146,7 @@ Lab 2.1 · 25 min
 
 Rewrite an eager cleaning script as a lazy query over the partitioned lake and compare time, peak memory and the result.
 
-[D2_1_lazy_columnar.ipynb](https://sdaiaacademy.github.io/ds-405/labs/D2_1_lazy_columnar.ipynb)
+[D2_1_lazy_columnar.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_1_lazy_columnar.ipynb)
 
 - [ ] Run the eager script and measure it (5 min)
 - [ ] Read the lake's partitions and the query plan (5 min)
@@ -283,7 +283,7 @@ Lab 2.2 · 25 min
 
 Make the daily laboratory load idempotent and prove it by loading one day twice, including a day the producer delivered again with corrections.
 
-[D2_2_idempotent_load.ipynb](https://sdaiaacademy.github.io/ds-405/labs/D2_2_idempotent_load.ipynb)
+[D2_2_idempotent_load.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_2_idempotent_load.ipynb)
 
 - [ ] The append load and its duplicates (5 min)
 - [ ] A table fingerprint (4 min)
@@ -412,7 +412,7 @@ Lab 2.3 · 25 min
 
 Rebuild last month's analysis set from the table snapshot it was built on, prove it is identical, and measure what later corrections changed.
 
-[D2_3_table_snapshots.ipynb](https://sdaiaacademy.github.io/ds-405/labs/D2_3_table_snapshots.ipynb)
+[D2_3_table_snapshots.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_3_table_snapshots.ipynb)
 
 - [ ] Read the table's history (4 min)
 - [ ] The analysis run record (4 min)
@@ -504,7 +504,7 @@ Lab 2.4 · 25 min
 
 Run blocking rules per partition of the lake, quarantine what fails, emit lineage events, and trace a seeded defect to its producer and partition.
 
-[D2_4_gates_lineage.ipynb](https://sdaiaacademy.github.io/ds-405/labs/D2_4_gates_lineage.ipynb)
+[D2_4_gates_lineage.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_4_gates_lineage.ipynb)
 
 - [ ] Contract rules as per-partition gates (7 min)
 - [ ] Quarantine and publish the rest (5 min)

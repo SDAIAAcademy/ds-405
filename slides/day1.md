@@ -142,7 +142,7 @@ Lab 1.1 · 25 min
 
 Profile the encounter extracts of Sidra, Ufuq and Rawdah side by side and write a register of where schema, codes, units and identifiers disagree.
 
-[D1_1_profile_producers.ipynb](https://sdaiaacademy.github.io/ds-405/labs/D1_1_profile_producers.ipynb)
+[D1_1_profile_producers.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_1_profile_producers.ipynb)
 
 - [ ] Load the three extracts and compare their columns (5 min)
 - [ ] Match columns to the study's fields (5 min)
@@ -271,7 +271,7 @@ Lab 1.2 · 25 min
 
 Write the shared encounter contract in ODCS with code mappings, unit rules, quality rules and freshness, without AI assistance, and run it against all three extracts.
 
-[D1_2_shared_contract.ipynb](https://sdaiaacademy.github.io/ds-405/labs/D1_2_shared_contract.ipynb)
+[D1_2_shared_contract.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_2_shared_contract.ipynb)
 
 - [ ] Read the skeleton: schema, properties, SLA (4 min)
 - [ ] Add the code maps and unit rules for each producer (7 min)
@@ -375,7 +375,7 @@ Lab 1.3 · 25 min
 
 Reverse a plain hash by enumeration, then generate a keyed-hash linkage identifier at each producer after normalising identifiers, and measure the match rate against the planted truth.
 
-[D1_3_keyed_linkage.ipynb](https://sdaiaacademy.github.io/ds-405/labs/D1_3_keyed_linkage.ipynb)
+[D1_3_keyed_linkage.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_3_keyed_linkage.ipynb)
 
 - [ ] Reverse a plain hash of an identifier (5 min)
 - [ ] Normalise identifiers at each producer (7 min)
@@ -482,7 +482,7 @@ Lab 1.4 · 25 min
 
 Draft the consortium's change policy (what counts as breaking, notice periods, who approves) and test it on Ufuq's seeded version 2 extract.
 
-[D1_4_breaking_changes.ipynb](https://sdaiaacademy.github.io/ds-405/labs/D1_4_breaking_changes.ipynb)
+[D1_4_breaking_changes.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_4_breaking_changes.ipynb)
 
 - [ ] Draft the policy as data (6 min)
 - [ ] Diff the old and new extract (7 min)

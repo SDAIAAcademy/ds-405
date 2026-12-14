@@ -35,22 +35,22 @@ Slides: https://sdaiaacademy.github.io/ds-405/slides/day1.md
   - Profile several extracts of the same entity side by side
   - Classify each disagreement as schema, code, unit or identifier
   - Write a disagreement register that a contract can resolve
-  - [Lab 1.1: Profile three producers (25 min)](https://sdaiaacademy.github.io/ds-405/labs/D1_1_profile_producers.ipynb)
+  - [Lab 1.1: Profile three producers (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_1_profile_producers.ipynb)
 - **Session 2: One contract, three producers**
   - Write a data contract in ODCS v3.2.0 for an entity with several producers
   - Express code maps and unit conversions as contract clauses
   - Run the contract against every producer and read which clause failed
-  - [Lab 1.2: One contract for three producers (25 min)](https://sdaiaacademy.github.io/ds-405/labs/D1_2_shared_contract.ipynb)
+  - [Lab 1.2: One contract for three producers (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_2_shared_contract.ipynb)
 - **Session 3: Linking patients across producers**
   - Explain why a plain hash of a national identifier is not a pseudonym
   - Compute a keyed-hash linkage key at each producer after normalisation
   - Measure precision and recall of the linkage against a known truth
-  - [Lab 1.3: A keyed linkage identifier (25 min)](https://sdaiaacademy.github.io/ds-405/labs/D1_3_keyed_linkage.ipynb)
+  - [Lab 1.3: A keyed linkage identifier (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_3_keyed_linkage.ipynb)
 - **Session 4: Versions and breaking changes**
   - Classify schema and meaning changes as breaking or additive
   - Write a breaking-change policy with notice periods and approvers
   - Test the policy on a seeded producer change and decide the new version
-  - [Lab 1.4: A breaking-change policy, tested (25 min)](https://sdaiaacademy.github.io/ds-405/labs/D1_4_breaking_changes.ipynb)
+  - [Lab 1.4: A breaking-change policy, tested (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_4_breaking_changes.ipynb)
 
 ### Day 2: Prepare at scale
 
@@ -60,24 +60,24 @@ Slides: https://sdaiaacademy.github.io/ds-405/slides/day2.md
   - Explain projection and predicate pushdown into partitioned Parquet
   - Rewrite an eager cleaning script as a lazy query
   - Measure wall time and peak memory of both on the same data
-  - [Lab 2.1: From eager to lazy (25 min)](https://sdaiaacademy.github.io/ds-405/labs/D2_1_lazy_columnar.ipynb)
+  - [Lab 2.1: From eager to lazy (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_1_lazy_columnar.ipynb)
 - **Session 2: Incremental and idempotent loads**
   - Show that an append load is not idempotent
   - Make a daily load idempotent by partition overwrite or merge
   - Prove idempotence by loading one day twice and comparing table hashes
   - Choose log-based change data capture or a full reload for a source, from how often it is copied, how much changes and whether rows are deleted
-  - [Lab 2.2: Load one day twice (25 min)](https://sdaiaacademy.github.io/ds-405/labs/D2_2_idempotent_load.ipynb)
+  - [Lab 2.2: Load one day twice (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_2_idempotent_load.ipynb)
 - **Session 3: Tables with history**
   - Read an earlier version of a table by version number
   - Rebuild an analysis set exactly from the recorded version
   - Explain what retention and vacuuming do to time travel
   - Diagnose data that was written but is not found, and register it through the table or its catalog
-  - [Lab 2.3: Rebuild last month (25 min)](https://sdaiaacademy.github.io/ds-405/labs/D2_3_table_snapshots.ipynb)
+  - [Lab 2.3: Rebuild last month (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_3_table_snapshots.ipynb)
 - **Session 4: Gates and lineage at scale**
   - Run blocking rules per partition and quarantine the failures
   - Emit OpenLineage run events for every job run
   - Trace a defect in an output to its producer and partition
-  - [Lab 2.4: Gates and lineage per partition (25 min)](https://sdaiaacademy.github.io/ds-405/labs/D2_4_gates_lineage.ipynb)
+  - [Lab 2.4: Gates and lineage per partition (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_4_gates_lineage.ipynb)
 
 ### Day 3: Synthesise and attack
 
@@ -87,22 +87,22 @@ Slides: https://sdaiaacademy.github.io/ds-405/slides/day3.md
   - State what synthetic data can and cannot support
   - Compare synthetic data, a de-identified extract and a query service for a request
   - Record the residual risk of each option in a decision table
-  - [Lab 3.1: Four requests, three options (25 min)](https://sdaiaacademy.github.io/ds-405/labs/D3_1_choose_method.ipynb)
+  - [Lab 3.1: Four requests, three options (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D3_1_choose_method.ipynb)
 - **Session 2: Generating related tables**
   - Explain why tables generated separately break the parent-child relation
   - Fit a baseline generator and a conditional-tree generator to two related tables
   - Check referential integrity and child counts of the synthetic tables
-  - [Lab 3.2: Two generators for related tables (25 min)](https://sdaiaacademy.github.io/ds-405/labs/D3_2_relational_generators.ipynb)
+  - [Lab 3.2: Two generators for related tables (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D3_2_relational_generators.ipynb)
 - **Session 3: Utility is measured against the analysis**
   - Compute marginal and pairwise fidelity of a synthetic table
   - Score analytical utility by training on synthetic and testing on real data
   - Compare the study's key estimate on real and synthetic data
-  - [Lab 3.3: Train on synthetic, test on real (25 min)](https://sdaiaacademy.github.io/ds-405/labs/D3_3_synthetic_utility.ipynb)
+  - [Lab 3.3: Train on synthetic, test on real (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D3_3_synthetic_utility.ipynb)
 - **Session 4: Privacy is measured by attack**
   - Compute distance-to-closest-record against a holdout baseline
   - Run a membership-inference test and read its AUC
   - Attack each synthetic table and the linked patient histories
-  - [Lab 3.4: Attack each synthetic table (25 min)](https://sdaiaacademy.github.io/ds-405/labs/D3_4_attack_synthetic.ipynb)
+  - [Lab 3.4: Attack each synthetic table (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D3_4_attack_synthetic.ipynb)
 
 ### Day 4: Protect and decide
 
@@ -112,22 +112,22 @@ Slides: https://sdaiaacademy.github.io/ds-405/slides/day4.md
   - Measure uniqueness of encounter sequences as quasi-identifiers
   - Compare longitudinal risk with the single-table estimate
   - Reduce the risk by coarsening and truncation and measure the cost
-  - [Lab 4.1: Sequences as quasi-identifiers (25 min)](https://sdaiaacademy.github.io/ds-405/labs/D4_1_longitudinal_risk.ipynb)
+  - [Lab 4.1: Sequences as quasi-identifiers (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D4_1_longitudinal_risk.ipynb)
 - **Session 2: Privacy budgets over many releases**
   - Bound each person's contribution to a monthly statistic
   - Allocate one budget across twelve releases and keep a ledger
   - Plot error against budget and show why re-releases must be charged
-  - [Lab 4.2: Twelve months, one budget (25 min)](https://sdaiaacademy.github.io/ds-405/labs/D4_2_budget_ledger.ipynb)
+  - [Lab 4.2: Twelve months, one budget (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D4_2_budget_ledger.ipynb)
 - **Session 3: Analysis without pooling records**
   - Explain federated analysis, secure aggregation and clean rooms
   - Compute a pooled rate with a simulated secure-aggregation protocol
   - Identify what the pooled output still discloses
-  - [Lab 4.3: A pooled rate without pooled records (25 min)](https://sdaiaacademy.github.io/ds-405/labs/D4_3_secure_aggregation.ipynb)
+  - [Lab 4.3: A pooled rate without pooled records (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D4_3_secure_aggregation.ipynb)
 - **Session 4: The release decision**
   - Test a data request against the sharing policy and the secondary-use rules
   - Write a release decision with method, residual risk, conditions and approver
   - Defend the decision against the strongest objection
-  - [Lab 4.4: The decision for the university (25 min)](https://sdaiaacademy.github.io/ds-405/labs/D4_4_release_decision.ipynb)
+  - [Lab 4.4: The decision for the university (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D4_4_release_decision.ipynb)
 
 ### Capstone: Capstone: a release package and its defence
 
@@ -219,4 +219,4 @@ A release package for one of three data requests (contracts, pipeline, protected
 
 SDAIA Academy · Data Science Track · Data Preparation at Scale: Contracts, Synthetic Data and Privacy
 
-Course version 2027.2.0 · engine 1.0.0 · built 2026-12-09 · commit e7295f8
+Course version 2027.2.0 · engine 1.0.2 · built 2026-12-14 · commit d33f5ea

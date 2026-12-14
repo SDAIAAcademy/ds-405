@@ -142,7 +142,7 @@ Lab 3.1 · 25 min
 
 For four data requests, decide between synthetic data, a de-identified extract and a query service, with the evidence for each decision measured on the study tables.
 
-[D3_1_choose_method.ipynb](https://sdaiaacademy.github.io/ds-405/labs/D3_1_choose_method.ipynb)
+[D3_1_choose_method.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D3_1_choose_method.ipynb)
 
 - [ ] Read the four requests and what each needs (4 min)
 - [ ] What a synthetic file gets wrong: rare cells (7 min)
@@ -219,7 +219,7 @@ Lab 3.2 · 25 min
 
 Fit two generators to the patient and encounter tables, an independent baseline and conditional trees that keep the parent-child relation, and check what each kept.
 
-[D3_2_relational_generators.ipynb](https://sdaiaacademy.github.io/ds-405/labs/D3_2_relational_generators.ipynb)
+[D3_2_relational_generators.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D3_2_relational_generators.ipynb)
 
 - [ ] The relation: encounters per patient (4 min)
 - [ ] Baseline: each column on its own (5 min)
@@ -290,7 +290,7 @@ Lab 3.3 · 25 min
 
 Train the readmission model on each synthetic dataset, test it on real holdout data, and compare with fidelity scores and the study's own estimate.
 
-[D3_3_synthetic_utility.ipynb](https://sdaiaacademy.github.io/ds-405/labs/D3_3_synthetic_utility.ipynb)
+[D3_3_synthetic_utility.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D3_3_synthetic_utility.ipynb)
 
 - [ ] Fidelity: marginals and correlations (6 min)
 - [ ] Train on real, test on real: the reference (5 min)
@@ -366,7 +366,7 @@ Lab 3.4 · 25 min
 
 Run distance-to-closest-record and membership-inference tests on each synthetic table, including a vendor's file, and write the attack report.
 
-[D3_4_attack_synthetic.ipynb](https://sdaiaacademy.github.io/ds-405/labs/D3_4_attack_synthetic.ipynb)
+[D3_4_attack_synthetic.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D3_4_attack_synthetic.ipynb)
 
 - [ ] Distances to train and to holdout (6 min)
 - [ ] Distance to closest record, per table (6 min)

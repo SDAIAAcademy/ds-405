@@ -109,7 +109,7 @@ Lab 4.1 · 25 min
 
 Measure re-identification risk when encounter sequences act as quasi-identifiers and compare it with the single-table estimate, then coarsen and measure again.
 
-[D4_1_longitudinal_risk.ipynb](https://sdaiaacademy.github.io/ds-405/labs/D4_1_longitudinal_risk.ipynb)
+[D4_1_longitudinal_risk.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D4_1_longitudinal_risk.ipynb)
 
 - [ ] The single-table estimate (5 min)
 - [ ] Sequences an adversary could know (7 min)
@@ -200,7 +200,7 @@ Lab 4.2 · 25 min
 
 Allocate one privacy budget across twelve monthly readmission statistics with a ledger, plot error against budget, and show why a re-release must be charged.
 
-[D4_2_budget_ledger.ipynb](https://sdaiaacademy.github.io/ds-405/labs/D4_2_budget_ledger.ipynb)
+[D4_2_budget_ledger.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D4_2_budget_ledger.ipynb)
 
 - [ ] The privacy unit and the contribution bound (5 min)
 - [ ] The ledger that refuses to overspend (6 min)
@@ -274,7 +274,7 @@ Lab 4.3 · 25 min
 
 Compute the cross-site readmission rate with a simulated secure-aggregation protocol, handle a site that drops out, and find what the result still discloses.
 
-[D4_3_secure_aggregation.ipynb](https://sdaiaacademy.github.io/ds-405/labs/D4_3_secure_aggregation.ipynb)
+[D4_3_secure_aggregation.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D4_3_secure_aggregation.ipynb)
 
 - [ ] Each site's counts, kept at the site (4 min)
 - [ ] Additive secret shares (7 min)
@@ -352,7 +352,7 @@ Lab 4.4 · 25 min
 
 Draft the decision for the university request (method, residual risk, conditions, approver) from the measured results, and test the request against the national rules for sharing and secondary use.
 
-[D4_4_release_decision.ipynb](https://sdaiaacademy.github.io/ds-405/labs/D4_4_release_decision.ipynb)
+[D4_4_release_decision.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D4_4_release_decision.ipynb)
 
 - [ ] Read the request and the measured results (4 min)
 - [ ] Test the request against the sharing principles and secondary-use rules (7 min)
