@@ -44,6 +44,20 @@
   <aside class="notes"><p>The lab takes the first k stays of each patient as what the adversary knows: a simplification, since an adversary may know any k. Matching uses containment: the candidate's stays must include all known tokens, not equal them.</p></aside>
 </section>
 
+<section class="slide" id="history-identifies" data-label="Why history" data-lo="LO3">
+  <div class="kicker">Why a history identifies</div>
+  <h2>Every known stay adds a column that few patients share</h2>
+  <div class="cols cols-2">
+    <ul class="bullets small">
+      <li>On one table, risk comes from a few columns: sex, year of birth, region.</li>
+      <li>A history adds a token for every stay: its month and its diagnosis group.</li>
+      <li>Many patients share one token. Few share a whole sequence.</li>
+    </ul>
+    <div class="card c-coral flat"><h4>So measure it</h4><p class="small mb0">Count how many patients match what an adversary could know, for one, two and three known stays.</p></div>
+  </div>
+  <aside class="notes"><p>This is why the 4.2% on the first slide of this session is the wrong number for an extract with stays. The next slide gives the measured answer. In DS-309 terms, the sequence of stays is a quasi-identifier.</p></aside>
+</section>
+
 <section class="slide" id="risk-by-known" data-label="Risk by stays" data-lo="LO3">
   <div class="kicker">Lab 4.1 · step 3</div>
   <h2>Two known stays, with sex and birth year, single out 97% of the patients who have them</h2>
@@ -102,9 +116,9 @@
       <li><b>Contribution bound</b>: the most one unit changes the statistic.</li>
       <li><b>Laplace scale</b> = bound ÷ ε; expected absolute error = scale.</li>
     </ul>
-    <div class="card c-teal flat"><h4>New today</h4><p class="small mb0">Twelve releases, not one. Every release spends budget, and the spends add up: sequential composition.</p></div>
+    <div class="card c-teal flat"><h4>New today</h4><p class="small mb0">Many releases, not one: how their budgets combine (sequential and parallel composition), and a ledger that enforces the total.</p></div>
   </div>
-  <aside class="notes"><p>Sources: Dwork and Roth, The Algorithmic Foundations of Differential Privacy; NIST SP 800-226 on evaluating guarantees, which insists that the unit of privacy and the accounting over all releases are stated. DS-309 did Laplace counts at three budgets and split one budget over four queries; this session adds the year of releases and the ledger.</p></aside>
+  <aside class="notes"><p>Sources: Dwork and Roth, The Algorithmic Foundations of Differential Privacy; NIST SP 800-226 on evaluating guarantees, which insists that the unit of privacy and the accounting over all releases are stated. DS-309 released single counts with the Laplace mechanism, one release at a time, at a few budgets. Composition, the year of releases and the ledger are new here. ε is epsilon, the privacy-loss budget.</p></aside>
 </section>
 
 <section class="slide" id="contribution" data-label="Bound" data-lo="LO4">
@@ -114,7 +128,31 @@
     <div class="card c-coral flat"><h4>Stays</h4><p class="small mb0">One patient had up to <b>3</b> readmitted stays in a month: the noise would need to cover 3.</p></div>
     <div class="card c-teal flat"><h4>Patients</h4><p class="small mb0">Each patient moves each month's count by at most <b>1</b>: about 140 to 200 a month in 2025.</p></div>
   </div>
+  <p class="small mt">The bound is the sensitivity: the noise is scaled to it, so a smaller bound means less noise for the same ε.</p>
   <aside class="notes"><p>All 6,000 study patients, train and holdout: the dashboard counts everyone. Bounding the contribution is a choice about the statistic, made before any noise. It also changes what is published: patients readmitted, not readmissions. Say that on the dashboard.</p></aside>
+</section>
+
+<section class="slide" id="sequential" data-label="Sequential" data-lo="LO4">
+  <div class="kicker">Composition · 1</div>
+  <h2>Sequential composition: releases about the same people add up</h2>
+  <div class="cols cols-2">
+    <div class="card c-navy"><h4>The rule</h4><p class="small mb0">If the same patients can be in every release, the budgets add: ε₁ + ε₂ + … + εₖ.</p></div>
+    <div class="card c-teal"><h4>In Lab 4.2</h4><p class="small mb0">Twelve monthly counts at ε = 1/12 each cost ε = 1 for the year. A thirteenth release needs more budget.</p></div>
+  </div>
+  <p class="small mt">The rule holds whatever the releases are: counts, means, a model, a synthetic table.</p>
+  <aside class="notes"><p>This is the basic composition theorem (Dwork and Roth, chapter 3). Tighter accounting exists, such as zero-concentrated differential privacy in the stretch, but the plain sum is always safe and easy to audit. Monthly counts are not disjoint: a patient readmitted in March and again in July is in two counts, and before the data are seen nobody knows who will be in which month.</p></aside>
+</section>
+
+<section class="slide" id="parallel" data-label="Parallel" data-lo="LO4">
+  <div class="kicker">Composition · 2</div>
+  <h2>Parallel composition: disjoint groups of people cost the largest share, not the sum</h2>
+  <table class="t small">
+    <tr><th>One month's counts, each at ε = 1/12</th><th>Who is in them</th><th class="num">Total ε</th></tr>
+    <tr class="hl"><td>By region of residence, 7 counts</td><td>each patient in exactly one</td><td class="num">1/12</td></tr>
+    <tr><td>By hospital group, 3 counts</td><td>1,533 of 7,021 patients (22%) seen at two or three groups</td><td class="num">3/12</td></tr>
+  </table>
+  <p class="small mt-s">Disjoint means disjoint in people, not in rows. Fix the groups before you look at the data.</p>
+  <aside class="notes"><p>Parallel composition: if each privacy unit can affect only one of the statistics, the total cost is the largest single cost (Dwork and Roth). The 22% comes from Day 1's linkage truth. Two fixes for the hospital counts: charge them sequentially, as in the table, or assign each patient to one group by a rule fixed in advance, such as the group of the first admission, and say so on the dashboard. Groups chosen after seeing the data, such as only the regions with cases, leak through the choice itself.</p></aside>
 </section>
 
 <section class="slide" id="ledger" data-label="Ledger" data-lo="LO4">
@@ -155,6 +193,21 @@
     <div class="card c-teal flat"><h4>Charged to the ledger</h4><p class="small mb0">Twelve nights at ε = 1/12, then refused. Or store the first noisy value and serve it again: that costs nothing.</p></div>
   </div>
   <aside class="notes"><p>One run's numbers; the average of 365 copies has a standard error of about 0.9 patients. A dashboard that recomputes a past month nightly with fresh noise is the most common way budgets are silently overspent. The fix is engineering, not mathematics: cache the release.</p></aside>
+</section>
+
+<section class="slide" id="every-release" data-label="Every release" data-lo="LO4">
+  <div class="kicker">What counts as a release</div>
+  <h2>Every answer that leaves the data is charged, whatever it is called</h2>
+  <div class="cols cols-2">
+    <ul class="bullets small">
+      <li>A dashboard that recomputes a past month.</li>
+      <li>A re-run after a bug fix.</li>
+      <li>A synthetic table from a generator trained with differential privacy.</li>
+      <li>One extra question from the ministry.</li>
+    </ul>
+    <div class="card c-coral flat"><h4>The ledger is the release register</h4><p class="small mb0">Who asked, what, ε, the date. If a release is not in it, the guarantee no longer holds.</p></div>
+  </div>
+  <aside class="notes"><p>The guarantee covers everything released from the same data about the same people. A stored release served again costs nothing; a new computation always costs. A Day 2 backfill that recomputes a released statistic is a new release unless the old noisy value is kept.</p></aside>
 </section>
 
 <section class="slide" id="check-budget" data-label="Checkpoint" data-lo="LO4">
@@ -228,6 +281,20 @@
   <aside class="notes"><p>Secure aggregation answers "who sees the inputs during computation". It does not answer "what does the result disclose". The planted problem of the session is this subtraction: a two-site sum reveals the third.</p></aside>
 </section>
 
+<section class="slide" id="protect-what" data-label="What it protects" data-lo="LO5">
+  <div class="kicker">Inputs and outputs</div>
+  <h2>Name what each method protects before you choose it</h2>
+  <table class="t small">
+    <tr><th>Method</th><th>Inputs, during the computation</th><th>The published output</th></tr>
+    <tr><td>Federated analysis</td><td>yes: records stay at the sites</td><td>no</td></tr>
+    <tr><td>Secure aggregation</td><td>yes: only the sum is readable</td><td>no</td></tr>
+    <tr><td>Minimum cell sizes</td><td>no</td><td>partly: not against subtraction</td></tr>
+    <tr class="hl"><td>Differential privacy on the total</td><td>no</td><td>yes, within a budget</td></tr>
+  </table>
+  <p class="small mt-s">For the consortium's totals: secure aggregation and noise, together.</p>
+  <aside class="notes"><p>This table is the start of the decision table in Lab 4.4. Ask which row a clean room belongs to: it protects inputs by control of access, and its output checks are a form of minimum cell sizes.</p></aside>
+</section>
+
 <section class="slide" id="check-secagg" data-label="Checkpoint" data-lo="LO5">
   <div class="kicker">Checkpoint</div>
   <h2>What the protocol protects</h2>
@@ -270,7 +337,7 @@
     <div class="card c-teal flat"><h4>Data Sharing Policy: eight principles</h4><p class="small mb0">Data sharing culture, single source of truth, legitimate purpose, authorized access, transparency, collective accountability, data security, ethical data use.</p></div>
     <div class="card c-purple flat"><h4>Secondary use: the applicant</h4><p class="small mb0">Legitimate purpose, not profit-oriented; the minimum necessary data; to the data source entity; an academic applicant through the institution with written approval; the request form.</p></div>
   </div>
-  <p class="small mt">And the PDPL: health data is sensitive; pseudonymised data remains personal data.</p>
+  <p class="small mt">And the Personal Data Protection Law (PDPL): health data is sensitive; pseudonymised data remains personal data.</p>
   <aside class="notes"><p>Read from the published texts: the NDMO Data Sharing Policy, the General Rules for Secondary Use of Data, the PDPL and its implementing regulation, and the guideline on anonymisation and pseudonymisation. The classification policy's levels (Top Secret, Secret, Restricted with sub-levels A to C, Public) give the classification field of the record. The course does not interpret these texts beyond what they say; the decision of what applies to a real request belongs to the entity's legal and data-protection functions.</p></aside>
 </section>
 

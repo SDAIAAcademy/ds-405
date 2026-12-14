@@ -38,6 +38,17 @@
   <aside class="notes"><p>The tables are pseudonymised: study_id, no names. Patient columns: sex, birth year, region, nationality, diabetes, CKD, heart failure, prior admissions, site. Encounter columns: month, length of stay, ward, diagnosis group, number of medicines, creatinine, glucose, discharge, readmitted. The holdout is 30 percent of patients, drawn at random with seed 405.</p></aside>
 </section>
 
+<section class="slide" id="synthetic-terms" data-label="Words" data-lo="LO3">
+  <div class="kicker">Words for today</div>
+  <h2>Synthetic data: new records drawn from a model of the real ones</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="card c-teal"><h4>Fully synthetic</h4><p class="small mb0">Every record is generated. No row belongs to a real person, but the model learnt from real people.</p></div>
+    <div class="card c-amber"><h4>Partially synthetic</h4><p class="small mb0">Real records with some columns replaced by generated values. Closer to the truth, and closer to the people.</p></div>
+    <div class="card c-purple"><h4>Generator</h4><p class="small mb0">The model that learns the distributions and draws the new records. It can memorise, so its output is tested by attack.</p></div>
+  </div>
+  <aside class="notes"><p>Use the dictionary's term, synthetic data, for both kinds, and say which kind every time. The vendor file of session 4 is neither: it is real rows with new identifiers and 1% noise. DS-309 covers de-identification and differential privacy for counts; synthetic data is taught here from the start.</p></aside>
+</section>
+
 <section class="slide" id="what-synthetic-is-for" data-label="What it is for" data-lo="LO5">
   <div class="kicker">Synthetic data</div>
   <h2>A model of the data, sampled: good at patterns, bad at individuals</h2>
@@ -46,7 +57,7 @@
     <div class="card c-coral flat"><h4>Not for</h4><ul class="bullets small mb0"><li>Exact counts, especially small ones</li><li>Rare groups, outliers, a named patient</li><li>Relationships the generator did not model</li></ul></div>
   </div>
   <div class="callout warn mt"><b>And not automatically private.</b> Privacy is a property to measure by attack, not a property of the word.</div>
-  <aside class="notes"><p>Source: Stadler, Oprisanu and Troncoso, "Synthetic Data, Anonymisation Groundhog Day" (USENIX Security 2022): synthetic data does not by default give a better privacy-utility trade-off than older anonymisation, and its gain is hard to predict. Recap from DS-309 Day 2 for anyone who took it: one table, DCR and membership inference. Today: two related tables, per-table attacks and a vendor file.</p></aside>
+  <aside class="notes"><p>Source: Stadler, Oprisanu and Troncoso, "Synthetic Data, Anonymisation Groundhog Day" (USENIX Security 2022): synthetic data does not by default give a better privacy-utility trade-off than older anonymisation, and its gain is hard to predict. Today runs from one table to two related tables, then measures utility against the study and privacy by attack, table by table, including a vendor file.</p></aside>
 </section>
 
 <section class="slide" id="three-options" data-label="Three options" data-lo="LO5">
@@ -149,6 +160,20 @@
   <aside class="notes"><p>Source for the tree method: Nowok, Raab and Dibben, synthpop (Journal of Statistical Software, 2016), which uses classification and regression trees as its default. SDV's HMASynthesizer is a hierarchical model of the same idea: parent table with child-count and child-parameter columns. It installs a deep-learning stack, which is why it is the Colab stretch and not the core lab. The course writes its own small generator so that every step is visible.</p></aside>
 </section>
 
+<section class="slide" id="parent-then-children" data-label="Parent first" data-lo="LO3">
+  <div class="kicker">Two tables, one generator</div>
+  <h2>Draw the parent, then how many children, then each child given its parent</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>1 · Patient</b>sex, year of birth, conditions</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>2 · Count</b>the number of stays, given the patient</div>
+    <div class="arrow">→</div>
+    <div class="step c-purple"><b>3 · Stays</b>each one given the patient and its place in the history</div>
+  </div>
+  <p class="small mt">The identifiers are new numbers. The links between them carry the relation.</p>
+  <aside class="notes"><p>This is the order the lab's generator follows (Lab 3.2 steps 3 and 4), and the order of SDV's hierarchical model. Synthetic identifiers must never reuse a real study_id; otherwise a join with the real data would succeed.</p></aside>
+</section>
+
 <section class="slide" id="tree-draw" data-label="One column" data-lo="LO3">
   <div class="kicker">Lab 3.2 · step 3</div>
   <h2>Drawing one column</h2>
@@ -197,6 +222,19 @@
 <!-- ======================= SESSION 3 ======================= -->
 <section class="slide section" id="s3" data-auto="section" data-session="3"></section>
 
+<section class="slide" id="utility-ladder" data-label="Evidence" data-lo="LO3">
+  <div class="kicker">Three levels of evidence</div>
+  <h2>Utility evidence, from weakest to strongest</h2>
+  <table class="t small">
+    <tr><th>Level</th><th>Measure</th><th>Blind to</th></tr>
+    <tr><td>1 · Column by column</td><td>distance between marginal distributions</td><td>every relation</td></tr>
+    <tr><td>2 · Pairs of columns</td><td>gap between correlation matrices</td><td>the analysis</td></tr>
+    <tr class="hl"><td>3 · The analysis itself</td><td>train on synthetic, test on a real holdout; the study's estimate</td><td>little that matters to this requester</td></tr>
+  </table>
+  <p class="small mt-s">Report all three. Decide on the third.</p>
+  <aside class="notes"><p>The holdout must be real patients the generator never saw; otherwise a generator that copies scores best. Train on real, test on real (TRTR) is the ceiling, and the gap to it is the cost of using synthetic data for that analysis.</p></aside>
+</section>
+
 <section class="slide" id="fidelity-vs-fitness" data-label="Fidelity" data-lo="LO3">
   <div class="kicker">Lab 3.3 · step 1</div>
   <h2>Fidelity scores say the baseline is nearly perfect</h2>
@@ -206,7 +244,7 @@
     <tr><td>Conditional trees</td><td class="num">0.010</td><td class="num">0.013</td></tr>
     <tr><td>Vendor</td><td class="num">0.000</td><td class="num">0.000</td></tr>
   </table>
-  <p class="small mt">Kolmogorov-Smirnov for numbers, total variation distance for categories; 0 is identical.</p>
+  <p class="small mt">Kolmogorov-Smirnov for numbers, total variation distance for categories; 0 is identical. Fidelity asks how alike the columns look, not whether the analysis gives the same answer.</p>
   <aside class="notes"><p>Marginals alone rank the baseline close to the trees. The correlation gap separates them, but neither number says whether the study's answer survives. Note the vendor at exactly 0: hold that thought for session 4.</p></aside>
 </section>
 
@@ -220,6 +258,7 @@
     <tr class="hl"><td>Conditional trees</td><td class="num">0.705</td><td class="num">0.001</td></tr>
     <tr><td>Vendor</td><td class="num">0.706</td><td class="num">0.000</td></tr>
   </table>
+  <p class="small mt-s">AUC is the area under the curve of true against false alarms: 0.5 is guessing, 1.0 is perfect. The gap to real is the price of training on synthetic data, for this model.</p>
   <aside class="notes"><p>The study's logistic model with eleven features. Why does the baseline score 0.665 when its outcome is random? Its model gives small positive weights to risk factors, and any positive sum of real risk factors ranks real patients somewhat. The gap is the evidence, not the AUC. The stretch repeats this with gradient boosting: on the full tables it scored 0.674 on real and 0.656 on trees, below the logistic model.</p></aside>
 </section>
 
@@ -234,6 +273,20 @@
   </table>
   <div class="callout warn mt"><b>The baseline would publish "no clear effect".</b> Its interval includes 1.</div>
   <aside class="notes"><p>Utility is judged against the analysis the requester will run, not against a generic score. For the university that is a risk model; for the study epidemiologist it is this ratio. The trees' estimate is inside the real interval but lower: generators tend to shrink effects, which is why the final fit is on real data in the Q1 decision.</p></aside>
+</section>
+
+<section class="slide" id="build-then-conclude" data-label="Build, then conclude" data-lo="LO3">
+  <div class="kicker">How the study uses it</div>
+  <h2>Build on synthetic data; conclude on real data</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>1 · Build</b>the university writes and tests its code on the synthetic pair</div>
+    <div class="arrow">→</div>
+    <div class="step c-navy"><b>2 · Run</b>the consortium runs the same code on the real tables</div>
+    <div class="arrow">→</div>
+    <div class="step c-purple"><b>3 · Release</b>results only, checked before they leave</div>
+  </div>
+  <p class="small mt">Generators tend to weaken effects, so the published estimate comes from real data.</p>
+  <aside class="notes"><p>This is the shape of the Day 4 decision for the university. The trees gave 1.91 where the real data give 2.07: close enough to build and debug the analysis, not the number to publish. The output check in step 3 is the same question as Day 4 session 3: what does the result disclose?</p></aside>
 </section>
 
 <section class="slide" id="check-utility" data-label="Checkpoint" data-lo="LO3">
@@ -263,7 +316,7 @@
   <div class="kicker">Privacy by attack</div>
   <h2>Two attacks, both against a group the generator never saw</h2>
   <div class="cols cols-2">
-    <div class="card c-teal flat"><h4>Distance to closest record</h4><p class="small mb0">For each synthetic record: is the nearest real record a member (training) or a non-member (holdout)? No copying: about 0.5.</p></div>
+    <div class="card c-teal flat"><h4>Distance to closest record (DCR)</h4><p class="small mb0">For each synthetic record: is the nearest real record a member (training) or a non-member (holdout)? No copying: about 0.5.</p></div>
     <div class="card c-purple flat"><h4>Membership inference</h4><p class="small mb0">For each real record: score "was in training" by its distance to the nearest synthetic record. AUC 0.5 is guessing, 1.0 is certainty.</p></div>
   </div>
   <p class="small mt">Members are a random 1,849 of the training patients, as many as the holdout.</p>
@@ -277,6 +330,7 @@
     <div class="stat center"><div class="big">27%</div><div class="lbl">of members have an exact twin in the trees' patient table</div></div>
     <div class="stat center"><div class="big">21%</div><div class="lbl">of non-members, never seen by the generator, have one too</div></div>
   </div>
+  <p class="small mt">So never count matches alone: compare members with non-members.</p>
   <aside class="notes"><p>Nine coarse attributes: many real people share a combination, so a synthetic patient often matches someone exactly by chance. Counting exact matches alone over-states risk for coarse tables and under-states it for detailed ones. The comparison with the holdout is what calibrates it.</p></aside>
 </section>
 
@@ -306,6 +360,17 @@
   </div>
   <div class="callout warn mt"><b>"Synthetic" names a process, not a property.</b> Ask for the method, the holdout and the attack results per table, or run them yourself.</div>
   <aside class="notes"><p>The vendor file was also "the best" on fidelity and utility in session 3: zero distance, identical AUC. Perfect utility from a generator is a warning sign. This is the planted problem of Day 3; the capstone defence asks each participant to re-run one attack live.</p></aside>
+</section>
+
+<section class="slide" id="two-promises" data-label="Two promises" data-lo="LO3">
+  <div class="kicker">A formal guarantee</div>
+  <h2>Measured attacks or a privacy budget: two different promises</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal"><h4>Measured attacks (today)</h4><p class="small mb0">These attacks failed on this file. A stronger attacker, or a rare patient, may still succeed.</p></div>
+    <div class="card c-purple"><h4>A generator trained with differential privacy</h4><p class="small mb0">A bound, ε, on what any one patient can change, whatever the attack. Rare cells and relations lose accuracy first.</p></div>
+  </div>
+  <p class="small mt">A synthetic release from such a generator spends budget like any other release. Tomorrow's ledger counts it.</p>
+  <aside class="notes"><p>Stadler, Oprisanu and Troncoso (2022) found that synthetic data without differential privacy does not reliably protect outliers, and that with it, utility for those same outliers drops. The course's generators are not differentially private, so their release rests on the measured attacks and on the access conditions. synthcity lists several differentially private generators; check its documentation before relying on one.</p></aside>
 </section>
 
 <section class="slide" id="check-attack" data-label="Checkpoint" data-lo="LO3">
