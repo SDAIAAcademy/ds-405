@@ -59,22 +59,22 @@ Every lab is a notebook in `labs/`. Open it in Google Colab from the course page
 
 | | Session | Lab | File |
 |---|---|---|---|
-| 1.1 | Day 1 · Session 1 | Profile three producers | [`D1_1_profile_producers.ipynb`](labs/D1_1_profile_producers.ipynb) |
-| 1.2 | Day 1 · Session 2 | One contract for three producers | [`D1_2_shared_contract.ipynb`](labs/D1_2_shared_contract.ipynb) |
-| 1.3 | Day 1 · Session 3 | A keyed linkage identifier | [`D1_3_keyed_linkage.ipynb`](labs/D1_3_keyed_linkage.ipynb) |
-| 1.4 | Day 1 · Session 4 | A breaking-change policy, tested | [`D1_4_breaking_changes.ipynb`](labs/D1_4_breaking_changes.ipynb) |
-| 2.1 | Day 2 · Session 1 | From eager to lazy | [`D2_1_lazy_columnar.ipynb`](labs/D2_1_lazy_columnar.ipynb) |
-| 2.2 | Day 2 · Session 2 | Load one day twice | [`D2_2_idempotent_load.ipynb`](labs/D2_2_idempotent_load.ipynb) |
-| 2.3 | Day 2 · Session 3 | Rebuild last month | [`D2_3_table_snapshots.ipynb`](labs/D2_3_table_snapshots.ipynb) |
-| 2.4 | Day 2 · Session 4 | Gates and lineage per partition | [`D2_4_gates_lineage.ipynb`](labs/D2_4_gates_lineage.ipynb) |
-| 3.1 | Day 3 · Session 1 | Four requests, three options | [`D3_1_choose_method.ipynb`](labs/D3_1_choose_method.ipynb) |
-| 3.2 | Day 3 · Session 2 | Two generators for related tables | [`D3_2_relational_generators.ipynb`](labs/D3_2_relational_generators.ipynb) |
-| 3.3 | Day 3 · Session 3 | Train on synthetic, test on real | [`D3_3_synthetic_utility.ipynb`](labs/D3_3_synthetic_utility.ipynb) |
-| 3.4 | Day 3 · Session 4 | Attack each synthetic table | [`D3_4_attack_synthetic.ipynb`](labs/D3_4_attack_synthetic.ipynb) |
-| 4.1 | Day 4 · Session 1 | Sequences as quasi-identifiers | [`D4_1_longitudinal_risk.ipynb`](labs/D4_1_longitudinal_risk.ipynb) |
-| 4.2 | Day 4 · Session 2 | Twelve months, one budget | [`D4_2_budget_ledger.ipynb`](labs/D4_2_budget_ledger.ipynb) |
-| 4.3 | Day 4 · Session 3 | A pooled rate without pooled records | [`D4_3_secure_aggregation.ipynb`](labs/D4_3_secure_aggregation.ipynb) |
-| 4.4 | Day 4 · Session 4 | The decision for the university | [`D4_4_release_decision.ipynb`](labs/D4_4_release_decision.ipynb) |
+| 1.1 | Day 1 · Session 1 | Profile three producers | [`D1_1_profile_producers.ipynb`](labs/D1_1_profile_producers.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_1_profile_producers.ipynb) |
+| 1.2 | Day 1 · Session 2 | One contract for three producers | [`D1_2_shared_contract.ipynb`](labs/D1_2_shared_contract.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_2_shared_contract.ipynb) |
+| 1.3 | Day 1 · Session 3 | A keyed linkage identifier | [`D1_3_keyed_linkage.ipynb`](labs/D1_3_keyed_linkage.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_3_keyed_linkage.ipynb) |
+| 1.4 | Day 1 · Session 4 | A breaking-change policy, tested | [`D1_4_breaking_changes.ipynb`](labs/D1_4_breaking_changes.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_4_breaking_changes.ipynb) |
+| 2.1 | Day 2 · Session 1 | From eager to lazy | [`D2_1_lazy_columnar.ipynb`](labs/D2_1_lazy_columnar.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_1_lazy_columnar.ipynb) |
+| 2.2 | Day 2 · Session 2 | Load one day twice | [`D2_2_idempotent_load.ipynb`](labs/D2_2_idempotent_load.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_2_idempotent_load.ipynb) |
+| 2.3 | Day 2 · Session 3 | Rebuild last month | [`D2_3_table_snapshots.ipynb`](labs/D2_3_table_snapshots.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_3_table_snapshots.ipynb) |
+| 2.4 | Day 2 · Session 4 | Gates and lineage per partition | [`D2_4_gates_lineage.ipynb`](labs/D2_4_gates_lineage.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_4_gates_lineage.ipynb) |
+| 3.1 | Day 3 · Session 1 | Four requests, three options | [`D3_1_choose_method.ipynb`](labs/D3_1_choose_method.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D3_1_choose_method.ipynb) |
+| 3.2 | Day 3 · Session 2 | Two generators for related tables | [`D3_2_relational_generators.ipynb`](labs/D3_2_relational_generators.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D3_2_relational_generators.ipynb) |
+| 3.3 | Day 3 · Session 3 | Train on synthetic, test on real | [`D3_3_synthetic_utility.ipynb`](labs/D3_3_synthetic_utility.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D3_3_synthetic_utility.ipynb) |
+| 3.4 | Day 3 · Session 4 | Attack each synthetic table | [`D3_4_attack_synthetic.ipynb`](labs/D3_4_attack_synthetic.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D3_4_attack_synthetic.ipynb) |
+| 4.1 | Day 4 · Session 1 | Sequences as quasi-identifiers | [`D4_1_longitudinal_risk.ipynb`](labs/D4_1_longitudinal_risk.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D4_1_longitudinal_risk.ipynb) |
+| 4.2 | Day 4 · Session 2 | Twelve months, one budget | [`D4_2_budget_ledger.ipynb`](labs/D4_2_budget_ledger.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D4_2_budget_ledger.ipynb) |
+| 4.3 | Day 4 · Session 3 | A pooled rate without pooled records | [`D4_3_secure_aggregation.ipynb`](labs/D4_3_secure_aggregation.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D4_3_secure_aggregation.ipynb) |
+| 4.4 | Day 4 · Session 4 | The decision for the university | [`D4_4_release_decision.ipynb`](labs/D4_4_release_decision.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D4_4_release_decision.ipynb) |
 <!-- /academy:labs -->
 
 ## Capstone
