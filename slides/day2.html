@@ -132,177 +132,156 @@ labs/producer=RWD/month=2025-12/part-0.parquet</code></pre>
 <!-- ======================= SESSION 2 ======================= -->
 <section class="slide section" id="s2" data-auto="section" data-session="2"></section>
 
-<section class="slide" id="loads-run-twice" data-label="Run twice" data-lo="LO2">
-  <div class="kicker">Real schedules</div>
-  <h2>Every load will run twice one day</h2>
+<section class="slide" id="late-rows" data-label="Late rows" data-lo="LO2">
+  <div class="kicker">The first week of January</div>
+  <h2>Rows for closed months keep arriving</h2>
   <div class="cols cols-3 gap-s">
-    <div class="card c-coral"><h4>Retry</h4><p class="small mb0">The load wrote, then failed before saying "done"; the scheduler runs it again.</p></div>
-    <div class="card c-amber"><h4>Re-delivery</h4><p class="small mb0">Ufuq sends 2026-01-03 again with 20 values corrected.</p></div>
-    <div class="card c-purple"><h4>Late correction</h4><p class="small mb0">Sidra's 2026-01-05 file corrects 15 results of 2026-01-02.</p></div>
+    <div class="card c-coral"><h4>3 January</h4><p class="small mb0">Rawdah sends 3,300 December encounters, up to 33 days after admission.</p></div>
+    <div class="card c-amber"><h4>5 January</h4><p class="small mb0">Ufuq sends 700 November encounters, up to 65 days late.</p></div>
+    <div class="card c-purple"><h4>6 January</h4><p class="small mb0">Sidra corrects the discharge dates of 170 December encounters.</p></div>
   </div>
-  <p class="small mt"><b>Idempotent:</b> running a load twice leaves the table exactly as running it once.</p>
-  <aside class="notes"><p>All three are planted in data/lake/landing. Ask who has seen a dashboard double after a re-run.</p></aside>
+  <p class="small mt">December was released to the board on 2 January. Which parts of a 1.2 million row table must change, and how do you change only those?</p>
+  <aside class="notes"><p>All three are planted in data/lake/landing/encounters, one folder per delivery day. Each day also brings about 3,300 on-time January rows. Late rows are normal in health data: coding finishes after discharge, and a hospital group catches up after a system change. DS-311 dealt with a whole delivery that arrives late; here the delivery is on time, and some of its rows belong to closed months.</p></aside>
 </section>
 
-<section class="slide" id="append-doubles" data-label="Append" data-lo="LO2">
-  <div class="kicker">Lab 2.2 · step 1</div>
-  <h2>An append load run twice doubles the day, with no error anywhere</h2>
-  <div class="cols cols-2">
-    <div class="stat center"><div class="big">59,994 → 119,988</div><div class="lbl">rows after loading 2026-01-01 a second time</div></div>
-    <ul class="bullets small">
-      <li>Every key duplicated; counts and rates downstream double for that day.</li>
-      <li>Nothing fails: the file is valid, the table accepts it.</li>
-    </ul>
-  </div>
-  <aside class="notes"><p>Full-size numbers from the course's run. A duplicate check on the business key (encounter, test, round) would catch it after the fact; the fix is a load that cannot produce it.</p></aside>
-</section>
-
-<section class="slide" id="fingerprint" data-label="Fingerprint" data-lo="LO2">
-  <div class="kicker">Lab 2.2 · step 2</div>
-  <h2>"Same table" means same content, in any order and any files</h2>
-  <pre class="code s" data-file="Lab 2.2"><code class="language-python">def table_hash(df):
-    d = df.select(COLS).sort(KEY)          # fixed columns, fixed order
-    return hashlib.sha256(d.write_csv().encode()).hexdigest()[:16]</code></pre>
-  <p class="small mt-s">Same fingerprint, same rows: the proof that a re-run day gives identical output.</p>
-  <aside class="notes"><p>Leave out columns that legitimately change between runs (a load timestamp). Here the delivered_day is left out because a re-sent day keeps its date anyway. U.fingerprint in the helper does the same with column hashes, faster on big tables.</p></aside>
-</section>
-
-<section class="slide" id="partition-overwrite" data-label="Overwrite" data-lo="LO2">
-  <div class="kicker">Lab 2.2 · step 3</div>
-  <h2>Overwrite the day's partition: a re-run replaces, never adds</h2>
-  <pre class="code s" data-file="Lab 2.2"><code class="language-python">df.write_delta(table, mode="overwrite",
-    delta_write_options={"predicate": f"delivered_day = '{day}'",
-                         "partition_by": ["delivered_day"]})</code></pre>
-  <div class="callout warn small mt"><b>Its limit.</b> Days 1 to 5 by overwrite: 299,991 rows, <b>15 duplicate keys</b>: Sidra's corrections landed in day 5's partition, the originals stayed in day 2's.</div>
-  <aside class="notes"><p>Delta Lake's overwrite with a predicate rewrites only the matching rows in one atomic commit. Ufuq's re-sent day is handled: the newer file replaces the day.</p></aside>
-</section>
-
-<section class="slide" id="merge-on-key" data-label="Merge" data-lo="LO2">
-  <div class="kicker">Lab 2.2 · step 4</div>
-  <h2>Merge on the business key: corrections replace what they correct</h2>
-  <pre class="code s" data-file="Lab 2.2"><code class="language-python">DeltaTable(table).merge(df.to_arrow(),
-    predicate="t.encounter_id = s.encounter_id AND t.test_code = s.test_code "
-              "AND t.result_seq = s.result_seq",
-    source_alias="s", target_alias="t") \
-  .when_matched_update_all().when_not_matched_insert_all().execute()</code></pre>
-  <p class="small mt-s">Days 1 to 5 by merge: 299,976 rows, <b>0 duplicate keys</b>.</p>
-  <aside class="notes"><p>The business key is what the producer means by "the same result": encounter, test and round. A key that is too narrow merges different results; too wide, and corrections insert instead of update. The contract should name the key.</p></aside>
-</section>
-
-<section class="slide" id="proof-twice" data-label="The proof" data-lo="LO2">
-  <div class="kicker">Lab 2.2 · step 5</div>
-  <h2>The proof: every day loaded twice gives the same fingerprint</h2>
-  <div class="trace s">
-    <div class="ev result"><b>once</b><span>days 1, 2, 3, 4, 5 → <code>fa71c591dcabaeb1</code></span></div>
-    <div class="ev result"><b>twice</b><span>days 1 to 5, again 1 to 5, and day 3 a third time → <code>fa71c591dcabaeb1</code></span></div>
-    <div class="ev final"><b>result</b><span>identical output when a day is re-run</span></div>
-  </div>
-  <div class="callout note small mt"><b>Order still matters.</b> Replaying day 2 after day 5 puts the old values back until day 5 is replayed. Real pipelines compare a delivery version before updating.</div>
-  <aside class="notes"><p>Full-size fingerprints. In the twice-run, the second pass over day 2 reverts Sidra's corrections and the second pass over day 5 restores them. A when_matched_update conditioned on a delivery sequence number fixes it: a good capstone refinement.</p></aside>
-</section>
-
-<section class="slide" id="reload-or-capture" data-label="Reload or capture" data-lo="LO2">
-  <div class="kicker">A source refreshed often</div>
-  <h2>Ufuq's dispensing table, copied every 15 minutes: three ways to copy it</h2>
+<section class="slide" id="recall-idempotent" data-label="Recall" data-lo="LO2">
+  <div class="kicker">Recall from DS-202</div>
+  <h2>Idempotent loads are the starting point, not the topic</h2>
   <table class="t small">
-    <tr><th>One day, 96 copies</th><th class="num">Rows read</th><th class="num">Deletes seen</th><th>Needs</th></tr>
-    <tr><td>Full reload each time</td><td class="num">46,272,005</td><td class="num">all</td><td>Nothing but read access</td></tr>
-    <tr><td>Query on an updated-at column</td><td class="num">6,171</td><td class="num">0 of 129</td><td>A column every writer keeps current</td></tr>
-    <tr class="hl"><td>Log-based change data capture</td><td class="num">6,436 events</td><td class="num">129 of 129</td><td>Read access to the database's change log</td></tr>
+    <tr><th>Load</th><th>Run twice</th><th>A late correction</th></tr>
+    <tr><td>Append</td><td>doubles the rows</td><td>sits beside the original</td></tr>
+    <tr><td>Overwrite the delivery's partition</td><td>same table</td><td>sits beside the original</td></tr>
+    <tr class="hl"><td>Merge on the business key</td><td>same table</td><td>replaces the original</td></tr>
   </table>
-  <p class="caption">One simulated day of a 480,000-line table: 4,416 inserts, 1,891 updates, 129 deletes.</p>
-  <p class="small mt-s"><b>Contrast:</b> Rawdah's ward reference table, 1,840 rows copied weekly with about 12 changes, is simply reloaded.</p>
-  <aside class="notes"><p>Ask the room to choose first. The reload reads about 7,190 times what changed. The updated-at query misses deletes (a deleted row carries no new time) and 123 intermediate states. The log holds every committed change in order. Read the log when copies are frequent and changes few; reload what is small or rare, and after a gap in the log. Numbers: the day2_examples script. Source: Debezium features page; the course does not install it.</p></aside>
+  <p class="small mt-s">The proof is the same as before: load every day twice and compare fingerprints. At scale the new question is <b>which partitions</b> a load rewrites.</p>
+  <aside class="notes"><p>One slide only: participants did this in DS-202 on a small table. Idempotent means that running a load twice leaves the table exactly as running it once. Lab 2.2 step 3 checks it again, partition by partition.</p></aside>
 </section>
 
-<section class="slide" id="change-log" data-label="Change log" data-lo="LO2">
-  <div class="kicker">Reading the change log</div>
-  <h2>Apply events in log order, merged on the key, and remember the last one applied</h2>
+<section class="slide" id="partition-filter" data-label="Filter column" data-lo="LO2">
+  <div class="kicker">Lab 2.2 · step 1</div>
+  <h2>Partition on the column your queries filter on</h2>
+  <table class="t small">
+    <tr><th>Query: admissions in December 2025</th><th class="num">Files opened</th><th class="num">Rows read</th></tr>
+    <tr><td>Table partitioned by ward</td><td class="num">5</td><td class="num">1,200,024</td></tr>
+    <tr class="hl"><td>Table partitioned by admission month</td><td class="num">1</td><td class="num">100,002</td></tr>
+  </table>
+  <p class="small mt-s">A reader skips a folder only when the filter names the folder's column. Ask the users how they filter before you choose.</p>
+  <aside class="notes"><p>Full-size numbers. The ward layout reads the whole year to answer a question about one month, because every ward folder holds December rows. Skipping folders is called partition pruning. Apache Iceberg can partition by a transform of a column, such as the month of a date, so a filter on the date itself prunes; Hive-style folders and Delta Lake need the filter on the partition column.</p></aside>
+</section>
+
+<section class="slide" id="partition-size" data-label="Too fine" data-lo="LO2">
+  <div class="kicker">Lab 2.2 · stretch</div>
+  <h2>Too fine is slow too: a partition per day makes many small files</h2>
   <div class="cols cols-2">
-    <div class="trace s">
-      <div class="ev call"><b>seq 66</b><span>insert line 480047 (copy 3)</span></div>
-      <div class="ev call"><b>seq 78</b><span>update line 480047 (copy 3)</span></div>
-      <div class="ev error"><b>seq 212</b><span>delete line 480047 (copy 8)</span></div>
-    </div>
-    <table class="t small">
-      <tr><th>After copy 8</th><th>Line 480047 in the copy</th></tr>
-      <tr><td>Full reload</td><td>gone: correct</td></tr>
-      <tr><td>Updated-at query</td><td>still there, as of seq 78: wrong</td></tr>
-      <tr class="hl"><td>Change log</td><td>gone: correct</td></tr>
-    </table>
+    <div class="stat center"><div class="big">373 files</div><div class="lbl">thirteen months by admission day, about 3,300 rows each</div></div>
+    <ul class="bullets small">
+      <li>A query over all months took 0.9 s by day and 0.5 s by month.</li>
+      <li>Every file has a fixed cost: open it, read its footer, list it in the metadata.</li>
+      <li>Choose the coarsest partition that still prunes the common filters.</li>
+    </ul>
   </div>
-  <p class="small mt-s">Applied with the merge of Lab 2.2: insert, update or delete by key, skipping any event at or below the sequence already applied, so a replay changes nothing.</p>
-  <aside class="notes"><p>One line from the same simulated day. Order by log position, never by arrival. The last applied sequence makes the apply idempotent. A reader stopped longer than the log is kept loses events: take one full snapshot and resume from its position.</p></aside>
+  <aside class="notes"><p>Measured on the course's laptop at full size; your times will differ, the ratio less so. Small files also come from frequent small appends; table formats offer compaction (OPTIMIZE in Delta Lake, rewrite_data_files in Iceberg). Ask: which column would you never partition on? A patient identifier: one folder per patient.</p></aside>
 </section>
 
-<section class="slide" id="check-idempotent" data-label="Checkpoint" data-lo="LO2">
-  <div class="kicker">Checkpoint</div>
-  <h2>Which load survives Sidra?</h2>
-  <div class="quiz" data-type="single" data-lo="LO2">
-    <p class="lead">Sidra's delivery on day 5 corrects results first delivered on day 2. Which load leaves exactly one row per result, holding the corrected value?</p>
-    <div class="opts">
-      <div class="opt" data-why="Repeats every row each time the day is loaded">Append each day's file</div>
-      <div class="opt" data-ok>Merge each day's file on encounter, test and round</div>
-      <div class="opt" data-why="Replaces day 5's partition but leaves the originals in day 2's">Overwrite each day's partition</div>
-      <div class="opt" data-why="Removes duplicates by every column, so the corrected and original rows both stay">Append, then drop rows that are identical in every column</div>
-    </div>
-    <div class="callout tip why"><b>Why.</b> Only matching on the business key finds the earlier row a correction refers to, wherever it was loaded.</div>
+<section class="slide" id="two-clocks" data-label="Two dates" data-lo="LO2">
+  <div class="kicker">Arrival and event</div>
+  <h2>A row has two dates: when it happened and when it arrived</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>Landing area</b>by delivery day: <code>day=2026-01-03/</code></div>
+    <div class="arrow">→</div>
+    <div class="step c-navy"><b>Curated table</b>by admission month: <code>admit_month=2025-12/</code> and <code>2026-01/</code></div>
   </div>
-  <aside class="notes"><p>Answer: B. D is a common trap: a corrected row differs in its value, so it is not an identical duplicate.</p></aside>
+  <ul class="bullets small mt">
+    <li>The landing area follows arrival: easy to load, replay and audit.</li>
+    <li>The curated table follows the event: what the study filters on.</li>
+    <li>So one delivery can touch several partitions, and some of them are closed.</li>
+  </ul>
+  <aside class="notes"><p>Streaming systems call the two dates event time and processing time. Keep the delivery day as a column in the curated table: later it tells you which delivery changed a figure.</p></aside>
 </section>
 
-<section class="slide lab" id="lab-2-2" data-auto="lab" data-lab="2.2">
-  <aside class="notes"><p>Walk the room. Usual problems: an overwrite without a predicate (it replaces the whole table: the fingerprint test catches it); a merge predicate missing one key column (the 15 corrections insert); hashing a table that still has a load timestamp column. On Windows, keep the course folder short: Delta file names are long.</p></aside>
+<section class="slide" id="touched" data-label="Touched" data-lo="LO2">
+  <div class="kicker">Lab 2.2 · step 2</div>
+  <h2>Before you load, list the partitions each delivery touches</h2>
+  <table class="t small">
+    <tr><th>Delivered</th><th>Admission month</th><th class="num">Rows</th><th class="num">New</th><th class="num">Replace</th><th class="num">Most days late</th></tr>
+    <tr><td>3 January</td><td>2025-12</td><td class="num">3,300</td><td class="num">3,300</td><td class="num">0</td><td class="num">33</td></tr>
+    <tr><td>5 January</td><td>2025-11</td><td class="num">700</td><td class="num">700</td><td class="num">0</td><td class="num">65</td></tr>
+    <tr class="hl"><td>6 January</td><td>2025-12</td><td class="num">170</td><td class="num">0</td><td class="num">170</td><td class="num">36</td></tr>
+    <tr><td>Each day</td><td>2026-01</td><td class="num">3,300</td><td class="num">3,300</td><td class="num">0</td><td class="num">1</td></tr>
+  </table>
+  <p class="small mt-s">New rows change counts. Replacing rows change values. Both reopen a month that was released.</p>
+  <aside class="notes"><p>Full-size output of step 2, with the six January lines folded into the last row. "Replace" means the encounter is already in the table: Sidra's corrected discharge dates. The report is cheap: it reads the delivery and one key column of the table. Keep it in the run log; it is the list of figures that may need restating.</p></aside>
 </section>
 
-<!-- ======================= SESSION 3 ======================= -->
-<section class="slide section" id="s3" data-auto="section" data-session="3"></section>
+<section class="slide" id="rewrite-touched" data-label="Rewrite" data-lo="LO2">
+  <div class="kicker">Lab 2.2 · step 3</div>
+  <h2>Rewrite only the partitions a delivery touches</h2>
+  <pre class="code s" data-file="Lab 2.2"><code class="language-python">for m in touched_months:
+    rows = pl.concat([partition(table, m), new.filter(pl.col("admit_month") == m)])
+    rows = rows.sort("delivered_day").unique(KEY, keep="last")   # newest delivery wins
+    rows.write_delta(table, mode="overwrite", delta_write_options={
+        "predicate": f"admit_month = '{m}'", "partition_by": ["admit_month"]})</code></pre>
+  <p class="small mt-s">After six deliveries, 3 of 13 partitions changed. The other 10 kept the same fingerprint. Applying a delivery again changes nothing.</p>
+  <aside class="notes"><p>Each month is replaced in one atomic commit, so a reader never sees half a month. A merge on the key would also work; the partition rewrite is simpler to prove and to repeat, and it costs one month, not the whole table. Rows after the week: 1,223,824.</p></aside>
+</section>
 
-<section class="slide" id="reproduce-question" data-label="The question" data-lo="LO2">
-  <div class="kicker">The board's question</div>
-  <h2>"Can you reproduce exactly what the board saw in January?"</h2>
+<section class="slide" id="closed-months" data-label="Closed months" data-lo="LO2">
+  <div class="kicker">A rule for late rows</div>
+  <h2>Late rows meet released figures: wait, or restate</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal"><h4>Wait for a window</h4><p class="small mb0">Release a month only after its rows have had, say, 45 days to arrive. Figures come later and rarely change.</p></div>
+    <div class="card c-coral"><h4>Release, then restate</h4><p class="small mb0">Release on time. Load late rows anyway, and list each changed figure in the next release: old value, new value, reason.</p></div>
+  </div>
+  <p class="small mt-s">Either way, write the rule into the contract. The consortium released December on 2 January, so this week means a restatement.</p>
+  <aside class="notes"><p>The 45 days is an example, not a standard: set the window from the measured delays (step 2 gives the largest per delivery). Never drop late rows silently: if one group's late rows are always missing, the readmission rate is biased. Streaming engines call the same idea a watermark with allowed lateness.</p></aside>
+</section>
+
+<section class="slide" id="backfill" data-label="Backfill" data-lo="LO2">
+  <div class="kicker">Reprocessing history</div>
+  <h2>A fixed job must run again over every month: a backfill</h2>
   <div class="cols cols-2">
     <ul class="bullets small">
-      <li>Since then, producers corrected 2% of December discharge dates.</li>
-      <li>Rawdah delivered late December encounters.</li>
-      <li>Today's table gives different December figures.</li>
+      <li>The job counted both the admission day and the discharge day. The contract says: the difference.</li>
+      <li>So every stay in 13 months is one day too long.</li>
+      <li>Recompute one partition at a time, oldest first, and log each one after it is written.</li>
     </ul>
-    <div class="card c-navy tint"><h4>Without history</h4><p class="small mb0">You rebuild from backups, if any, and hope nothing else changed.</p></div>
+    <div class="stat center"><div class="big">5.463 → 4.463</div><div class="lbl">mean length of stay in days, before and after the backfill</div></div>
   </div>
-  <aside class="notes"><p>The director's question is every release's reproducibility promise. Lab 2.3 builds the four-version table from the lake.</p></aside>
+  <aside class="notes"><p>A backfill is any rerun of a job over past periods: a fixed bug, a new column, a changed rule. Most orchestrators have a backfill command that runs a job once per past interval; the next slide is what makes it safe. Tell the study team before you start, and give them the restatement after.</p></aside>
 </section>
 
-<section class="slide" id="table-formats" data-label="Table formats" data-lo="LO2">
-  <div class="kicker">Open table formats</div>
-  <h2>A table format adds a log of commits to files: every commit is a version</h2>
-  <div class="cols cols-3 gap-s">
-    <div class="card c-teal"><h4>Delta Lake</h4><p class="small mb0">A JSON log beside the Parquet files. Used in the labs through delta-rs: no Java needed.</p></div>
-    <div class="card c-cyan"><h4>Apache Iceberg</h4><p class="small mb0">Snapshots with metadata files; time travel by snapshot id.</p></div>
-    <div class="card c-purple"><h4>DuckLake</h4><p class="small mb0">The catalog in a SQL database; snapshots and time travel.</p></div>
+<section class="slide" id="backfill-resume" data-label="Resume" data-lo="LO2">
+  <div class="kicker">Lab 2.2 · step 4</div>
+  <h2>A backfill will stop half-way; the re-run must resume, not restart</h2>
+  <div class="trace s">
+    <div class="ev call"><b>run 1</b><span>January to July 2025 written and logged</span></div>
+    <div class="ev error"><b>August</b><span>worker lost before the write</span></div>
+    <div class="ev call"><b>run 2</b><span>reads the log, skips 7 months, recomputes 6</span></div>
+    <div class="ev final"><b>check</b><span>every month's fingerprint equals an uninterrupted backfill</span></div>
   </div>
-  <p class="small mt">Same ideas in all three: atomic commits, versions, time travel, schema evolution.</p>
-  <aside class="notes"><p>Interchangeable examples of the slot. From each project's site: DuckLake keeps its metadata in a SQL database (PostgreSQL, MySQL, SQLite or DuckDB); Iceberg time-travels with FOR VERSION AS OF a snapshot id. Check versions before the cohort.</p></aside>
+  <p class="small mt-s">Two rules make it safe. Each partition is replaced whole in one commit. The log line is written only after the commit.</p>
+  <aside class="notes"><p>If the log were written before the commit, a crash between them would skip a month that was never fixed. If a partition were appended instead of replaced, a crash in the middle would leave half a month twice. The log also records the rows and the fingerprint of each month: the evidence for the restatement.</p></aside>
 </section>
 
 <section class="slide" id="written-not-found" data-label="Not found" data-lo="LO2">
-  <div class="kicker">Written, but not found</div>
+  <div class="kicker">Lab 2.2 · step 5</div>
   <h2>A file in the table's folder is not a file in the table</h2>
   <div class="cols cols-2">
     <table class="t small">
-      <tr><th>Sidra's curated pharmacy table</th><th class="num">January</th></tr>
-      <tr><td>Parquet files in <code>month=2026-01/</code></td><td class="num">1</td></tr>
-      <tr class="hl"><td>January files in the table's log</td><td class="num">0</td></tr>
-      <tr><td>Rows read through the table</td><td class="num">0</td></tr>
-      <tr><td>Rows read by a glob over the folder</td><td class="num">9,387</td></tr>
+      <tr><th>Curated encounters, after the backfill</th><th class="num">Files</th></tr>
+      <tr><td>Parquet files in the folder</td><td class="num">37</td></tr>
+      <tr><td>In the current table</td><td class="num">13</td></tr>
+      <tr><td>Replaced, waiting for vacuum</td><td class="num">23</td></tr>
+      <tr class="hl"><td>Never in the table's log</td><td class="num">1</td></tr>
     </table>
     <div class="trace s">
-      <div class="ev call"><b>job</b><span>copied January's file into the folder: "success"</span></div>
-      <div class="ev error"><b>study</b><span>January: no rows</span></div>
-      <div class="ev result"><b>commit</b><span>the same rows appended through the writer: version 3</span></div>
-      <div class="ev final"><b>study</b><span>January: 9,387 rows</span></div>
+      <div class="ev call"><b>job</b><span>wrote February into <code>admit_month=2026-02/</code>: "success"</span></div>
+      <div class="ev error"><b>study</b><span>February: 0 rows</span></div>
+      <div class="ev result"><b>glob</b><span>February: 3,300 rows; whole folder: 2,926,856 rows, not 1,223,824</span></div>
+      <div class="ev final"><b>fix</b><span>rows appended through the table's writer: February visible</span></div>
     </div>
   </div>
-  <aside class="notes"><p>Three months committed, then a January file copied in without a commit. A table's readers read only the files its log lists; a glob reads the folder, hence "but the data is there". Numbers: the day2_examples script. Source: the Delta transaction log protocol.</p></aside>
+  <aside class="notes"><p>A table format's readers read only the files its log lists. A glob over the folder finds the stray file, and also every file the overwrites and the backfill replaced, so it more than doubles the table. "The data is there" from a glob is not evidence. Look for files the log never mentioned, not merely files outside the current version. Source: the Delta transaction log protocol.</p></aside>
 </section>
 
 <section class="slide" id="register-partitions" data-label="Register" data-lo="LO2">
@@ -314,77 +293,210 @@ labs/producer=RWD/month=2025-12/part-0.parquet</code></pre>
     <tr><td>A new folder the catalog has no partition for (a Hive-style catalog)</td><td><code>ALTER TABLE … ADD PARTITION</code>, or <code>MSCK REPAIR TABLE</code> for every new folder</td></tr>
     <tr><td><code>month=2026-1</code> beside <code>month=2026-01</code></td><td>Fixing the writer's format: a filter on 2026-01 finds none of its rows</td></tr>
   </table>
-  <aside class="notes"><p>Check the folder against the metadata first, then the partition value's spelling. Spark's documentation: partitions of a table created over existing data are not registered automatically; REPAIR TABLE adds them, ALTER TABLE ADD PARTITION adds one, and both clear the table's cached data. The misspelt folder is computed by the day2_examples script. Lab 2.3 ends with a stretch question on this.</p></aside>
+  <aside class="notes"><p>Check the folder against the metadata first, then the partition value's spelling. Spark's documentation: partitions of a table created over existing data are not registered automatically; REPAIR TABLE adds them, ALTER TABLE ADD PARTITION adds one, and both clear the table's cached data. The misspelt folder is computed by the day2_examples script. Lab 2.2 step 5 finds the stray file and registers it through the writer.</p></aside>
 </section>
 
-<section class="slide" id="history-log" data-label="History" data-lo="LO2">
-  <div class="kicker">Lab 2.3 · step 1</div>
-  <h2>Four commits, four versions of December</h2>
-  <table class="t small">
-    <tr><th class="num">Version</th><th>Operation</th><th>What happened</th></tr>
-    <tr><td class="num">0</td><td>WRITE</td><td>October and November loaded</td></tr>
-    <tr class="hl"><td class="num">1</td><td>WRITE (append)</td><td>December arrives; the board's figures are built here</td></tr>
-    <tr><td class="num">2</td><td>MERGE</td><td>2% of December discharges corrected</td></tr>
-    <tr><td class="num">3</td><td>WRITE (append)</td><td>Rawdah's late December encounters</td></tr>
-  </table>
-  <aside class="notes"><p>From DeltaTable.history(). Ask: without "version 1" recorded, how would you find it? By timestamps, if trusted, and only if nothing was vacuumed.</p></aside>
-</section>
-
-<section class="slide" id="record-version" data-label="Record it" data-lo="LO2">
-  <div class="kicker">Lab 2.3 · step 2</div>
-  <h2>Record the version with the analysis, and the fingerprint of what it produced</h2>
-  <pre class="code s" data-file="analysis run record"><code class="language-json">{"analysis": "december_discharges", "table": "curated/encounters",
- "version": 1, "rows": 15, "fingerprint": "2b4a6dfab81fa30c"}</code></pre>
-  <p class="small mt-s">Version read, fingerprint written: the figures are reproducible.</p>
-  <aside class="notes"><p>The fingerprint is from the course's full-size run; quick mode gives another one. The capstone README reports the table versions behind every number it states.</p></aside>
-</section>
-
-<section class="slide" id="rebuild-identical" data-label="Rebuilt" data-lo="LO2">
-  <div class="kicker">Lab 2.3 · steps 3 and 4</div>
-  <h2>Read version 1, rebuild, compare: identical; today: every cell moved</h2>
-  <div class="cols cols-2">
-    <pre class="code s" data-file="Lab 2.3"><code class="language-python">then = analysis_set(pl.read_delta(TABLE, version=1))
-U.fingerprint(then) == RUN["fingerprint"]   # True</code></pre>
-    <div class="stat center"><div class="big">15 of 15</div><div class="lbl">producer and ward cells differ between version 1 and today (full size)</div></div>
-  </div>
-  <aside class="notes"><p>In quick mode 10 of 15 cells change; at full size all 15, because 2% of 100,000 December encounters touches every cell. Rawdah's cells change in discharges as well as days: only Rawdah sent late rows.</p></aside>
-</section>
-
-<section class="slide" id="vacuum" data-label="Vacuum" data-lo="LO2">
-  <div class="kicker">Lab 2.3 · step 5</div>
-  <h2>Vacuum deletes the files old versions need</h2>
-  <div class="cols cols-2">
-    <div class="trace s">
-      <div class="ev call"><b>vacuum</b><span>retention 0 hours on a copy</span></div>
-      <div class="ev error"><b>read v1</b><span><code>FileNotFoundError</code></span></div>
+<section class="slide" id="check-backfill" data-label="Checkpoint" data-lo="LO2">
+  <div class="kicker">Checkpoint</div>
+  <h2>Resume the backfill</h2>
+  <div class="quiz" data-type="single" data-lo="LO2">
+    <p class="lead">A backfill over 13 monthly partitions stopped while it was writing the eighth. Its log lists seven months. Which re-run is both correct and cheapest?</p>
+    <div class="opts">
+      <div class="opt" data-why="Correct, but recomputes seven months that are already right">Start again from the first month</div>
+      <div class="opt" data-why="Misses the five months after the one that failed">Recompute only the month that failed</div>
+      <div class="opt" data-ok>Skip the seven logged months and recompute the other six, each replacing its partition</div>
+      <div class="opt" data-why="Leaves the old rows of those months beside the recomputed ones">Append the recomputed rows of the other six months</div>
     </div>
+    <div class="callout tip why"><b>Why.</b> Each logged month was committed whole before its log line. The eighth month was never committed, so replacing it is safe.</div>
+  </div>
+  <aside class="notes"><p>Answer: C. Then ask what changes if the log were written before the commit: the eighth month might be logged and never fixed, and only a fingerprint check would show it.</p></aside>
+</section>
+
+<section class="slide lab" id="lab-2-2" data-auto="lab" data-lab="2.2">
+  <aside class="notes"><p>Walk the room. Usual problems: an overwrite without a predicate (it replaces the whole table, and the check of unchanged partitions fails); grouping a delivery by delivery day instead of admission month; writing the backfill log before the commit; calling every file outside the current version stray (the replaced files are listed as removed in the log). Full size takes about two minutes on a laptop; quick mode a few seconds.</p></aside>
+</section>
+
+<!-- ======================= SESSION 3 ======================= -->
+<section class="slide section" id="s3" data-auto="section" data-session="3"></section>
+
+<section class="slide" id="discharge-question" data-label="The question" data-lo="LO2">
+  <div class="kicker">The study's question</div>
+  <h2>"What was the patient dispensed at discharge?"</h2>
+  <div class="cols cols-2">
     <ul class="bullets small">
-      <li>Delta's default retention is seven days.</li>
-      <li>Set it to the reproducibility promise, or snapshot each release with its fingerprint.</li>
-      <li>The board and the data owner decide the promise, not the platform alone.</li>
+      <li>Ufuq's pharmacy system keeps only the current dispensing lines.</li>
+      <li>A corrected quantity overwrites the old one.</li>
+      <li>A cancelled line disappears.</li>
+    </ul>
+    <div class="card c-navy tint"><h4>A copy every evening</h4><p class="small mb0">Shows the end of each day. Changes between copies, and lines created and cancelled in between, are lost.</p></div>
+  </div>
+  <aside class="notes"><p>Readmission studies need the medicines at discharge, not at the end of the day. The answer is to read the database's change log: change data capture (CDC). DS-202 compared it with reloading a table; this session runs it at scale and builds history from it.</p></aside>
+</section>
+
+<section class="slide" id="reload-or-capture" data-label="Recall" data-lo="LO2">
+  <div class="kicker">Recall from DS-202</div>
+  <h2>Copied every 15 minutes, the table is cheaper to follow through its log</h2>
+  <table class="t small">
+    <tr><th>One day, 96 copies</th><th class="num">Rows read</th><th class="num">Deletes seen</th></tr>
+    <tr><td>Full reload each time</td><td class="num">46,272,005</td><td class="num">all</td></tr>
+    <tr><td>Query on an updated-at column</td><td class="num">6,171</td><td class="num">0 of 129</td></tr>
+    <tr class="hl"><td>Log-based change data capture</td><td class="num">6,436 events</td><td class="num">129 of 129</td></tr>
+  </table>
+  <p class="caption">One simulated day of a 480,000-line table: 4,416 inserts, 1,891 updates, 129 deletes.</p>
+  <aside class="notes"><p>One recall slide. The reload reads about 7,190 times what changed. The updated-at query misses deletes, because a deleted row carries no new time, and it misses 123 intermediate states. The log holds every committed change in order. Numbers: the day2_examples script. Source: the Debezium features page; the course does not install it.</p></aside>
+</section>
+
+<section class="slide" id="stream-shape" data-label="The stream" data-lo="LO2">
+  <div class="kicker">Change data capture at scale</div>
+  <h2>From the database log to a partitioned stream</h2>
+  <div class="flow">
+    <div class="step c-navy"><b>Database log</b>every committed change, in order</div>
+    <div class="arrow">→</div>
+    <div class="step c-teal"><b>Connector</b>turns changes into events</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>Topic</b>3 partitions, by line</div>
+    <div class="arrow">→</div>
+    <div class="step c-purple"><b>Consumer</b>builds the tables</div>
+  </div>
+  <div class="cols cols-3 gap-s mt">
+    <div class="card c-teal"><h4>Ordered per partition</h4><p class="small mb0">All events of one line go to one partition, in order. Across partitions there is no order.</p></div>
+    <div class="card c-amber"><h4>At least once</h4><p class="small mb0">After a restart, the consumer reads again from its last saved position. Some events arrive twice.</p></div>
+    <div class="card c-coral"><h4>Kept for a while</h4><p class="small mb0">The topic keeps events for a retention period. A consumer away longer loses them.</p></div>
+  </div>
+  <aside class="notes"><p>The usual open-source chain is Debezium reading the database log into Apache Kafka. The course installs neither; the lab's stream is simulated with the same properties. Kafka's documentation: a topic is divided into totally ordered partitions, and delivery is at least once by default. Each partition numbers its events with an offset, and the consumer saves the offset it has reached.</p></aside>
+</section>
+
+<section class="slide" id="change-event" data-label="An event" data-lo="LO2">
+  <div class="kicker">Lab 2.3 · the data</div>
+  <h2>Each event says where it sits in the log, what changed, and the row after</h2>
+  <table class="t small">
+    <tr><th class="num">lsn</th><th>op</th><th>line_id</th><th>atc_code</th><th class="num">quantity</th><th>commit_ts</th><th class="num">partition · offset</th></tr>
+    <tr><td class="num">1000311</td><td>c</td><td>UFQ-RX-0200155</td><td>N02BE01</td><td class="num">30</td><td>00:16:57</td><td class="num">1 · 109</td></tr>
+    <tr><td class="num">1000778</td><td>u</td><td>UFQ-RX-0200155</td><td>N02BE01</td><td class="num">58</td><td>00:46:00</td><td class="num">1 · 269</td></tr>
+    <tr class="hl"><td class="num">1001493</td><td>d</td><td>UFQ-RX-0200155</td><td></td><td class="num"></td><td>01:28:58</td><td class="num">1 · 502</td></tr>
+  </table>
+  <ul class="bullets small mt-s">
+    <li><b>lsn</b>, the log sequence number: unique and increasing, in the order the database committed.</li>
+    <li><b>op</b>: c is an insert, u an update, d a delete. A delete carries no row.</li>
+  </ul>
+  <aside class="notes"><p>One line from the lab's stream: dispensed, quantity corrected, then cancelled, all on 7 January 2026. Debezium's events use the same operation letters and carry the source's log position (lsn for PostgreSQL). Its PostgreSQL connector follows a delete event with a tombstone, an event with an empty value, so that a compacted topic can drop the key. The lab keeps only the row after the change; real events can also carry the row before.</p></aside>
+</section>
+
+<section class="slide" id="log-order" data-label="Log order" data-lo="LO2">
+  <div class="kicker">Lab 2.3 · steps 1 and 2</div>
+  <h2>Drop repeats by log position, then apply in log order</h2>
+  <table class="t small">
+    <tr><th>One day of Ufuq's stream</th><th class="num">Events or lines</th></tr>
+    <tr><td>Events received</td><td class="num">23,717</td></tr>
+    <tr><td>Events delivered twice after a restart</td><td class="num">200</td></tr>
+    <tr><td>Events that arrived after a newer event of the same line</td><td class="num">44</td></tr>
+    <tr class="hl"><td>Lines wrong if the last event to <i>arrive</i> wins</td><td class="num">22</td></tr>
+  </table>
+  <p class="small mt-s">In log order, the last event of each line by lsn decides: 211,092 current lines.</p>
+  <aside class="notes"><p>A replayed batch arrives late with old values. If the consumer trusts arrival order, a line updated again after the replayed events goes back to an old quantity, and a deleted line can come back. Deduplicate by lsn, not by the row's content: two real updates can carry the same values. In a merge, skip any event at or below the lsn already applied to that line.</p></aside>
+</section>
+
+<section class="slide" id="deletes" data-label="Deletes" data-lo="LO2">
+  <div class="kicker">The change a timed copy never sees</div>
+  <h2>A delete is a cancelled dispensing: keep it, as an end</h2>
+  <div class="cols cols-2">
+    <div class="stat center"><div class="big">1,706</div><div class="lbl">lines cancelled during the day</div></div>
+    <ul class="bullets small">
+      <li>A query on an updated-at column cannot see a row that no longer exists.</li>
+      <li>Kept by mistake, a cancelled line adds a medicine the patient never took.</li>
+      <li>In the history, a delete closes the line's last version. It opens nothing.</li>
     </ul>
   </div>
-  <aside class="notes"><p>Run on a copy in the lab, never on the shared table. The retention is also a privacy question: old versions keep corrected or deleted personal data alive. Destroying data on request under the PDPL means old versions too.</p></aside>
+  <aside class="notes"><p>Some sources delete softly, with a flag; then the delete arrives as an update, and the contract must say which flag value means cancelled. The lab's delete events carry no values, so the line identifier must be in every event, or a delete cannot be applied.</p></aside>
 </section>
 
-<section class="slide" id="check-history" data-label="Checkpoint" data-lo="LO2">
-  <div class="kicker">Checkpoint</div>
-  <h2>Reproduce a release</h2>
-  <div class="quiz" data-type="single" data-lo="LO2">
-    <p class="lead">A release from last March must be reproduced. The run log names the table but not the version, and the table is vacuumed weekly with seven days' retention. What is true?</p>
-    <div class="opts">
-      <div class="opt" data-why="Assumes time travel works without the files the old version needs">Read the table as of last March's timestamp</div>
-      <div class="opt" data-ok>It cannot be rebuilt exactly from the table; only a kept snapshot of the release would prove it</div>
-      <div class="opt" data-why="Today's data includes every correction since March">Rebuild from today's table: corrections only improve it</div>
-      <div class="opt" data-why="Restoring needs the same files that vacuum removed">Restore the table to March and rerun</div>
+<section class="slide" id="history-table" data-label="History table" data-lo="LO2">
+  <div class="kicker">Lab 2.3 · step 3</div>
+  <h2>A history table: one row per version, valid from and valid to</h2>
+  <table class="t small">
+    <tr><th>line_id</th><th>atc_code</th><th class="num">quantity</th><th>valid_from</th><th>valid_to</th></tr>
+    <tr><td>UFQ-RX-0200155</td><td>N02BE01</td><td class="num">30</td><td>00:16:57</td><td>00:46:00</td></tr>
+    <tr><td>UFQ-RX-0200155</td><td>N02BE01</td><td class="num">58</td><td>00:46:00</td><td>01:28:58</td></tr>
+  </table>
+  <p class="small mt-s">The day gives 221,811 versions of 212,789 lines. The open versions, with no valid_to, are exactly the current table: 211,092 lines.</p>
+  <aside class="notes"><p>Each version starts at the commit time of the event that made it and ends at the next event of the same line; the delete at 01:28:58 ends the second version and opens none. The layout is the one DS-307 used for slowly changing dimensions; here it is built from the change stream, and deletes end lines. Use the source's commit time, not the time the event arrived; order ties within one second by lsn.</p></aside>
+</section>
+
+<section class="slide" id="as-of" data-label="As of" data-lo="LO2">
+  <div class="kicker">Lab 2.3 · step 4</div>
+  <h2>An as-of query: what was true at <time>14:00</time> on 7 January?</h2>
+  <pre class="code s" data-file="Lab 2.3"><code class="language-python">hist.filter((pl.col("valid_from") &lt;= ts) &amp;
+            (pl.col("valid_to").is_null() | (pl.col("valid_to") &gt; ts)))</code></pre>
+  <table class="t small mt-s">
+    <tr><th>Ufuq's dispensing lines</th><th class="num">Lines</th><th class="num">Total quantity</th></tr>
+    <tr><td>At <time>14:00</time></td><td class="num">206,411</td><td class="num">6,202,052</td></tr>
+    <tr><td>At the end of the day</td><td class="num">211,092</td><td class="num">6,340,222</td></tr>
+  </table>
+  <aside class="notes"><p>The study joins each discharge to the dispensing lines valid at the discharge time: the same filter, with one time per row. Check that each line has at most one version at any moment; overlapping versions mean events were applied out of order.</p></aside>
+</section>
+
+<section class="slide" id="reconcile" data-label="Reconcile" data-lo="LO2">
+  <div class="kicker">Lab 2.3 · step 5</div>
+  <h2>Reconcile with a snapshot: the log and the copy disagree</h2>
+  <div class="cols cols-2">
+    <table class="t small">
+      <tr><th>Evening snapshot against the log's table</th><th class="num">Lines</th></tr>
+      <tr><td>Only in the snapshot</td><td class="num">224</td></tr>
+      <tr><td>Only in the table built from the log</td><td class="num">25</td></tr>
+      <tr><td>Values differ</td><td class="num">105</td></tr>
+    </table>
+    <div class="trace s">
+      <div class="ev call"><b>partitions 0, 1</b><span>offsets with no jump</span></div>
+      <div class="ev error"><b>partition 2</b><span>offsets 3,228 to 3,710 never received: 483 events</span></div>
     </div>
-    <div class="callout tip why"><b>Why.</b> Time travel needs both the log entry and the data files; vacuum removed the files. Record versions and keep release snapshots.</div>
   </div>
-  <aside class="notes"><p>Answer: B. The capstone asks participants to commit the fingerprints of what they release for exactly this reason.</p></aside>
+  <p class="small mt-s">Log positions give the order, but may skip numbers. Offsets within a partition count one by one, so a jump means lost events.</p>
+  <aside class="notes"><p>The consumer was down longer than the topic kept events. Without the snapshot nothing would have failed: the table would simply be wrong for 354 lines. Reconcile counts or fingerprints with the source every day, and alert on consumer lag well before the retention period ends. In PostgreSQL the log position is a byte position, so gaps between log numbers are normal. Offsets can also skip with transactions or compaction; use the platform's own lag and retention measures as well.</p></aside>
+</section>
+
+<section class="slide" id="gap-recovery" data-label="Recover" data-lo="LO2">
+  <div class="kicker">After a gap</div>
+  <h2>A gap cannot be patched: take a new snapshot and mark the gap unknown</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>1 · Snapshot</b>copy the table with its log position</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>2 · Restart</b>read the stream from that position</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>3 · Mark</b>history from the gap to the snapshot: unknown</div>
+  </div>
+  <p class="small mt">Unknown is not "no change". An as-of query inside the gap must say that it cannot answer.</p>
+  <aside class="notes"><p>Debezium can take such a snapshot while it streams (an incremental snapshot triggered by a signal); check the connector's documentation before relying on it. The snapshot corrects the 354 lines that differed; their history between the gap and the snapshot cannot be recovered from the stream.</p></aside>
+</section>
+
+<section class="slide" id="versions-or-history" data-label="Versions" data-lo="LO2">
+  <div class="kicker">Two kinds of history</div>
+  <h2>A table's versions are not a history table</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal"><h4>Table versions (time travel)</h4><p class="small mb0">What <i>our table</i> held after each commit. They reproduce a release if you record the version you read and the fingerprint of what you produced. Vacuum removes them.</p></div>
+    <div class="card c-purple"><h4>History table</h4><p class="small mb0">What <i>the source</i> held at any moment, kept as ordinary rows for as long as the retention rule says.</p></div>
+  </div>
+  <p class="small mt-s">Both keep personal data. A deletion request under the Personal Data Protection Law (PDPL) must reach old versions and old history rows.</p>
+  <aside class="notes"><p>Time travel needs both the log entry and the data files. Vacuum removes the files of old versions; Delta Lake keeps removed files for seven days by default. Set the retention to the reproducibility promise, or keep a snapshot of each release with its fingerprint. The data owner and the privacy officer decide the retention, not the platform alone.</p></aside>
+</section>
+
+<section class="slide" id="check-cdc" data-label="Checkpoint" data-lo="LO2">
+  <div class="kicker">Checkpoint</div>
+  <h2>A replayed batch</h2>
+  <div class="quiz" data-type="single" data-lo="LO2">
+    <p class="lead">After a restart, 200 events of one partition arrive a second time, late in the day. The pipeline keeps, for each line, the event that arrived last. What happens?</p>
+    <div class="opts">
+      <div class="opt" data-why="Keeping one event per line removes repeats but keeps the wrong one">Nothing: keeping one event per line already removes the repeats</div>
+      <div class="opt" data-ok>Lines that changed again after those events go back to older values</div>
+      <div class="opt" data-why="Nothing in this pipeline checks keys, so nothing fails">The load fails with a duplicate-key error</div>
+      <div class="opt" data-why="Ignores that the repeats replace newer values in the table">Only the count of events is inflated; the table is right</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> The repeats are old events that arrive late. Drop repeats by lsn and apply in log order.</div>
+  </div>
+  <aside class="notes"><p>Answer: B. In the lab, 22 lines were wrong this way. Ask what a merge that skips events at or below the lsn already applied would do: it ignores the repeats.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-2-3" data-auto="lab" data-lab="2.3">
-  <aside class="notes"><p>Walk the room. Usual problems: read_delta without version (reads today's table); comparing analysis sets with == on DataFrames (use the fingerprint); running vacuum on the lab's table instead of the copy (rerun the setup cell, it rebuilds the table).</p></aside>
+  <aside class="notes"><p>Walk the room. Usual problems: deduplicating by the whole row instead of lsn; sorting by commit time, which ties within a second, instead of lsn; forgetting that a delete closes a version and opens none; looking for gaps in lsn instead of in each partition's offsets. Full size runs in about a minute.</p></aside>
 </section>
 
 <!-- ======================= SESSION 4 ======================= -->
@@ -483,8 +595,8 @@ U.fingerprint(then) == RUN["fingerprint"]   # True</code></pre>
   <h2>Three things to keep</h2>
   <div class="cols cols-3">
     <div class="card c-teal"><h4>Read less</h4><p class="small mb0">Partitions, columns and lazy plans: 2.7 GB became 112 MB for the same answer.</p></div>
-    <div class="card c-coral"><h4>Load twice, same table</h4><p class="small mb0">Merge on the business key; prove it with a fingerprint.</p></div>
-    <div class="card c-purple"><h4>Versions and gates</h4><p class="small mb0">Record the version you read; gate per partition; emit lineage so a figure can be traced.</p></div>
+    <div class="card c-coral"><h4>Late rows and change streams</h4><p class="small mb0">Rewrite only the partitions a delivery touches; backfill with a log; apply change events in log order.</p></div>
+    <div class="card c-purple"><h4>History and gates</h4><p class="small mb0">Reconcile history with a snapshot; record the version you read; gate per partition; emit lineage.</p></div>
   </div>
   <aside class="notes"><p>Ask each table which of today's three their current pipeline lacks. The capstone's "contracts and pipeline" criterion checks all three.</p></aside>
 </section>

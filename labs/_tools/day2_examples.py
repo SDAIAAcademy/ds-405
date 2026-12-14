@@ -2,17 +2,17 @@
 
     uv run python _tools/day2_examples.py          # from labs/; prints JSON
 
-1. Session 2, "reload or capture": a simulated pharmacy dispensing table at Ufuq that the
+1. Session 3, "reload or capture" (a recall of DS-202): a simulated pharmacy dispensing table at Ufuq that the
    consortium copies every 15 minutes (96 refreshes a day), compared under three ways of copying
    it: a full reload, a query on an updated-at column, and log-based change data capture. A second
    source, Rawdah's ward reference table, copied once a week, is the contrast.
-2. Session 3, "written but not found": a small curated pharmacy table in Delta format, three months
+2. "Written but not found" (kept as a teaching example; Lab 2.2 step 5 now gives the slide's numbers): a small curated pharmacy table in Delta format, three months
    committed, then a January file copied into the table's folder without a commit. The script
    counts what the folder holds, what the table holds, and what changes after a commit.
 
-Everything is synthetic, with a fixed seed. The slides `reload-or-capture`, `change-log`,
-`written-not-found` and `register-partitions` in slides/day2.html quote these results; the last
-one also uses the check of a misspelt partition folder (month=2026-1).
+Everything is synthetic, with a fixed seed. The slide `reload-or-capture` in slides/day2.html quotes
+the first result; the slide `register-partitions` uses the check of a misspelt partition folder
+(month=2026-1) from the second.
 """
 from __future__ import annotations
 

@@ -8,14 +8,14 @@
   <div class="kicker">Review of Day 2</div>
   <h2>Yesterday in one decision</h2>
   <div class="quiz" data-type="single" data-lo="LO2">
-    <p class="lead">Sidra corrects 15 creatinine results three days after sending them. Your daily load overwrites the delivery day's partition. What does the curated table hold afterwards?</p>
+    <p class="lead">Rawdah's delivery of 3 January holds 3,300 late December encounters and 1,100 January ones. The curated table is partitioned by admission month. Which partitions should the load rewrite?</p>
     <div class="opts">
-      <div class="opt" data-why="Assumes overwrite by day reaches rows that belong to an earlier day">The corrected values only</div>
-      <div class="opt" data-ok>Both the original and the corrected results: 15 duplicate keys</div>
-      <div class="opt" data-why="Confuses a predicate overwrite with a full table rewrite">Only the latest day, everything else overwritten</div>
-      <div class="opt" data-why="Expects the table to enforce a key it was never given">An error: the keys collide</div>
+      <div class="opt" data-why="Confuses the day a row arrived with the month it belongs to">Only a partition for 3 January, the delivery day</div>
+      <div class="opt" data-ok>December and January only; the other months keep their fingerprints</div>
+      <div class="opt" data-why="Correct, but rewrites eleven months for nothing and reopens all of them">All thirteen months, to be safe</div>
+      <div class="opt" data-why="Leaves late rows out of a month the study filters on">January only; the December rows wait for the next backfill</div>
     </div>
-    <div class="callout tip why"><b>Why.</b> Partition overwrite makes a re-run safe but files the correction under the day it arrived. Only a merge on the business key replaces what it corrects: Lab 2.2 counted 15 duplicate keys before the merge and 0 after.</div>
+    <div class="callout tip why"><b>Why.</b> The table follows the admission month, so a delivery touches the months its rows belong to. Rewrite those whole, and prove that the rest did not change.</div>
   </div>
   <aside class="notes"><p>Answer: B. Two minutes. Link forward: the same discipline holds today. Every synthetic file is made from a named input and a fixed seed, so it can be made again and checked.</p></aside>
 </section>

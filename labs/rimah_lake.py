@@ -11,11 +11,14 @@ Layout (hive partitions):
     data/lake/raw/encounters/producer=SDR/month=2025-01/part-0.parquet
     data/lake/raw/labs/...        18 results per encounter (six tests, three rounds)
     data/lake/raw/pharmacy/...    6 dispensing lines per encounter
-    data/lake/landing/day=2026-01-0N/<producer>_labs.parquet   daily laboratory deliveries (Lab 2.2)
+    data/lake/landing/encounters/day=2026-01-0N/<producer>.parquet   daily encounter deliveries (Lab 2.2)
+    data/lake/cdc/ufuq_dispensing/   a change stream with its start and end snapshots (Lab 2.3)
 
 Planted: Rawdah's September 2025 laboratory partition carries creatinine in mg/dL while its unit
-column still says umol/L (Lab 2.4). Ufuq sends 2026-01-03 again with corrections; Sidra's 2026-01-05
-delivery corrects results of 2026-01-02 (Lab 2.2).
+column still says umol/L (Lab 2.4). In the January deliveries, Rawdah sends late December encounters
+on 2026-01-03, Ufuq late November encounters on 2026-01-05, and Sidra corrected discharge dates of
+December encounters on 2026-01-06 (Lab 2.2). The change stream arrives from three partitions, with
+a replayed batch after a consumer restart and a stretch of the log lost during an outage (Lab 2.3).
 
 Fixed seed: the same rows on every run for the same scale.
 """
@@ -43,6 +46,7 @@ TESTS = {  # code: (unit, log-mean, log-sd)
     "NA": ("mmol/L", np.log(139), 0.03), "K": ("mmol/L", np.log(4.2), 0.10), "WBC": ("10^9/L", np.log(8.0), 0.35)}
 ATC = ["C03CA01", "C07AB07", "C09AA05", "A10BA02", "A10AE04", "B01AC06", "C10AA05", "J01CR02", "N02BE01", "H02AB06"]
 ENC_PER_PM = 33_334  # encounters per producer and month at full size: 1.2 million in all
+LAKE_VERSION = 3  # 2: encounter deliveries and the change stream (2026.1); a lake of another version is rewritten
 
 
 def scale_default() -> float:
@@ -109,33 +113,114 @@ def pharmacy_for(enc: pl.DataFrame, producer: str, month: str) -> pl.DataFrame:
         "quantity": r.integers(1, 60, n * 6).astype(np.int16)})
 
 
+LANDING_DAYS = [f"2026-01-0{d}" for d in range(1, 7)]
+
+
+def _new_encounters(r: np.random.Generator, producer: str, ids: list[str], first: dt.date, days: int) -> pl.DataFrame:
+    n = len(ids)
+    adm = np.array(first, dtype="datetime64[D]") + r.integers(0, max(days, 1), n)
+    los = (1 + r.gamma(1.8, 2.2, n)).astype(np.int16).clip(1, 60)
+    return pl.DataFrame({
+        "encounter_id": ids, "study_id": r.integers(1, 400_000, n).astype(np.int64),
+        "admit_date": adm, "discharge_date": adm + los.astype("timedelta64[D]"),
+        "ward": r.choice(WARDS, n, p=[0.45, 0.2, 0.15, 0.08, 0.12]), "dx_group": r.choice(DX, n),
+        "los_days": los, "producer": [producer] * n})
+
+
 def landing(scale: float):
-    """Five days of laboratory deliveries for Lab 2.2, with a re-delivery and a late correction."""
-    n = max(60, int(20_000 * scale))
-    base = LAKE / "landing"
-    for d in range(1, 6):
-        day = f"2026-01-0{d}"
+    """Six days of encounter deliveries for Lab 2.2: on-time rows, late rows for closed months, corrections."""
+    base = LAKE / "landing" / "encounters"
+    n_day = max(20, int(1_100 * scale))
+    for d, day in enumerate(LANDING_DAYS, start=1):
         for p in PRODUCERS:
-            r = _rng("landing", p, day)
-            enc_ids = [f"{p}-2601-{d:02d}{i:05d}" for i in range(n // 6)]
-            rows = len(enc_ids) * 6
-            df = pl.DataFrame({"encounter_id": np.repeat(enc_ids, 6), "test_code": np.tile(list(TESTS), len(enc_ids)),
-                               "result_seq": np.ones(rows, np.int8),
-                               "value": np.round(np.exp(np.tile([TESTS[c][1] for c in TESTS], len(enc_ids))
-                                                        + 0.2 * r.standard_normal(rows)), 2).astype(np.float32),
-                               "result_date": np.full(rows, np.datetime64(day, "D"))})
-            if p == "SDR" and d == 5:  # Sidra corrects 15 creatinine results it sent on 2026-01-02
-                prev = pl.read_parquet(base / "day=2026-01-02" / "SDR_labs.parquet")
-                fix = prev.filter(pl.col("test_code") == "CREAT").head(15).with_columns((pl.col("value") * 1.1).round(2))
-                df = pl.concat([df, fix])
-            out = base / f"day={day}" / f"{p}_labs.parquet"
+            r = _rng("landing-enc", p, day)
+            ids = [f"{p}-2601-D{d}{i:05d}" for i in range(n_day)]
+            parts = [_new_encounters(r, p, ids, dt.date(2026, 1, max(d - 1, 1)), 2)]
+            if p == "RWD" and d == 3:  # Rawdah's late December encounters
+                k = max(10, int(3_300 * scale))
+                parts.append(_new_encounters(r, p, [f"RWD-2512-L{i:05d}" for i in range(k)], dt.date(2025, 12, 1), 31))
+            if p == "UFQ" and d == 5:  # Ufuq's very late November encounters
+                k = max(5, int(700 * scale))
+                parts.append(_new_encounters(r, p, [f"UFQ-2511-L{i:05d}" for i in range(k)], dt.date(2025, 11, 1), 30))
+            if p == "SDR" and d == 6:  # Sidra corrects discharge dates of some December encounters
+                dec = encounters_for("SDR", "2025-12", max(30, int(ENC_PER_PM * scale)))
+                k = max(5, int(170 * scale))
+                fix = dec.head(k).with_columns((pl.col("discharge_date") + pl.duration(days=1)).alias("discharge_date"),
+                                               (pl.col("los_days") + 1).alias("los_days"), pl.lit("SDR").alias("producer"))
+                parts.append(fix)
+            df = pl.concat(parts).with_columns(pl.col("los_days").cast(pl.Int16))
+            out = base / f"day={day}" / f"{p}.parquet"
             out.parent.mkdir(parents=True, exist_ok=True)
             df.write_parquet(out)
-            if p == "UFQ" and d == 3:  # Ufuq sends the same day again: 20 values corrected, 6 rows added
-                again = df.with_columns(pl.when(pl.int_range(pl.len()) < 20).then((pl.col("value") * 0.9).round(2))
-                                        .otherwise(pl.col("value")).alias("value"))
-                extra = df.head(6).with_columns(pl.col("encounter_id") + "X")
-                pl.concat([again, extra]).write_parquet(out.with_name("UFQ_labs.r2.parquet"))
+
+
+def cdc_stream(scale: float):
+    """Lab 2.3: one day of Ufuq's dispensing table as a change stream, with its start and end snapshots.
+
+    Events carry a log sequence number (lsn) from the source database's log, an operation
+    (c = insert, u = update, d = delete) and the row after the change. They are routed to three
+    partitions by line, each with its own dense offset, so the order of one line's events is kept;
+    the order across lines is not. Planted: after a restart the consumer receives 200 events of
+    partition 1 a second time, late in the day; during an outage a stretch of partition 2 expired
+    and was never received."""
+    out = LAKE / "cdc" / "ufuq_dispensing"
+    out.mkdir(parents=True, exist_ok=True)
+    r = _rng("cdc", "UFQ", "2026-01-07")
+    n0 = max(2_000, int(200_000 * scale))
+    n_ev = max(1_500, int(24_000 * scale))
+    start_lsn = 1_000_000
+    t0 = dt.datetime(2026, 1, 7)
+    lines = {i: (f"UFQ-2601-{r.integers(0, 40_000):06d}", ATC[r.integers(0, len(ATC))], int(r.integers(1, 60))) for i in range(n0)}
+    snap0 = pl.DataFrame({"line_id": [f"UFQ-RX-{i:07d}" for i in lines], "encounter_id": [v[0] for v in lines.values()],
+                          "atc_code": [v[1] for v in lines.values()], "quantity": [v[2] for v in lines.values()]})
+    live = list(lines)
+    live_set = set(live)
+    nxt = n0
+    ev = []
+    secs = np.sort(r.integers(0, 86_400, n_ev))
+    for j in range(n_ev):
+        u = r.random()
+        if u < 0.55 or not live:
+            k = nxt; nxt += 1
+            lines[k] = (f"UFQ-2601-{r.integers(0, 40_000):06d}", ATC[r.integers(0, len(ATC))], int(r.integers(1, 60)))
+            live.append(k); live_set.add(k); op = "c"
+        elif u < 0.93:
+            recent = live[-300:]
+            k = recent[r.integers(0, len(recent))] if r.random() < 0.5 else live[r.integers(0, len(live))]
+            e, a, q = lines[k]
+            lines[k] = (e, a if r.random() < 0.7 else ATC[r.integers(0, len(ATC))], int(r.integers(1, 60)))
+            op = "u"
+        else:
+            idx = int(r.integers(max(0, len(live) - 300), len(live))) if r.random() < 0.5 else int(r.integers(0, len(live)))
+            k = live[idx]; live[idx] = live[-1]; live.pop(); live_set.discard(k); op = "d"
+        e, a, q = lines[k]
+        ev.append({"lsn": start_lsn + j + 1, "op": op, "line_id": f"UFQ-RX-{k:07d}", "partition": (k * 2654435761) % 4294967296 % 3,
+                   "encounter_id": None if op == "d" else e, "atc_code": None if op == "d" else a,
+                   "quantity": None if op == "d" else q, "commit_ts": t0 + dt.timedelta(seconds=int(secs[j]))})
+        if op == "d":
+            del lines[k]
+    events = (pl.DataFrame(ev).with_columns(pl.col("quantity").cast(pl.Int64), pl.col("partition").cast(pl.Int8))
+              .sort("lsn").with_columns((pl.int_range(pl.len()).over("partition")).cast(pl.Int64).alias("offset")))
+    end = pl.DataFrame({"line_id": [f"UFQ-RX-{i:07d}" for i in lines], "encounter_id": [v[0] for v in lines.values()],
+                        "atc_code": [v[1] for v in lines.values()], "quantity": [v[2] for v in lines.values()]})
+    # what the consumer received: partition 2 lost a stretch of the log during an outage
+    lo, hi = start_lsn + int(n_ev * 0.40), start_lsn + int(n_ev * 0.46)
+    received = events.filter(~((pl.col("partition") == 2) & pl.col("lsn").is_between(lo, hi, closed="left")))
+    # arrival: the consumer polls the three partitions in turn, 50 events at a time
+    batches = []
+    for p in range(3):
+        part = received.filter(pl.col("partition") == p).sort("lsn")
+        for b in range(0, part.height, 50):
+            batches.append((b // 50, p, part.slice(b, 50)))
+    batches.sort(key=lambda t: (t[0], t[1]))
+    order = [t[2] for t in batches]
+    # a restart replays four early batches of partition 1 (from its last committed offset) late in the day
+    replay = pl.concat([t[2] for t in batches if t[1] == 1 and 4 <= t[0] < 8])
+    order.insert(int(len(order) * 0.9), replay)
+    arrived = pl.concat(order).with_row_index("arrival_seq", offset=1)
+    snap0.with_columns(pl.lit(start_lsn).alias("snapshot_lsn")).write_parquet(out / "snapshot_start.parquet")
+    arrived.write_parquet(out / "received.parquet")
+    end.with_columns(pl.lit(start_lsn + n_ev).alias("snapshot_lsn")).write_parquet(out / "snapshot_end.parquet")
 
 
 def ensure_lake(scale: float | None = None, force: bool = False) -> Path:
@@ -144,7 +229,7 @@ def ensure_lake(scale: float | None = None, force: bool = False) -> Path:
     marker = LAKE / "_lake.json"
     if marker.exists() and not force:
         info = json.loads(marker.read_text(encoding="utf-8"))
-        if info.get("scale") == scale:
+        if info.get("scale") == scale and info.get("version") == LAKE_VERSION:
             return LAKE
     if LAKE.exists():
         shutil.rmtree(LAKE)
@@ -159,7 +244,8 @@ def ensure_lake(scale: float | None = None, force: bool = False) -> Path:
                 df.write_parquet(path, row_group_size=256_000)
                 counts[table] += df.height
     landing(scale)
-    marker.write_text(json.dumps({"scale": scale, "rows": counts, "total": sum(counts.values())}, indent=2) + "\n",
+    cdc_stream(scale)
+    marker.write_text(json.dumps({"scale": scale, "version": LAKE_VERSION, "rows": counts, "total": sum(counts.values())}, indent=2) + "\n",
                       encoding="utf-8", newline="\n")
     return LAKE
 
@@ -173,39 +259,3 @@ if __name__ == "__main__":
     t0 = time.perf_counter()
     ensure_lake(force="--force" in sys.argv)
     print(lake_info(), f"{time.perf_counter() - t0:.1f} s")
-
-
-def december_analysis(enc: pl.DataFrame) -> pl.DataFrame:
-    """The December analysis set of the readmission study: discharges and length of stay by producer and ward."""
-    return (enc.filter(pl.col("month") == "2025-12").group_by("producer", "ward")
-            .agg(discharges=pl.len(), total_los=pl.col("los_days").cast(pl.Int64).sum())
-            .sort("producer", "ward"))
-
-
-def history_table(table: Path) -> dict:
-    """Lab 2.3: a curated encounter table with four versions, and the record of an analysis run.
-
-    v0  October and November     v1  December arrives; the December analysis set is built here
-    v2  corrections of 2% of December discharges (merge)     v3  Rawdah's late December encounters
-    Returns the analysis run record, as the scheduler logged it."""
-    from deltalake import DeltaTable
-    if table.exists():
-        shutil.rmtree(table)
-    scan = pl.scan_parquet(LAKE / "raw" / "encounters" / "**" / "*.parquet", hive_partitioning=True)
-    enc = scan.filter(pl.col("month") >= "2025-10").collect().sort("encounter_id")
-    enc.filter(pl.col("month") < "2025-12").write_delta(str(table), delta_write_options={"partition_by": ["month"]})
-    enc.filter(pl.col("month") == "2025-12").write_delta(str(table), mode="append")
-    import rimah
-    v = DeltaTable(str(table)).version()
-    built = december_analysis(pl.read_delta(str(table), version=v))
-    record = {"analysis": "december_discharges", "table": "curated/encounters", "version": v,
-              "rows": built.height, "fingerprint": rimah.fingerprint(built)}
-    r = np.random.default_rng(SEED)
-    dec = enc.filter(pl.col("month") == "2025-12")
-    fix = dec.filter(pl.Series(r.random(dec.height) < 0.02)).with_columns(
-        (pl.col("discharge_date") + pl.duration(days=2)).alias("discharge_date"), (pl.col("los_days") + 2).alias("los_days"))
-    (DeltaTable(str(table)).merge(fix.to_arrow(), predicate="t.encounter_id = s.encounter_id", source_alias="s", target_alias="t")
-     .when_matched_update_all().execute())
-    late = dec.filter(pl.col("producer") == "RWD").head(max(3, dec.height // 100)).with_columns(pl.col("encounter_id") + "L")
-    late.write_delta(str(table), mode="append")
-    return record
