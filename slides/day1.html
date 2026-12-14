@@ -259,103 +259,169 @@ RWD:
   <div class="cols cols-2">
     <ul class="bullets small">
       <li>1,953 pairs of local patients in this quarter's extracts are the same person at two groups.</li>
-      <li>Without linkage those readmissions are invisible to the study.</li>
-      <li>The national identifier links them; it may not travel to the consortium.</li>
+      <li>Without linkage, those readmissions are invisible to the study.</li>
+      <li>The national identifier links them, but it may not leave the producer.</li>
     </ul>
-    <div class="card c-coral flat"><h4>The constraint</h4><p class="small mb0">Health data is sensitive data under the Personal Data Protection Law. The study needs the link, not the identity.</p></div>
+    <div class="card c-coral flat"><h4>The constraint</h4><p class="small mb0">Health data is sensitive data under the Personal Data Protection Law (PDPL). The study needs the link, not the identity.</p></div>
   </div>
-  <aside class="notes"><p>1,953 is the number of true cross-producer pairs in data/truth/person_map.csv, which only the course has. Sources: Personal Data Protection Law (health data is listed among sensitive data in its definitions).</p></aside>
+  <aside class="notes"><p>1,953 is the number of true cross-producer pairs in data/truth/person_map.csv, which only the course has. Privacy-preserving record linkage (PPRL) is the name of the field: linking records about the same person held by different organisations without revealing who the person is. Sources: Personal Data Protection Law (health data is listed among sensitive data in its definitions); Christen, Ranbaduge and Schnell, Linking Sensitive Data.</p></aside>
 </section>
 
-<section class="slide" id="pseudonym-vs-anonymous" data-label="Pseudonymous" data-lo="LO1">
-  <div class="kicker">Words that matter</div>
-  <h2>A pseudonym is still personal data; anonymous data is not</h2>
-  <table class="t small">
-    <tr><th></th><th>Pseudonymised</th><th>Anonymised</th></tr>
-    <tr><td>Who can re-identify</td><td>whoever holds the extra information</td><td>nobody, irreversibly</td></tr>
-    <tr><td>Still personal data</td><td>yes</td><td>no</td></tr>
-    <tr><td>At Rimah</td><td>the linkage key</td><td>a release that passes Day 3 and 4 tests</td></tr>
-  </table>
-  <div class="callout note small mt"><b>The extra information is kept apart.</b> SDAIA's guideline asks that what is needed to re-identify is held separately, under controls.</div>
-  <aside class="notes"><p>Paraphrased from SDAIA's Personal Data Destruction, Anonymization and Pseudonymisation Guideline: pseudonymised data remains personal data because it can be linked back with additional information, which must be stored separately and protected; anonymised data must be irreversible and needs an assessment of re-identification. That is why this course never calls a hashed identifier "anonymous". Sources: the guideline, sdaia.gov.sa.</p></aside>
-</section>
-
-<section class="slide" id="plain-hash-reversed" data-label="Plain hash" data-lo="LO1">
-  <div class="kicker">Lab 1.3 · step 1</div>
-  <h2>A plain hash of an identifier is reversed by enumeration</h2>
+<section class="slide" id="keyed-hash" data-label="Recall" data-lo="LO1">
+  <div class="kicker">Recall from FN-106 and DS-309</div>
+  <h2>An exact keyed hash links equal identifiers, and nothing else</h2>
   <div class="cols cols-2">
-    <div class="stat center"><div class="big">2.2 s</div><div class="lbl">to reverse one SHA-256 of a national identifier when the first four digits are known</div></div>
     <ul class="bullets small">
-      <li>About 175,000 hashes a second on one laptop core, in plain Python.</li>
-      <li>All 2 billion candidates: about 3 hours on one core; far less on a graphics card.</li>
-      <li>The identifier's space is small and structured: hashing hides nothing.</li>
+      <li>A plain hash of a ten-digit identifier is reversed by trying every value.</li>
+      <li>A keyed hash (HMAC-SHA-256) under a project key cannot be recomputed without the key.</li>
+      <li>The result is a pseudonym: still personal data.</li>
     </ul>
+    <div class="stat center"><div class="big">1,939 of 1,953</div><div class="lbl">true pairs found by the exact keyed hash; the 14 missed have a mistyped digit</div></div>
   </div>
-  <aside class="notes"><p>Numbers from the course's full-mode run of Lab 1.3 on a laptop; participants will see their own. The DS-309 stretch asked whether a hashed identifier is still personal data; today the room sees the answer in seconds.</p></aside>
+  <aside class="notes"><p>One slide of recall: FN-106 taught why a pseudonym is still personal data and why a plain hash falls to enumeration; DS-309 used keyed hashes in a release. Lab 1.3 step 1 runs the exact key and only reads the score: precision 1.000, recall 0.993. The rest of the session is about what an exact key cannot do, and how to do it without moving identifiers. SDAIA's guideline on anonymisation and pseudonymisation asks that the extra information needed to re-identify is kept apart: here that is the key and the encodings.</p></aside>
 </section>
 
-<section class="slide" id="keyed-hash" data-label="Keyed hash" data-lo="LO1">
-  <div class="kicker">Lab 1.3 · step 3</div>
-  <h2>A keyed hash with a key the consortium never holds</h2>
+<section class="slide" id="separation" data-label="Separation" data-lo="LO1">
+  <div class="kicker">The separation principle</div>
+  <h2>Nobody holds identities and clinical content together</h2>
   <div class="flow">
-    <div class="step c-navy"><b>Linkage unit</b>creates a key for this project</div>
+    <div class="step c-teal"><b>Each producer</b>splits a record: identifying part encoded, content part kept with a record number</div>
     <div class="arrow">→</div>
-    <div class="step c-teal"><b>Each producer</b>normalises, then HMAC-SHA-256</div>
+    <div class="step c-navy"><b>Linkage unit</b>sees encodings only; links them; returns link identifiers</div>
     <div class="arrow">→</div>
-    <div class="step c-cyan"><b>Consortium</b>receives pseudonyms only</div>
+    <div class="step c-cyan"><b>Analysts</b>see content and link identifiers only</div>
   </div>
-  <ul class="bullets small mt">
-    <li>Without the key nobody can recompute or enumerate the pseudonyms.</li>
-    <li>A new project gets a new key: its pseudonyms cannot be joined with this one's.</li>
-  </ul>
-  <aside class="notes"><p>The lab uses a demonstration key written in the notebook; say clearly that a real key lives with a linkage unit and travels to producers over a secure channel. Bloom-filter encodings (Schnell and colleagues, 2009) allow approximate matching of names under a key; they have known attacks and are out of scope here.</p></aside>
+  <p class="small mt">The linkage unit never sees a diagnosis. The analysts never see an identifier or an encoding.</p>
+  <aside class="notes"><p>The linkage unit can be a separate team inside the consortium under its own access rules, or a trusted third party. What matters is that its staff and systems do not have the clinical content, and the analysts do not have the identifying side. This is the separation principle used by national linkage centres. Ask: who in our consortium could play the linkage unit, and who must not?</p></aside>
+</section>
+
+<section class="slide" id="bloom-encoding" data-label="Bloom filter" data-lo="LO1">
+  <div class="kicker">Lab 1.3 · step 2</div>
+  <h2>A Bloom filter keeps similar inputs similar</h2>
+  <div class="cols cols-2">
+    <ol class="bullets small">
+      <li>Start with 1,000 bits, all zero.</li>
+      <li>Split each field into bigrams: <code>_1</code>, <code>10</code>, <code>01</code>, ...</li>
+      <li>For each bigram, a keyed hash sets <i>k</i> bits.</li>
+      <li>All fields go into one filter per patient.</li>
+    </ol>
+    <table class="t small">
+      <tr><th>Field</th><th class="num">Bits per bigram (<i>k</i>)</th></tr>
+      <tr><td>Identifier</td><td class="num">20</td></tr>
+      <tr><td>Name</td><td class="num">10</td></tr>
+      <tr><td>Birth date</td><td class="num">10</td></tr>
+      <tr><td>Sex</td><td class="num">5</td></tr>
+    </table>
+  </div>
+  <p class="small mt-s">A transposed digit changes two or three bigrams of eleven, so only a few bits change.</p>
+  <aside class="notes"><p>The method is from Schnell, Bachteler and Reiher (2009). One filter per record for all fields is called a cryptographic long-term key or record-level filter. The identifier gets twice the bits of the other fields so that it dominates the similarity: two strangers with the same name, birth date and sex still differ in almost every identifier bigram. In the lab a median patient sets 362 of the 1,000 bits. The key makes the bit positions secret, but, as step 5 shows, not the frequencies.</p></aside>
 </section>
 
 <section class="slide" id="normalise-first" data-label="Normalise" data-lo="LO1">
-  <div class="kicker">Lab 1.3 · step 2</div>
-  <h2>Normalise first, or one person gets three pseudonyms</h2>
+  <div class="kicker">Before encoding</div>
+  <h2>Every producer normalises the same way, by contract</h2>
   <table class="t small">
     <tr><th>As typed</th><th>Normalised</th></tr>
     <tr><td><code>1012 345 678</code> (Ufuq)</td><td><code>1012345678</code></td></tr>
     <tr><td><code>SA-1012345678</code> (Rawdah)</td><td><code>1012345678</code></td></tr>
-    <tr><td>Arabic-Indic digits (Ufuq)</td><td><code>1012345678</code></td></tr>
-    <tr><td><code>101234567</code></td><td>rejected, not padded</td></tr>
+    <tr><td><code>Al Fulani-A</code>, <code>AL-FULANI-A</code></td><td><code>alfulania</code></td></tr>
   </table>
-  <p class="small mt">The rule is part of the contract: every producer normalises the same way before hashing.</p>
-  <aside class="notes"><p>Ask why a nine-digit value is rejected rather than padded with a zero: padding invents an identifier that may belong to someone else.</p></aside>
+  <p class="small mt">The rule is written in the shared contract. A producer that encodes before normalising makes every patient a stranger.</p>
+  <aside class="notes"><p>DS-202 taught the normalisation itself; here the point is that it runs at three producers, and only the encodings meet. So the rule must be identical everywhere, versioned with the contract of Session 2, and tested on agreed examples before the first delivery. A nine-digit identifier is left empty, never padded: padding invents an identifier that may belong to someone else.</p></aside>
+</section>
+
+<section class="slide" id="dice-threshold" data-label="Dice" data-lo="LO1">
+  <div class="kicker">Lab 1.3 · step 3</div>
+  <h2>Compare filters by Dice similarity, inside blocks, and choose the threshold from the gap</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal flat"><h4>Dice similarity</h4><p class="small mb0">2 × bits set in both ÷ (bits in the first + bits in the second). Identical filters give 1.</p></div>
+    <table class="t small">
+      <tr><th>Threshold</th><th class="num">Precision</th><th class="num">Recall</th></tr>
+      <tr><td>0.70</td><td class="num">0.629</td><td class="num">1.000</td></tr>
+      <tr><td>0.75</td><td class="num">0.977</td><td class="num">1.000</td></tr>
+      <tr class="hl"><td>0.85</td><td class="num">1.000</td><td class="num">1.000</td></tr>
+      <tr><td>1.00</td><td class="num">1.000</td><td class="num">0.993</td></tr>
+    </table>
+  </div>
+  <p class="small mt-s">True pairs score 0.88 or more. Look-alike strangers stop at 0.80. 0.85 sits in the gap.</p>
+  <aside class="notes"><p>Blocking: the producers send a keyed hash of the birth year beside each filter, and the linkage unit compares only filters in the same block: 395,737 comparisons instead of 38.4 million. Blocking on birth year assumes the year is typed correctly; a real linkage runs a second pass with another blocking key. On real data there is no clean gap: the threshold is chosen from a clerical review of a sample of pairs near it, and the expected false and missed links are reported to the study.</p></aside>
 </section>
 
 <section class="slide" id="match-rates" data-label="Match rates" data-lo="LO1">
-  <div class="kicker">Lab 1.3 · steps 4 and 5</div>
-  <h2>Measure linkage against a truth: recall and precision</h2>
+  <div class="kicker">Measured against the planted truth</div>
+  <h2>Approximate linkage finds the mistyped pairs without adding strangers</h2>
   <table class="t small">
     <tr><th>Method</th><th class="num">Linked pairs</th><th class="num">Precision</th><th class="num">Recall</th></tr>
-    <tr><td>Keyed hash, raw identifier</td><td class="num">225</td><td class="num">1.000</td><td class="num">0.115</td></tr>
-    <tr><td>Keyed hash, normalised</td><td class="num">1,939</td><td class="num">1.000</td><td class="num">0.993</td></tr>
-    <tr class="hl"><td>Key A or key B (name, birth date, sex)</td><td class="num">1,977</td><td class="num">0.988</td><td class="num">1.000</td></tr>
+    <tr><td>Exact keyed hash of the identifier</td><td class="num">1,939</td><td class="num">1.000</td><td class="num">0.993</td></tr>
+    <tr class="hl"><td>Record-level Bloom filter, Dice ≥ 0.85</td><td class="num">1,953</td><td class="num">1.000</td><td class="num">1.000</td></tr>
   </table>
-  <p class="small mt">Of 1,953 true pairs. Key B recovers the 14 missed by a mistyped identifier and adds 24 look-alike strangers.</p>
-  <aside class="notes"><p>From the course's run of Lab 1.3 on the committed extracts. The truth file exists only because the data is synthetic; in practice a clerical review of a sample estimates precision. The stretch shows a rule that keeps key-B links only when the two identifiers differ by one transposition: in the course's run it kept 14 of 38 and reached precision and recall of 1.0 on this data.</p></aside>
+  <p class="small mt">Of 1,953 true pairs. A missed pair hides a readmission. A false pair merges two strangers' histories.</p>
+  <aside class="notes"><p>From the course's run of Lab 1.3 on the committed extracts. The 40 planted look-alike pairs share name, birth date and sex; a key built on those fields alone would link them, which is why the identifier carries most of the bits. The truth file exists only because the data is synthetic; in practice a clerical review of a sample estimates precision, and recall is estimated from pairs known to be linked by another route.</p></aside>
 </section>
 
-<section class="slide" id="check-hash" data-label="Checkpoint" data-lo="LO1">
-  <div class="kicker">Checkpoint</div>
-  <h2>Safe to send?</h2>
-  <div class="quiz" data-type="single" data-lo="LO1">
-    <p class="lead">Ufuq offers to send SHA-256 of each national identifier instead of the identifier. What do you answer?</p>
-    <div class="opts">
-      <div class="opt" data-why="Treats a reversible hash as anonymisation">Accept: hashed data is anonymous</div>
-      <div class="opt" data-why="Improves only the format while the space stays small enough to enumerate">Accept if they remove spaces first</div>
-      <div class="opt" data-why="Moves the identifier, not the risk: the consortium would then hold identities">Ask for the plain identifier and hash it centrally</div>
-      <div class="opt" data-ok>Ask for a keyed hash of the normalised identifier, with a project key the consortium does not hold</div>
-    </div>
-    <div class="callout tip why"><b>Why.</b> A plain hash of a ten-digit identifier is reversed in hours on one core. A secret key held elsewhere makes the pseudonym impossible to recompute for the consortium.</div>
+<section class="slide" id="link-ids" data-label="Link ids" data-lo="LO1">
+  <div class="kicker">Lab 1.3 · step 4</div>
+  <h2>The linkage unit returns link identifiers, never encodings or scores</h2>
+  <div class="cols cols-2">
+    <table class="t small">
+      <tr><th>producer</th><th>local_id</th><th>link_id</th></tr>
+      <tr><td>SDR</td><td>S002420</td><td>L660557</td></tr>
+      <tr><td>UFQ</td><td>MRN-000264</td><td>L660557</td></tr>
+      <tr><td>RWD</td><td>R000005</td><td>L660557</td></tr>
+      <tr><td>SDR</td><td>S000001</td><td>L283882</td></tr>
+    </table>
+    <ul class="bullets small">
+      <li>7,021 persons among 8,764 local patients.</li>
+      <li>A link identifier is random and new for each project.</li>
+      <li>Scores and encodings stay with the linkage unit and are deleted after linkage.</li>
+    </ul>
   </div>
-  <aside class="notes"><p>Answer: D. B is half right: normalisation is needed, but it does not make a plain hash safe.</p></aside>
+  <aside class="notes"><p>Rows from the course's run of the solution: one person seen at all three groups, and one seen only at Sidra. The link identifiers are drawn at random with a fixed seed. Why not send the scores: a score near the threshold tells an analyst which records are "almost" the same person, and the scores of all pairs would let the analysts re-run the linkage. Quality is reported as aggregate figures instead (expected false and missed links), which is what the study needs to correct its estimates.</p></aside>
+</section>
+
+<section class="slide" id="frequency-attack" data-label="Attack" data-lo="LO1">
+  <div class="kicker">Lab 1.3 · step 5</div>
+  <h2>Equal values give equal filters: a frequency attack needs no key</h2>
+  <div class="cols cols-2">
+    <div class="stat center"><div class="big">97%</div><div class="lbl">of patients with one of the ten most common family names re-identified from single-field filters and a public name ranking</div></div>
+    <ul class="bullets small">
+      <li>Single-field filters: 60 distinct filters for 60 names in 5,000 records.</li>
+      <li>Rank them by count, line them up with the public ranking: done.</li>
+      <li>Record-level filters repeat only for one person at several groups.</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>The attack is on a careless design, not on the record-level filter of step 2: 75% of all 5,000 records and 97% of those with a top-ten name were re-identified by rank alone. Published attacks go further and recover common bigrams from bit patterns even in some record-level designs; hardening methods (salting with another field, balancing, folding the filter in half with XOR) reduce the risk without removing it. Source: Christen, Ranbaduge and Schnell, Linking Sensitive Data, the chapters on attacks and hardening.</p></aside>
+</section>
+
+<section class="slide" id="encodings-personal" data-label="Controls" data-lo="LO1">
+  <div class="kicker">What follows for the consortium</div>
+  <h2>The encodings are personal data: keep them with the linkage unit, then delete them</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>Encode</h4><p class="small mb0">Record-level filters, one key per project, normalisation by contract.</p></div>
+    <div class="card c-navy"><h4>Hold</h4><p class="small mb0">Only the linkage unit holds filters and scores, under access logging.</p></div>
+    <div class="card c-coral"><h4>Delete</h4><p class="small mb0">Filters and scores are deleted after linkage; link identifiers are what remains.</p></div>
+  </div>
+  <aside class="notes"><p>These three lines go into the data sharing agreement with the producers and into the release decision of Day 4. A new project gets a new key: in the stretch the same patients encoded under another key reach a Dice of only about 0.35 with themselves, so two projects' filters cannot be joined. That protects against linking projects, and it also means a linkage cannot be reused without the producers encoding again.</p></aside>
+</section>
+
+<section class="slide" id="check-linkage" data-label="Checkpoint" data-lo="LO1">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which threshold do you run?</h2>
+  <div class="quiz" data-type="single" data-lo="LO1">
+    <p class="lead">On a new quarter, true pairs score at least 0.86 and look-alike strangers at most 0.82. Which Dice threshold do you set?</p>
+    <div class="opts">
+      <div class="opt" data-why="Keeps every true pair but also links the look-alike strangers above 0.75">0.75, so that no true pair is missed</div>
+      <div class="opt" data-why="Falls back to exact matching and loses every pair with a typing error">1.00, so that only identical filters link</div>
+      <div class="opt" data-ok>0.84, between the highest stranger and the lowest true pair</div>
+      <div class="opt" data-why="Copies last quarter's value, which now links the strangers who score up to 0.82">0.80, the value that worked last quarter</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> The threshold belongs in the gap of this quarter's scores, from 0.82 to 0.86. Last quarter's 0.80 now links strangers; 1.00 drops every typing error.</div>
+  </div>
+  <aside class="notes"><p>Answer: C. Ask what they would do if the two ranges overlapped, as they do on real data: review a sample of pairs near the threshold by hand, choose by the cost of a missed readmission against a merged history, and report the expected errors.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-1-3" data-auto="lab" data-lab="1.3">
-  <aside class="notes"><p>Walk the room. Usual problems: hashing before normalising; using Python's built-in hash() (salted per process, so two producers never agree); counting pairs within one producer. The enumeration in step 1 takes a few seconds in full mode; quick mode knows one more digit.</p></aside>
+  <aside class="notes"><p>Walk the room. Usual problems: forgetting the field prefix, so a digit pair in the identifier and in the birth date set the same bits; comparing filters across all patients instead of inside a block (slow, and the cell seems to hang); counting pairs within one producer; a link map that keeps the Dice scores. Step 5 runs on a separate register of 5,000 patients with a skewed name distribution: the attack needs a skew, which real family names always have.</p></aside>
 </section>
 
 <!-- ======================= SESSION 4 ======================= -->
@@ -471,7 +537,7 @@ RWD:
   <h2>Three things to keep</h2>
   <div class="cols cols-3">
     <div class="card c-teal"><h4>Meaning fails silently</h4><p class="small mb0">Units and codes pass type checks. Profile the distributions and write the fix into the contract.</p></div>
-    <div class="card c-coral"><h4>Link, do not identify</h4><p class="small mb0">Normalise, then a keyed hash with a key held elsewhere. Measure recall and precision.</p></div>
+    <div class="card c-coral"><h4>Link, do not identify</h4><p class="small mb0">Encodings at the producers, linkage apart from the content, link identifiers out. Measure recall and precision.</p></div>
     <div class="card c-purple"><h4>Change has a process</h4><p class="small mb0">Breaking or additive by policy; versions, notice, approval, a parallel run.</p></div>
   </div>
   <aside class="notes"><p>Ask each table for the clause they would add first if they ran a feed with several producers at work. Collect two answers.</p></aside>
@@ -480,6 +546,6 @@ RWD:
 <section class="slide dark" id="next" data-label="Next">
   <div class="kicker">Next</div>
   <h2>Day 2: Prepare at scale</h2>
-  <p class="lead">Thirty million rows on a laptop: lazy queries over partitioned files, loads you can run twice, tables with history, and gates per partition. Set RIMAH_QUICK=1 if your laptop has less than 8 GB of free memory.</p>
+  <p class="lead">Thirty million rows on a laptop: lazy queries over partitioned files, late data and backfills, history from a change stream, and gates per partition. Set RIMAH_QUICK=1 if your laptop has less than 8 GB of free memory.</p>
   <aside class="notes"><p>The Day 2 setup cell writes the lake with rimah_lake.py: about 300,000 rows in quick mode in a few seconds, 30 million at full size in a few minutes. Ask participants with Colab to use a CPU runtime; nothing needs a graphics card.</p></aside>
 </section>
