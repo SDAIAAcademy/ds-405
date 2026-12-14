@@ -7,7 +7,7 @@ Data Science Track · SDAIA Academy · DS-405 · Level 400
 
 Contract and link several data producers, prepare 30 million rows idempotently on a laptop, and release health data only after measuring its utility and its risk
 
-Participants run data preparation for the fictional Rimah Health Data Consortium: three hospital groups send encounter, laboratory and pharmacy extracts (about 30 million synthetic rows) for a readmission study, and a university partner wants a copy. They contract and link the producers, rebuild preparation as an incremental pipeline over partitioned columnar tables, generate and attack synthetic versions, compare privacy-enhancing methods for four requests, and write a release decision a privacy officer could sign. Single-table contracts come from DS-311; de-identification and basic differential privacy from DS-309.
+Participants run data preparation for the fictional Rimah Health Data Consortium: three hospital groups send encounter, laboratory and pharmacy extracts (about 30 million synthetic rows) for a readmission study, and a university partner wants a copy. They contract the producers and link their patients without sharing identifiers, rebuild preparation as an incremental pipeline over partitioned columnar tables with late data, backfills and change data capture, generate and attack synthetic versions, spend one privacy budget across many releases, compare privacy-enhancing methods for four requests, and write a release decision a privacy officer could sign. Single-table contracts and gated pipelines come from DS-311; de-identification and differential privacy for counts from DS-309; idempotent loads from DS-202.
 
 **Format:** Intensive: 4 teaching days of four sessions and a capstone day, with guided pre-work and a tracked follow-up task
 
@@ -30,8 +30,8 @@ Participants run data preparation for the fictional Rimah Health Data Consortium
 
 | Unit | Title | Sessions | Slides |
 |---|---|---|---|
-| Day 1 | Contract the producers | Preparation breaks where producers disagree; One contract, three producers; Linking patients across producers; Versions and breaking changes | [`slides/day1.html`](slides/day1.html) |
-| Day 2 | Prepare at scale | Columnar files and lazy execution; Incremental and idempotent loads; Tables with history; Gates and lineage at scale | [`slides/day2.html`](slides/day2.html) |
+| Day 1 | Contract the producers | Preparation breaks where producers disagree; One contract, three producers; Privacy-preserving linkage across producers; Versions and breaking changes | [`slides/day1.html`](slides/day1.html) |
+| Day 2 | Prepare at scale | Columnar files and lazy execution; Partitions, late data and backfills; Change data capture at scale; Gates and lineage at scale | [`slides/day2.html`](slides/day2.html) |
 | Day 3 | Synthesise and attack | When synthetic data fits; Generating related tables; Utility is measured against the analysis; Privacy is measured by attack | [`slides/day3.html`](slides/day3.html) |
 | Day 4 | Protect and decide | Disclosure risk in longitudinal records; Privacy budgets over many releases; Analysis without pooling records; The release decision | [`slides/day4.html`](slides/day4.html) |
 | Capstone | Capstone: a release package and its defence |  | [`slides/capstone.html`](slides/capstone.html) |
@@ -61,11 +61,11 @@ Every lab is a notebook in `labs/`. Open it in Google Colab from the course page
 |---|---|---|---|
 | 1.1 | Day 1 · Session 1 | Profile three producers | [`D1_1_profile_producers.ipynb`](labs/D1_1_profile_producers.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_1_profile_producers.ipynb) |
 | 1.2 | Day 1 · Session 2 | One contract for three producers | [`D1_2_shared_contract.ipynb`](labs/D1_2_shared_contract.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_2_shared_contract.ipynb) |
-| 1.3 | Day 1 · Session 3 | A keyed linkage identifier | [`D1_3_keyed_linkage.ipynb`](labs/D1_3_keyed_linkage.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_3_keyed_linkage.ipynb) |
+| 1.3 | Day 1 · Session 3 | Linkage without sharing identifiers | [`D1_3_privacy_linkage.ipynb`](labs/D1_3_privacy_linkage.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_3_privacy_linkage.ipynb) |
 | 1.4 | Day 1 · Session 4 | A breaking-change policy, tested | [`D1_4_breaking_changes.ipynb`](labs/D1_4_breaking_changes.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_4_breaking_changes.ipynb) |
 | 2.1 | Day 2 · Session 1 | From eager to lazy | [`D2_1_lazy_columnar.ipynb`](labs/D2_1_lazy_columnar.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_1_lazy_columnar.ipynb) |
-| 2.2 | Day 2 · Session 2 | Load one day twice | [`D2_2_idempotent_load.ipynb`](labs/D2_2_idempotent_load.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_2_idempotent_load.ipynb) |
-| 2.3 | Day 2 · Session 3 | Rebuild last month | [`D2_3_table_snapshots.ipynb`](labs/D2_3_table_snapshots.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_3_table_snapshots.ipynb) |
+| 2.2 | Day 2 · Session 2 | Late data and a backfill | [`D2_2_late_data_backfill.ipynb`](labs/D2_2_late_data_backfill.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_2_late_data_backfill.ipynb) |
+| 2.3 | Day 2 · Session 3 | History from a change stream | [`D2_3_change_stream_history.ipynb`](labs/D2_3_change_stream_history.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_3_change_stream_history.ipynb) |
 | 2.4 | Day 2 · Session 4 | Gates and lineage per partition | [`D2_4_gates_lineage.ipynb`](labs/D2_4_gates_lineage.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_4_gates_lineage.ipynb) |
 | 3.1 | Day 3 · Session 1 | Four requests, three options | [`D3_1_choose_method.ipynb`](labs/D3_1_choose_method.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D3_1_choose_method.ipynb) |
 | 3.2 | Day 3 · Session 2 | Two generators for related tables | [`D3_2_relational_generators.ipynb`](labs/D3_2_relational_generators.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D3_2_relational_generators.ipynb) |
@@ -128,10 +128,13 @@ Each line is a capability; the examples are interchangeable.
 - [Apache Spark SQL: REPAIR TABLE](https://spark.apache.org/docs/latest/sql-ref-syntax-ddl-repair-table.html)
 - [Apache Spark SQL: ALTER TABLE (ADD PARTITION)](https://spark.apache.org/docs/latest/sql-ref-syntax-ddl-alter-table.html)
 - [Debezium: log-based change data capture features](https://debezium.io/documentation/reference/stable/features.html)
+- [Debezium PostgreSQL connector: change events, delete events and tombstones](https://debezium.io/documentation/reference/stable/connectors/postgresql.html)
+- [Apache Kafka documentation: design (consumer position, message delivery semantics)](https://kafka.apache.org/44/design/design/)
 
 ### Linkage, synthetic data and privacy
 
 - [Schnell, Bachteler, Reiher: Privacy-preserving record linkage using Bloom filters (2009)](https://bmcmedinformdecismak.biomedcentral.com/articles/10.1186/1472-6947-9-41)
+- [Christen, Ranbaduge, Schnell: Linking Sensitive Data (Springer 2020)](https://doi.org/10.1007/978-3-030-59706-1)
 - [Stadler, Oprisanu, Troncoso: Synthetic Data, Anonymisation Groundhog Day (USENIX Security 2022)](https://www.usenix.org/conference/usenixsecurity22/presentation/stadler)
 - [Nowok, Raab, Dibben: synthpop, bespoke creation of synthetic data in R (J. Stat. Softw. 2016)](https://www.jstatsoft.org/article/view/v074i11)
 - [Synthetic Data Vault: HMASynthesizer](https://docs.sdv.dev/sdv/multi-table-data/modeling/synthesizers/hmasynthesizer)

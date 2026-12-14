@@ -9,11 +9,11 @@
 |---|---|---|
 | Day 1 | Session 1 · Preparation breaks where producers disagree | [`D1_1_profile_producers.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_1_profile_producers.ipynb) |
 | Day 1 | Session 2 · One contract, three producers | [`D1_2_shared_contract.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_2_shared_contract.ipynb) |
-| Day 1 | Session 3 · Linking patients across producers | [`D1_3_keyed_linkage.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_3_keyed_linkage.ipynb) |
+| Day 1 | Session 3 · Privacy-preserving linkage across producers | [`D1_3_privacy_linkage.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_3_privacy_linkage.ipynb) |
 | Day 1 | Session 4 · Versions and breaking changes | [`D1_4_breaking_changes.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_4_breaking_changes.ipynb) |
 | Day 2 | Session 1 · Columnar files and lazy execution | [`D2_1_lazy_columnar.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_1_lazy_columnar.ipynb) |
-| Day 2 | Session 2 · Incremental and idempotent loads | [`D2_2_idempotent_load.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_2_idempotent_load.ipynb) |
-| Day 2 | Session 3 · Tables with history | [`D2_3_table_snapshots.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_3_table_snapshots.ipynb) |
+| Day 2 | Session 2 · Partitions, late data and backfills | [`D2_2_late_data_backfill.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_2_late_data_backfill.ipynb) |
+| Day 2 | Session 3 · Change data capture at scale | [`D2_3_change_stream_history.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_3_change_stream_history.ipynb) |
 | Day 2 | Session 4 · Gates and lineage at scale | [`D2_4_gates_lineage.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_4_gates_lineage.ipynb) |
 | Day 3 | Session 1 · When synthetic data fits | [`D3_1_choose_method.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D3_1_choose_method.ipynb) |
 | Day 3 | Session 2 · Generating related tables | [`D3_2_relational_generators.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D3_2_relational_generators.ipynb) |
@@ -43,7 +43,7 @@ Day 2 lake is then written at 1 percent (about 300,000 rows instead of 30 millio
 | What | Where | Made by |
 |---|---|---|
 | Producer extracts, contracts, linkage truth (Day 1) | `data/producers/`, `data/contracts/`, `data/truth/` | `prepare_data.py` (seed 405, committed) |
-| Partitioned lake and landing days (Day 2) | `data/lake/` (not committed) | `rimah_lake.py`, called by the labs' first cells |
+| Partitioned lake, January encounter deliveries and a pharmacy change stream (Day 2) | `data/lake/` (not committed) | `rimah_lake.py`, called by the labs' first cells |
 | Study tables, train and holdout (Days 3 and 4) | `data/study/` | `prepare_data.py` (committed) |
 | Reference synthetic pairs: independent, trees, vendor | `data/study/synthetic/` | `_tools/synth_reference.py`, called by `prepare_data.py` |
 | Safety-net results of each exercise | `data/reference/lab_*.json` | `_tools/make_references.py` (runs the solutions in quick mode) |

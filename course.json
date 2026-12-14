@@ -3,14 +3,14 @@
   "engine": "1",
   "id": "ds-405",
   "code": "DS-405",
-  "version": "2027.2.0",
+  "version": "2027.3.0",
   "lang": "en",
   "title": {
     "en": "Data Preparation at Scale: Contracts, Synthetic Data and Privacy",
     "ar": "إعداد البيانات على نطاق واسع: عقود البيانات والبيانات المصطنعة والخصوصية"
   },
   "tagline": "Contract and link several data producers, prepare 30 million rows idempotently on a laptop, and release health data only after measuring its utility and its risk",
-  "description": "Participants run data preparation for the fictional Rimah Health Data Consortium: three hospital groups send encounter, laboratory and pharmacy extracts (about 30 million synthetic rows) for a readmission study, and a university partner wants a copy. They contract and link the producers, rebuild preparation as an incremental pipeline over partitioned columnar tables, generate and attack synthetic versions, compare privacy-enhancing methods for four requests, and write a release decision a privacy officer could sign. Single-table contracts come from DS-311; de-identification and basic differential privacy from DS-309.",
+  "description": "Participants run data preparation for the fictional Rimah Health Data Consortium: three hospital groups send encounter, laboratory and pharmacy extracts (about 30 million synthetic rows) for a readmission study, and a university partner wants a copy. They contract the producers and link their patients without sharing identifiers, rebuild preparation as an incremental pipeline over partitioned columnar tables with late data, backfills and change data capture, generate and attack synthetic versions, spend one privacy budget across many releases, compare privacy-enhancing methods for four requests, and write a release decision a privacy officer could sign. Single-table contracts and gated pipelines come from DS-311; de-identification and differential privacy for counts from DS-309; idempotent loads from DS-202.",
   "track": "data-science",
   "level": 400,
   "badge": {
@@ -20,8 +20,8 @@
   "audience": "Specialists. Data scientists who have completed the level 300 core and practicum, or can show equivalent work: an analysis they led from question to recommendation and defended.",
   "prerequisites": [
     "DS-309 Responsible Data Science: Privacy, Fairness and Documentation",
+    "DS-311 Data Quality, Labelling and Pipelines for Analysis",
     "Writes SQL with window functions and cleans data with a data-frame library",
-    "Has written a data contract and blocking quality rules for one table (DS-311 or equivalent)",
     "Setup: a laptop CPU with uv, or Google Colab. No model and no API key is needed. Run 00_setup_check before Day 1; see labs/README.md."
   ],
   "site": {
@@ -31,15 +31,15 @@
   "outcomes": [
     {
       "id": "LO1",
-      "text": "Design shared data contracts, a pseudonymous linkage key and a breaking-change policy for a feed with several producers, given three producers whose extracts disagree on schema, codes and units",
+      "text": "Design shared data contracts, a privacy-preserving linkage and a breaking-change policy for a feed with several producers, given three producers whose extracts disagree on schema, codes and units",
       "level": "Performance",
-      "evidence": "contracts checked against all three producers, a linkage match rate measured against the planted truth, and a one-page policy"
+      "evidence": "contracts checked against all three producers, linkage precision and recall measured against the planted truth, and a one-page policy"
     },
     {
       "id": "LO2",
-      "text": "Implement an incremental, idempotent preparation pipeline over partitioned columnar tables with quality gates, given 30 million synthetic rows on a laptop",
+      "text": "Implement an incremental, idempotent preparation pipeline over partitioned columnar tables that handles late data, backfills and change streams behind quality gates, given 30 million synthetic rows on a laptop",
       "level": "Applied",
-      "evidence": "identical output when a day is re-run, with time and memory measured"
+      "evidence": "identical output when a day or a backfill is re-run, a history table reconciled with a snapshot, with time and memory measured"
     },
     {
       "id": "LO3",
@@ -49,7 +49,7 @@
     },
     {
       "id": "LO4",
-      "text": "Compute differentially private statistics under a budget shared across repeated releases, given twelve monthly statistics",
+      "text": "Compute differentially private statistics under one budget shared across repeated releases, charging each release by sequential or parallel composition, given twelve monthly statistics",
       "level": "Applied",
       "evidence": "a budget ledger and a plot of error against budget"
     },
@@ -172,45 +172,46 @@
           }
         },
         {
-          "title": "Linking patients across producers",
-          "summary": "Keyed pseudonyms computed at each producer, normalised first, measured against a planted truth",
+          "title": "Privacy-preserving linkage across producers",
+          "summary": "Bloom-filter encodings made at each producer, compared by a separate linkage unit, measured against a planted truth and attacked",
           "outcomes": [
-            "Explain why a plain hash of a national identifier is not a pseudonym",
-            "Compute a keyed-hash linkage key at each producer after normalisation",
-            "Measure precision and recall of the linkage against a known truth"
+            "Separate the linkage unit from the content, so that no single party holds both identities and health data",
+            "Encode identifiers into keyed Bloom filters at each producer and link them by Dice similarity at a chosen threshold",
+            "Measure precision and recall of the linkage against a known truth, and compare them with an exact keyed hash",
+            "Show how a frequency attack reverses single-field encodings, and name the design choices that harden them"
           ],
           "lo": [
             "LO1"
           ],
           "lab": {
             "id": "1.3",
-            "title": "A keyed linkage identifier",
+            "title": "Linkage without sharing identifiers",
             "minutes": 25,
-            "summary": "Reverse a plain hash by enumeration, then generate a keyed-hash linkage identifier at each producer after normalising identifiers, and measure the match rate against the planted truth.",
-            "href": "D1_3_keyed_linkage.ipynb",
+            "summary": "Measure the exact keyed hash, encode each producer's patients into Bloom filters, link them by Dice similarity at a separate linkage unit, return link identifiers instead of encodings, and reverse a careless single-field encoding by frequencies alone.",
+            "href": "D1_3_privacy_linkage.ipynb",
             "steps": [
               {
-                "text": "Reverse a plain hash of an identifier",
-                "minutes": 5
+                "text": "The exact keyed hash, measured",
+                "minutes": 3
               },
               {
-                "text": "Normalise identifiers at each producer",
+                "text": "Encode each patient into a Bloom filter at the producer",
                 "minutes": 7
               },
               {
-                "text": "Keyed hash with a key the consortium never holds",
-                "minutes": 5
+                "text": "Link by Dice similarity at the linkage unit and choose a threshold",
+                "minutes": 6
               },
               {
-                "text": "Match rate, precision and recall against the truth",
-                "minutes": 5
+                "text": "Return link identifiers, not encodings",
+                "minutes": 4
               },
               {
-                "text": "Add a second key for typing errors",
-                "minutes": 3
+                "text": "A frequency attack on single-field encodings",
+                "minutes": 5
               }
             ],
-            "stretch": "Count the false matches the second key adds and decide whether to keep it"
+            "stretch": "Encode the same patients under another project's key and compare their similarity"
           }
         },
         {
@@ -307,89 +308,89 @@
           }
         },
         {
-          "title": "Incremental and idempotent loads",
-          "summary": "Loads that give the same table however often they run, by partition overwrite or merge on a key",
+          "title": "Partitions, late data and backfills",
+          "summary": "Partitions on the filter column, late rows rewritten partition by partition, a backfill that resumes after a crash, and unregistered partitions",
           "outcomes": [
-            "Show that an append load is not idempotent",
-            "Make a daily load idempotent by partition overwrite or merge",
-            "Prove idempotence by loading one day twice and comparing table hashes",
-            "Choose log-based change data capture or a full reload for a source, from how often it is copied, how much changes and whether rows are deleted"
-          ],
-          "lo": [
-            "LO2"
-          ],
-          "lab": {
-            "id": "2.2",
-            "title": "Load one day twice",
-            "minutes": 25,
-            "summary": "Make the daily laboratory load idempotent and prove it by loading one day twice, including a day the producer delivered again with corrections.",
-            "href": "D2_2_idempotent_load.ipynb",
-            "steps": [
-              {
-                "text": "The append load and its duplicates",
-                "minutes": 5
-              },
-              {
-                "text": "A table fingerprint",
-                "minutes": 4
-              },
-              {
-                "text": "Idempotent: overwrite the day's partition",
-                "minutes": 6
-              },
-              {
-                "text": "Corrections: merge on the business key",
-                "minutes": 6
-              },
-              {
-                "text": "Load every day twice and compare",
-                "minutes": 4
-              }
-            ],
-            "stretch": "Keep a load log so a day is skipped when its file has not changed"
-          }
-        },
-        {
-          "title": "Tables with history",
-          "summary": "Snapshots and versions in an open table format, and an analysis that records the version it read",
-          "outcomes": [
-            "Read an earlier version of a table by version number",
-            "Rebuild an analysis set exactly from the recorded version",
-            "Explain what retention and vacuuming do to time travel",
+            "Choose partition columns from the filters the queries use, and measure what a wrong choice reads",
+            "Find the partitions a late delivery touches and rewrite only those, proving the others unchanged",
+            "Run a backfill one partition at a time with a log, so that a re-run resumes and gives the same table",
             "Diagnose data that was written but is not found, and register it through the table or its catalog"
           ],
           "lo": [
             "LO2"
           ],
           "lab": {
-            "id": "2.3",
-            "title": "Rebuild last month",
+            "id": "2.2",
+            "title": "Late data and a backfill",
             "minutes": 25,
-            "summary": "Rebuild last month's analysis set from the table snapshot it was built on, prove it is identical, and measure what later corrections changed.",
-            "href": "D2_3_table_snapshots.ipynb",
+            "summary": "Compare two partition layouts for the study's filter, find which closed months three late deliveries touch, rewrite only those partitions, backfill a fixed job in a way that survives a crash half-way, and register a partition the table never listed.",
+            "href": "D2_2_late_data_backfill.ipynb",
             "steps": [
               {
-                "text": "Read the table's history",
+                "text": "Partitions that match the filter",
                 "minutes": 4
               },
               {
-                "text": "The analysis run record",
-                "minutes": 4
+                "text": "Which partitions does a delivery touch?",
+                "minutes": 5
               },
               {
-                "text": "Rebuild from the recorded version",
+                "text": "Rewrite only the touched partitions",
+                "minutes": 5
+              },
+              {
+                "text": "A backfill that survives a crash",
                 "minutes": 7
               },
               {
-                "text": "Prove it identical, then diff with today",
-                "minutes": 6
-              },
-              {
-                "text": "What vacuuming would break",
+                "text": "Written but not registered",
                 "minutes": 4
               }
             ],
-            "stretch": "Restore the table to the recorded version and compare"
+            "stretch": "Partition by day instead of month and count the small files"
+          }
+        },
+        {
+          "title": "Change data capture at scale",
+          "summary": "A change stream applied in log order despite repeats, a history table with deletes, as-of queries, and reconciliation with a snapshot",
+          "outcomes": [
+            "Apply a change stream by log position, dropping events delivered twice and ignoring arrival order",
+            "Build a history table with validity intervals from the change stream, deletes included, and query it as of a time",
+            "Reconcile the table derived from the log with a snapshot, find lost events from partition offsets, and recover by a new snapshot",
+            "Distinguish a table format's versions from a history table, and set retention for reproducibility and for deletion requests"
+          ],
+          "lo": [
+            "LO2"
+          ],
+          "lab": {
+            "id": "2.3",
+            "title": "History from a change stream",
+            "minutes": 25,
+            "summary": "Clean one day of a pharmacy change stream that arrived from three partitions, derive the current table and a history table with deletes, answer an as-of question, and reconcile with the evening snapshot to find the events that never arrived.",
+            "href": "D2_3_change_stream_history.ipynb",
+            "steps": [
+              {
+                "text": "Duplicates and order",
+                "minutes": 5
+              },
+              {
+                "text": "The current table from the log",
+                "minutes": 6
+              },
+              {
+                "text": "A history table from the change stream",
+                "minutes": 7
+              },
+              {
+                "text": "An as-of query",
+                "minutes": 4
+              },
+              {
+                "text": "Reconcile with a snapshot and find the gap",
+                "minutes": 3
+              }
+            ],
+            "stretch": "Count the versions that lasted under a minute and decide who may compact them"
           }
         },
         {
@@ -656,9 +657,10 @@
         },
         {
           "title": "Privacy budgets over many releases",
-          "summary": "A privacy unit, a contribution bound and a ledger that spends one budget over twelve monthly releases",
+          "summary": "A privacy unit, a contribution bound, sequential and parallel composition, and a ledger that spends one budget over twelve monthly releases",
           "outcomes": [
             "Bound each person's contribution to a monthly statistic",
+            "Charge releases by sequential composition, or by parallel composition when the groups are disjoint in people",
             "Allocate one budget across twelve releases and keep a ledger",
             "Plot error against budget and show why re-releases must be charged"
           ],
@@ -932,6 +934,14 @@
         {
           "title": "Debezium: log-based change data capture features",
           "url": "https://debezium.io/documentation/reference/stable/features.html"
+        },
+        {
+          "title": "Debezium PostgreSQL connector: change events, delete events and tombstones",
+          "url": "https://debezium.io/documentation/reference/stable/connectors/postgresql.html"
+        },
+        {
+          "title": "Apache Kafka documentation: design (consumer position, message delivery semantics)",
+          "url": "https://kafka.apache.org/44/design/design/"
         }
       ]
     },
@@ -941,6 +951,10 @@
         {
           "title": "Schnell, Bachteler, Reiher: Privacy-preserving record linkage using Bloom filters (2009)",
           "url": "https://bmcmedinformdecismak.biomedcentral.com/articles/10.1186/1472-6947-9-41"
+        },
+        {
+          "title": "Christen, Ranbaduge, Schnell: Linking Sensitive Data (Springer 2020)",
+          "url": "https://doi.org/10.1007/978-3-030-59706-1"
         },
         {
           "title": "Stadler, Oprisanu, Troncoso: Synthetic Data, Anonymisation Groundhog Day (USENIX Security 2022)",
