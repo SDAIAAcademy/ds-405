@@ -9,7 +9,7 @@ source: "https://sdaiaacademy.github.io/ds-405/index.html"
 
 # Data Preparation at Scale: Contracts, Synthetic Data and Privacy
 
-إعداد البيانات على نطاق واسع: عقود البيانات والبيانات الاصطناعية والخصوصية
+إعداد البيانات على نطاق واسع: عقود البيانات والبيانات المصطنعة والخصوصية
 
 Data Science Track · 4 teaching days + capstone day · 26 hours · Level 400
 
@@ -219,4 +219,4 @@ A release package for one of three data requests (contracts, pipeline, protected
 
 SDAIA Academy · Data Science Track · Data Preparation at Scale: Contracts, Synthetic Data and Privacy
 
-Course version 2027.2.0 · engine 1.0.2 · built 2026-12-14 · commit d33f5ea
+Course version 2027.2.0 · engine 1.0.2 · built 2026-12-14 · commit 48d18d7
