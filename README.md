@@ -1,7 +1,7 @@
 <!-- academy:title -->
 # Data Preparation at Scale: Contracts, Synthetic Data and Privacy
 
-إعداد البيانات على نطاق واسع: عقود البيانات والبيانات الاصطناعية والخصوصية
+إعداد البيانات على نطاق واسع: عقود البيانات والبيانات المصطنعة والخصوصية
 
 Data Science Track · SDAIA Academy · DS-405 · Level 400
 

@@ -7,7 +7,7 @@
   "lang": "en",
   "title": {
     "en": "Data Preparation at Scale: Contracts, Synthetic Data and Privacy",
-    "ar": "إعداد البيانات على نطاق واسع: عقود البيانات والبيانات الاصطناعية والخصوصية"
+    "ar": "إعداد البيانات على نطاق واسع: عقود البيانات والبيانات المصطنعة والخصوصية"
   },
   "tagline": "Contract and link several data producers, prepare 30 million rows idempotently on a laptop, and release health data only after measuring its utility and its risk",
   "description": "Participants run data preparation for the fictional Rimah Health Data Consortium: three hospital groups send encounter, laboratory and pharmacy extracts (about 30 million synthetic rows) for a readmission study, and a university partner wants a copy. They contract and link the producers, rebuild preparation as an incremental pipeline over partitioned columnar tables, generate and attack synthetic versions, compare privacy-enhancing methods for four requests, and write a release decision a privacy officer could sign. Single-table contracts come from DS-311; de-identification and basic differential privacy from DS-309.",
