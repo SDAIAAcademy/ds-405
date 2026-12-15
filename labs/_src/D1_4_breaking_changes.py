@@ -7,12 +7,12 @@
 #
 # Day 1 · Session 4 (Versions and breaking changes) · 25 min.
 #
-# In January Ufuq Medical Group upgraded its hospital system and the extract changed without a word.
+# In January hospital group H3 upgraded its hospital system and the extract changed without a word.
 # You draft the consortium's change policy as data (what counts as breaking, how much notice, who
-# approves), then test it on Ufuq's version 2 sample: find every change, including the one no
+# approves), then test it on H3's version 2 sample: find every change, including the one no
 # schema comparison shows, classify each with the policy, and decide the contract's next version.
 #
-# **Reference state.** `data/producers/ufuq_encounters.csv` (version 1), `data/producers/ufuq_v2_sample.csv`
+# **Reference state.** `data/producers/h3_encounters.csv` (version 1), `data/producers/h3_v2_sample.csv`
 # (version 2) and `data/contracts/encounter.v1.odcs.yaml` (the contract from Lab 1.2's solution).
 #
 # **Tasks**
@@ -21,7 +21,7 @@
 # - [ ] 3 · Catch the change no schema diff shows (5')
 # - [ ] 4 · Apply the policy: version, notice, approver (5')
 # - [ ] 5 · One-page policy text (2')
-# - [ ] ✱ Stretch · Write the deprecation notice Ufuq should have sent
+# - [ ] ✱ Stretch · Write the deprecation notice H3 should have sent
 
 # %%
 import os, sys, subprocess
@@ -35,16 +35,16 @@ if IN_COLAB:
     os.chdir("/content/ds-405/labs")
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements-colab.txt"], check=True)
 else:
-    while not Path("rimah.py").exists() and Path.cwd() != Path.cwd().parent:
+    while not Path("consortium.py").exists() and Path.cwd() != Path.cwd().parent:
         os.chdir("..")  # solutions/ notebooks run from labs/
 sys.path.insert(0, os.getcwd())
 
 import polars as pl
 import yaml
-import rimah as U
+import consortium as U
 
-V1 = U.load("producers/ufuq_encounters.csv")
-V2 = U.load("producers/ufuq_v2_sample.csv")
+V1 = U.load("producers/h3_encounters.csv")
+V2 = U.load("producers/h3_v2_sample.csv")
 CONTRACT = U.load_contract(U.DATA / "contracts" / "encounter.v1.odcs.yaml")
 print("v1:", V1.columns, "\nv2:", V2.columns)
 
@@ -171,7 +171,7 @@ U.check(any(c["kind"] == "unit_change" for c in changes), "the unit change hidde
 
 # %% [markdown]
 # 🔍 Run Lab 1.2's contract on version 2 in your head: `Creatinine_mgdl` is gone, so the column map
-# fails loudly; that is good. The dangerous version is the one where Ufuq kept the old **name** and
+# fails loudly; that is good. The dangerous version is the one where H3 kept the old **name** and
 # changed the unit: every type check passes and creatinine jumps 88-fold. Only the plausible-range
 # rule of the contract (20 to 1,500 µmol/L) would notice, and only for some values.
 
@@ -200,7 +200,7 @@ try:
 except NotImplementedError:
     decision = U.reference("lab_1_4")["decision"]
 print(yaml.safe_dump(decision, sort_keys=False, allow_unicode=True))
-U.check(decision["class"] == "breaking" and decision["next_version"] == "2.0.0", "Ufuq version 2 is a breaking change: contract 2.0.0")
+U.check(decision["class"] == "breaking" and decision["next_version"] == "2.0.0", "H3 version 2 is a breaking change: contract 2.0.0")
 
 # %% [markdown]
 # ## 5 · One-page policy text (2')
@@ -210,7 +210,7 @@ U.check(decision["class"] == "breaking" and decision["next_version"] == "2.0.0",
 
 # %%
 d = U.lab_dir("D1_4")
-lines = ["# Rimah encounter feed: change policy", "",
+lines = ["# The consortium's encounter feed: change policy", "",
          f"Breaking changes ({', '.join(POLICY['breaking'])}) are announced {POLICY['notice_days']['breaking']} days ahead, "
          f"approved by {'; '.join(POLICY['approvers']['breaking'])}, and move the major version.",
          f"Additive changes ({', '.join(POLICY['additive'])}) are announced {POLICY['notice_days']['additive']} days ahead, "
@@ -222,7 +222,7 @@ U.save_json({"changes": changes, "decision": decision}, d / "change_report.json"
 print("\n".join(lines))
 
 # %% [markdown]
-# ## ✱ Stretch · The notice Ufuq should have sent
+# ## ✱ Stretch · The notice H3 should have sent
 #
 # Draft the deprecation notice: what changes, from which date, the contract version, the parallel
 # run, and whom to contact. Keep it to six lines; the policy's numbers come from `POLICY`.
@@ -231,8 +231,8 @@ print("\n".join(lines))
 def notice() -> str:
     # BEGIN SOLUTION
     return "\n".join([
-        "To: consumers of the Rimah encounter feed (contract rimah-encounter 1.0.0)",
-        "From: Ufuq Medical Group, data engineering",
+        "To: consumers of the consortium's encounter feed (contract consortium-encounter 1.0.0)",
+        "From: hospital group H3, data engineering",
         f"What: Creatinine_mgdl becomes Creatinine in µmol/L; DOB becomes yyyy-mm-dd; DischargeStatus adds 5 (home health care); Nationality is added.",
         f"When: version 2 starts {POLICY['notice_days']['breaking']} days after this notice; both versions are sent for {POLICY.get('parallel_run_days', 30)} days.",
         "Contract: proposed 2.0.0, for approval by the consortium data board.",
@@ -248,8 +248,8 @@ except NotImplementedError:
 # %% [markdown]
 # ## Checkpoint
 #
-# 1. Ufuq adds a fifth discharge code. Why is a new value in a code set breaking for the study?
-# 2. Which change in version 2 would have passed every type check if Ufuq had kept the column name?
+# 1. H3 adds a fifth discharge code. Why is a new value in a code set breaking for the study?
+# 2. Which change in version 2 would have passed every type check if H3 had kept the column name?
 # 3. Why does a breaking change get a parallel run and not only a notice?
 #
 # <details><summary>Answers</summary>

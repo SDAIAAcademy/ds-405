@@ -1,11 +1,11 @@
 apiVersion: v3.2.0
 kind: DataContract
-id: rimah-encounter
+id: consortium-encounter
 name: Encounters for the readmission study
 version: 1.0.0
 status: active
 domain: readmission-study
-dataProduct: rimah-study-feed
+dataProduct: consortium-study-feed
 description:
   purpose: One row per hospital stay from every producer, pooled for the 30-day readmission
     study.
@@ -139,7 +139,7 @@ slaProperties:
   value: 1
   unit: d
 team:
-  name: Rimah data preparation
+  name: Consortium data preparation
   members:
   - username: privacy.engineer
     role: Contract owner
@@ -148,7 +148,7 @@ team:
 customProperties:
 - property: producers
   value:
-    SDR:
+    H2:
       columns:
         encounter_id: encounter_id
         patient_local_id: patient_id
@@ -163,7 +163,7 @@ customProperties:
         creatinine_umol_l: creatinine_umol_l
       transforms:
         primary_dx: icd10_dot
-    UFQ:
+    H3:
       columns:
         encounter_id: EncounterNo
         patient_local_id: MRN
@@ -199,7 +199,7 @@ customProperties:
         primary_dx: icd10_dot
       units:
         creatinine_umol_l: 88.42
-    RWD:
+    H1:
       columns:
         encounter_id: enc_id
         patient_local_id: pt_id

@@ -34,7 +34,7 @@ uv sync                          # Python 3.12 and the packages in pyproject.tom
 uv run jupyter lab               # start with 00_setup_check.ipynb
 ```
 
-Set `RIMAH_QUICK=1` before starting Jupyter on a laptop with less than 8 GB of free memory: the
+Set `DS405_QUICK=1` before starting Jupyter on a laptop with less than 8 GB of free memory: the
 Day 2 lake is then written at 1 percent (about 300,000 rows instead of 30 million). In Colab,
 `requirements-colab.txt` adds the packages Colab lacks.
 
@@ -43,7 +43,7 @@ Day 2 lake is then written at 1 percent (about 300,000 rows instead of 30 millio
 | What | Where | Made by |
 |---|---|---|
 | Producer extracts, contracts, linkage truth (Day 1) | `data/producers/`, `data/contracts/`, `data/truth/` | `prepare_data.py` (seed 405, committed) |
-| Partitioned lake, January encounter deliveries and a pharmacy change stream (Day 2) | `data/lake/` (not committed) | `rimah_lake.py`, called by the labs' first cells |
+| Partitioned lake, January encounter deliveries and a pharmacy change stream (Day 2) | `data/lake/` (not committed) | `consortium_lake.py`, called by the labs' first cells |
 | Study tables, train and holdout (Days 3 and 4) | `data/study/` | `prepare_data.py` (committed) |
 | Reference synthetic pairs: independent, trees, vendor | `data/study/synthetic/` | `_tools/synth_reference.py`, called by `prepare_data.py` |
 | Safety-net results of each exercise | `data/reference/lab_*.json` | `_tools/make_references.py` (runs the solutions in quick mode) |

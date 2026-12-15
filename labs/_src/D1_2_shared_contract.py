@@ -11,7 +11,8 @@
 # You complete the consortium's shared encounter contract in the Open Data Contract Standard
 # (ODCS v3.2.0): the code maps and unit rules each producer needs, the quality rules every delivery
 # must pass, and the freshness the study needs. Then you run the one contract against all three
-# extracts and read which clause failed, for which producer, on how many rows.
+# extracts (hospital groups H1, H2 and H3) and read which clause failed, for which producer, on how
+# many rows.
 #
 # **Reference state.** `data/contracts/encounter.skeleton.odcs.yaml` (schema, SLA, column maps and
 # date formats already written) and `data/producers/`. Nothing from Lab 1.1.
@@ -36,7 +37,7 @@ if IN_COLAB:
     os.chdir("/content/ds-405/labs")
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements-colab.txt"], check=True)
 else:
-    while not Path("rimah.py").exists() and Path.cwd() != Path.cwd().parent:
+    while not Path("consortium.py").exists() and Path.cwd() != Path.cwd().parent:
         os.chdir("..")  # solutions/ notebooks run from labs/
 sys.path.insert(0, os.getcwd())
 
@@ -46,7 +47,7 @@ import json
 
 import polars as pl
 import yaml
-import rimah as U
+import consortium as U
 
 # %% [markdown]
 # ## 1 · Read the skeleton: schema, properties, SLA (4')
@@ -63,8 +64,8 @@ print(pl.DataFrame([{k: p.get(k) for k in ["name", "logicalType", "required", "c
 print("SLA:", [(s["property"], s["value"], s.get("unit")) for s in skeleton["slaProperties"]])
 print("producer clauses so far:", {p: sorted(v) for p, v in skeleton["customProperties"][0]["value"].items()})
 
-RAW = {"SDR": U.load("producers/sidra_encounters.csv"), "UFQ": U.load("producers/ufuq_encounters.csv"),
-       "RWD": U.load("producers/rawdah_encounters.csv")}
+RAW = {"H2": U.load("producers/h2_encounters.csv"), "H3": U.load("producers/h3_encounters.csv"),
+       "H1": U.load("producers/h1_encounters.csv")}
 
 # %% [markdown]
 # ## 2 · Add the code maps and unit rules for each producer (7')
@@ -74,8 +75,8 @@ RAW = {"SDR": U.load("producers/sidra_encounters.csv"), "UFQ": U.load("producers
 # (a value map per property), `transforms` (`upper`, or `icd10_dot` that upper-cases and puts the
 # dot back) and `units` (a factor per numeric property).
 #
-# ✏️ **Exercise** · Return the clauses for Ufuq and Rawdah. Ufuq: `Male`/`Female`, departments,
-# dispositions `1` to `4`, diagnosis without the dot, creatinine in mg/dL (× 88.42). Rawdah: `1`/`2`,
+# ✏️ **Exercise** · Return the clauses for H3 and H1. H3: `Male`/`Female`, departments,
+# dispositions `1` to `4`, diagnosis without the dot, creatinine in mg/dL (× 88.42). H1: `1`/`2`,
 # one-letter units, dispositions `01` to `04`, lower-case diagnosis, weight in pounds (× 0.453592).
 # The producers confirmed that `1`/`01` is HOME, `2`/`02` TRANSFER, `3`/`03` DIED, `4`/`04` LAMA.
 
@@ -85,12 +86,12 @@ def producer_clauses() -> dict:
     wards_u = {"INT-MED": "MED", "GEN-SURG": "SURG", "CARDIO": "CARD", "ICU": "ICU", "OBGYN": "OBS"}
     wards_r = {"M": "MED", "S": "SURG", "C": "CARD", "I": "ICU", "O": "OBS"}
     return {
-        "SDR": {"transforms": {"primary_dx": "icd10_dot"}},
-        "UFQ": {"codes": {"sex": {"Male": "M", "Female": "F"}, "ward": wards_u,
+        "H2": {"transforms": {"primary_dx": "icd10_dot"}},
+        "H3": {"codes": {"sex": {"Male": "M", "Female": "F"}, "ward": wards_u,
                           "disposition": {"1": "HOME", "2": "TRANSFER", "3": "DIED", "4": "LAMA"}},
                 "transforms": {"primary_dx": "icd10_dot"},
                 "units": {"creatinine_umol_l": 88.42}},
-        "RWD": {"codes": {"sex": {"1": "M", "2": "F"}, "ward": wards_r,
+        "H1": {"codes": {"sex": {"1": "M", "2": "F"}, "ward": wards_r,
                           "disposition": {"01": "HOME", "02": "TRANSFER", "03": "DIED", "04": "LAMA"}},
                 "transforms": {"primary_dx": "icd10_dot"},
                 "units": {"weight_kg": 0.453592}},
@@ -112,7 +113,7 @@ for p, df in conformed.items():
     print(p, df.select("sex", "ward", "primary_dx", "disposition", "weight_kg", "creatinine_umol_l").row(0))
 medians = {p: round(df["weight_kg"].median(), 1) for p, df in conformed.items()}
 U.check(max(medians.values()) - min(medians.values()) < 3, f"weights agree after the unit rule {medians}")
-U.check(conformed["UFQ"]["primary_dx"][0][3] == ".", "Ufuq's diagnosis codes have their dot back")
+U.check(conformed["H3"]["primary_dx"][0][3] == ".", "H3's diagnosis codes have their dot back")
 
 # %% [markdown]
 # ## 3 · Add the quality rules (6')
@@ -205,8 +206,8 @@ summary = results.group_by("producer").agg(pl.len().alias("rules"), pl.col("pass
 print(summary)
 failed = results.filter(~pl.col("passed"))
 print(failed.select("producer", "rule", "value"))
-U.check(set(failed["producer"]) == {"UFQ", "RWD"} and results.filter(pl.col("producer") == "SDR")["passed"].all(),
-        "Sidra passes every clause; Ufuq and Rawdah fail some")
+U.check(set(failed["producer"]) == {"H3", "H1"} and results.filter(pl.col("producer") == "H2")["passed"].all(),
+        "H2 passes every clause; H3 and H1 fail some")
 
 # %% [markdown]
 # ## 5 · Read the failures: producer, clause, rows (3')
@@ -215,16 +216,16 @@ U.check(set(failed["producer"]) == {"UFQ", "RWD"} and results.filter(pl.col("pro
 # each failed rule, then decide who acts: the producer fixes and re-sends, or the contract changes.
 
 # %%
-c_ufq, c_rwd = U.conform(RAW["UFQ"], "UFQ", contract), U.conform(RAW["RWD"], "RWD", contract)
-dups = c_ufq.filter(pl.col("encounter_id").is_duplicated()).sort("encounter_id")
-print("Ufuq duplicate encounters:", dups["encounter_id"].n_unique(), "\n", dups.head(4).select("encounter_id", "admit_date", "ward"))
-swapped = c_rwd.filter(pl.col("discharge_date") < pl.col("admit_date"))
-print("Rawdah discharge before admission:", swapped.height, "\n", swapped.head(3).select("encounter_id", "admit_date", "discharge_date"))
-print("Ufuq's newest admission:", c_ufq["admit_date"].max(), "delivered", DELIVERED["UFQ"])
+c_h3, c_h1 = U.conform(RAW["H3"], "H3", contract), U.conform(RAW["H1"], "H1", contract)
+dups = c_h3.filter(pl.col("encounter_id").is_duplicated()).sort("encounter_id")
+print("H3 duplicate encounters:", dups["encounter_id"].n_unique(), "\n", dups.head(4).select("encounter_id", "admit_date", "ward"))
+swapped = c_h1.filter(pl.col("discharge_date") < pl.col("admit_date"))
+print("H1 discharge before admission:", swapped.height, "\n", swapped.head(3).select("encounter_id", "admit_date", "discharge_date"))
+print("H3's newest admission:", c_h3["admit_date"].max(), "delivered", DELIVERED["H3"])
 
 # %% [markdown]
-# 🔍 Ufuq's newest admission is nine days before its delivery: the extract stopped early, so the
-# last week of December is missing from Ufuq. A pooled readmission rate for December would quietly
+# 🔍 H3's newest admission is nine days before its delivery: the extract stopped early, so the
+# last week of December is missing from H3. A pooled readmission rate for December would quietly
 # be low. That is why freshness is a contract clause and not a remark in an email.
 
 # %% [markdown]
@@ -252,7 +253,7 @@ except NotImplementedError:
 #
 # 1. A contract lists every column with its type and nothing else. What did it fail to promise?
 # 2. Why is the unit factor a clause of the contract and not a line in the pipeline code?
-# 3. Ufuq fails on duplicates and freshness. Does the whole delivery stop, or only the bad rows?
+# 3. H3 fails on duplicates and freshness. Does the whole delivery stop, or only the bad rows?
 #
 # <details><summary>Answers</summary>
 #

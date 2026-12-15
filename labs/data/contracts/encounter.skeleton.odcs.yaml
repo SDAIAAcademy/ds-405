@@ -1,13 +1,13 @@
-# The shared encounter contract of the Rimah Health Data Consortium: the skeleton for Lab 1.2.
+# The shared encounter contract of a health data consortium (the case organisation): the skeleton for Lab 1.2.
 # Open Data Contract Standard (ODCS) v3.2.0. Synthetic case; no real organisation.
 apiVersion: v3.2.0
 kind: DataContract
-id: rimah-encounter
+id: consortium-encounter
 name: Encounters for the readmission study
 version: 0.1.0
 status: draft
 domain: readmission-study
-dataProduct: rimah-study-feed
+dataProduct: consortium-study-feed
 description:
   purpose: One row per hospital stay from every producer, pooled for the 30-day readmission study.
   limitations: Identity fields do not travel in this feed; patients are linked by the keyed pseudonym of Lab 1.3.
@@ -70,7 +70,7 @@ slaProperties:
     value: 1
     unit: d
 team:
-  name: Rimah data preparation
+  name: Consortium data preparation
   members:
     - username: privacy.engineer
       role: Contract owner
@@ -79,17 +79,17 @@ team:
 customProperties:
   - property: producers
     value:
-      SDR:
+      H2:
         columns: {encounter_id: encounter_id, patient_local_id: patient_id, birth_date: birth_date, sex: sex,
                   admit_date: admit_date, discharge_date: discharge_date, ward: ward, primary_dx: primary_dx,
                   disposition: disposition, weight_kg: weight_kg, creatinine_umol_l: creatinine_umol_l}
-      UFQ:
+      H3:
         columns: {encounter_id: EncounterNo, patient_local_id: MRN, birth_date: DOB, sex: Gender,
                   admit_date: AdmissionDate, discharge_date: DischargeDate, ward: Department,
                   primary_dx: DiagnosisCode, disposition: DischargeStatus, weight_kg: WeightKg,
                   creatinine_umol_l: Creatinine_mgdl}
         date_formats: {birth_date: "%d/%m/%Y", admit_date: "%d/%m/%Y", discharge_date: "%d/%m/%Y"}
-      RWD:
+      H1:
         columns: {encounter_id: enc_id, patient_local_id: pt_id, birth_date: dob, sex: sex, admit_date: adm_dt,
                   discharge_date: dis_dt, ward: unit, primary_dx: icd10, disposition: disp, weight_kg: weight_lb,
                   creatinine_umol_l: creat_umol}

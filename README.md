@@ -7,7 +7,7 @@ Data Science Track · SDAIA Academy · DS-405 · Level 400
 
 Contract and link several data producers, prepare 30 million rows idempotently on a laptop, and release health data only after measuring its utility and its risk
 
-Participants run data preparation for the fictional Rimah Health Data Consortium: three hospital groups send encounter, laboratory and pharmacy extracts (about 30 million synthetic rows) for a readmission study, and a university partner wants a copy. They contract the producers and link their patients without sharing identifiers, rebuild preparation as an incremental pipeline over partitioned columnar tables with late data, backfills and change data capture, generate and attack synthetic versions, spend one privacy budget across many releases, compare privacy-enhancing methods for four requests, and write a release decision a privacy officer could sign. Single-table contracts and gated pipelines come from DS-311; de-identification and differential privacy for counts from DS-309; idempotent loads from DS-202.
+Participants run data preparation for a fictional health data consortium (the case organisation): three hospital groups send encounter, laboratory and pharmacy extracts (about 30 million synthetic rows) for a readmission study, and a university partner wants a copy. They contract the producers and link their patients without sharing identifiers, rebuild preparation as an incremental pipeline over partitioned columnar tables with late data, backfills and change data capture, generate and attack synthetic versions, spend one privacy budget across many releases, compare privacy-enhancing methods for four requests, and write a release decision a privacy officer could sign. Single-table contracts and gated pipelines come from DS-311; de-identification and differential privacy for counts from DS-309; idempotent loads from DS-202.
 
 **Format:** Intensive: 4 teaching days of four sessions and a capstone day, with guided pre-work and a tracked follow-up task
 
@@ -39,18 +39,18 @@ Participants run data preparation for the fictional Rimah Health Data Consortium
 
 ## Case study
 
-**Rimah Health Data Consortium** (fictional). Rimah Health Data Consortium is a fictional consortium of three hospital groups (Sidra Hospitals, Ufuq Medical Group and Rawdah Hospitals) that send encounter, laboratory and pharmacy extracts for a 30-day readmission study, while a university partner asks for a copy. Participants contract and link the three producers, rebuild preparation as an incremental pipeline over partitioned columnar tables, generate and attack synthetic patient and encounter tables, spend a privacy budget over twelve monthly releases, pool a rate without pooling records, and write the release decision for the university. All data is synthetic, generated with a fixed seed, with planted identifiers and planted problems.
+**A health data consortium of three hospital groups** (fictional). The case organisation is a fictional health data consortium of three hospital groups (H1, H2 and H3) that send encounter, laboratory and pharmacy extracts for a 30-day readmission study, while a university partner asks for a copy. Participants contract and link the three producers, rebuild preparation as an incremental pipeline over partitioned columnar tables, generate and attack synthetic patient and encounter tables, spend a privacy budget over twelve monthly releases, pool a rate without pooling records, and write the release decision for the university. All data is synthetic, generated with a fixed seed, with planted identifiers and planted problems.
 
 | Role in the case | What they do |
 |---|---|
 | Consortium director | Chairs the release board |
 | Data protection officer | Signs the release decision |
-| Producer data engineers | One at each of the three producers (Sidra, Ufuq, Rawdah) |
+| Producer data engineers | One at each of the three producers (H1, H2, H3) |
 | Study epidemiologist | Leads the readmission study |
 | University partner | A professor who requests a copy |
 | Data preparation and privacy engineer | The participant's role |
 
-No lab calls a language model or downloads one; everything runs on a laptop processor or in Google Colab. The Day 2 lake is written on demand (30 million rows at full size, 1% with `RIMAH_QUICK=1`).
+No lab calls a language model or downloads one; everything runs on a laptop processor or in Google Colab. The Day 2 lake is written on demand (30 million rows at full size, 1% with `DS405_QUICK=1`).
 
 <!-- academy:labs -->
 ## Labs

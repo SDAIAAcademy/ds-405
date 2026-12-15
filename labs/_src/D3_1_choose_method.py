@@ -33,12 +33,12 @@ if IN_COLAB:
     os.chdir("/content/ds-405/labs")
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements-colab.txt"], check=True)
 else:
-    while not Path("rimah.py").exists() and Path.cwd() != Path.cwd().parent:
+    while not Path("consortium.py").exists() and Path.cwd() != Path.cwd().parent:
         os.chdir("..")  # solutions/ notebooks run from labs/
 sys.path.insert(0, os.getcwd())
 
 import polars as pl
-import rimah as U
+import consortium as U
 
 WORK = U.lab_dir("D3_1")
 patients, encounters = U.study("train")

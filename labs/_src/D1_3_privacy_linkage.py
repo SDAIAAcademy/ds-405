@@ -7,8 +7,8 @@
 #
 # Day 1 · Session 3 (Privacy-preserving linkage across producers) · 25 min.
 #
-# The readmission study needs to know that the patient discharged by Sidra on Monday is the one
-# Ufuq admitted on Friday. No identifier may leave a producer. You start from the exact keyed hash
+# The readmission study needs to know that the patient discharged by hospital group H2 on Monday
+# is the one hospital group H3 admitted on Friday. No identifier may leave a producer. You start from the exact keyed hash
 # (recalled, not rebuilt), then let each producer encode its patients into **Bloom filters** that a
 # linkage unit can compare approximately, link them by Dice similarity, return **link identifiers**
 # instead of encodings, and finally attack a careless encoding design with nothing but frequencies.
@@ -37,7 +37,7 @@ if IN_COLAB:
     os.chdir("/content/ds-405/labs")
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements-colab.txt"], check=True)
 else:
-    while not Path("rimah.py").exists() and Path.cwd() != Path.cwd().parent:
+    while not Path("consortium.py").exists() and Path.cwd() != Path.cwd().parent:
         os.chdir("..")  # solutions/ notebooks run from labs/
 sys.path.insert(0, os.getcwd())
 
@@ -50,12 +50,12 @@ from collections import Counter, defaultdict
 
 import numpy as np
 import polars as pl
-import rimah as U
+import consortium as U
 
 # Who each local patient is at each producer: identifier, name, birth date and sex as each desk typed them.
-SPEC = {"SDR": ("sidra_encounters.csv", "patient_id", "national_id", "full_name", "birth_date", "%Y-%m-%d", "sex", {"M": "M", "F": "F"}),
-        "UFQ": ("ufuq_encounters.csv", "MRN", "NationalID", "PatientName", "DOB", "%d/%m/%Y", "Gender", {"Male": "M", "Female": "F"}),
-        "RWD": ("rawdah_encounters.csv", "pt_id", "nid", "name", "dob", "%Y%m%d", "sex", {"1": "M", "2": "F"})}
+SPEC = {"H2": ("h2_encounters.csv", "patient_id", "national_id", "full_name", "birth_date", "%Y-%m-%d", "sex", {"M": "M", "F": "F"}),
+        "H3": ("h3_encounters.csv", "MRN", "NationalID", "PatientName", "DOB", "%d/%m/%Y", "Gender", {"Male": "M", "Female": "F"}),
+        "H1": ("h1_encounters.csv", "pt_id", "nid", "name", "dob", "%Y%m%d", "sex", {"1": "M", "2": "F"})}
 
 
 def identities(p: str) -> pl.DataFrame:

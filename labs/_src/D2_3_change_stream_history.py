@@ -7,14 +7,14 @@
 #
 # Day 2 · Session 3 (Change data capture at scale) · 25 min.
 #
-# Ufuq's pharmacy system keeps only the current dispensing lines: a corrected quantity overwrites
+# Hospital group H3's pharmacy system keeps only the current dispensing lines: a corrected quantity overwrites
 # the old one and a cancelled line disappears. The readmission study needs what was dispensed **at
 # discharge**, so the consortium reads the database's change log (change data capture) instead of
 # copying the table. One day of that stream has arrived from three partitions, the way a streaming
 # platform delivers it: in order within a partition, interleaved across partitions, with one batch
 # delivered twice after a consumer restart and, as it turns out, a stretch that never arrived.
 #
-# **Reference state.** `data/lake/cdc/ufuq_dispensing/`, written by the setup cell:
+# **Reference state.** `data/lake/cdc/h3_dispensing/`, written by the setup cell:
 # `snapshot_start.parquet` (the table at log position `snapshot_lsn`), `received.parquet` (the
 # events in arrival order, with `partition` and `offset`) and `snapshot_end.parquet` (the table
 # copied at the end of the day, for reconciliation). Nothing from Labs 2.1 and 2.2.
@@ -39,18 +39,18 @@ if IN_COLAB:
     os.chdir("/content/ds-405/labs")
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements-colab.txt"], check=True)
 else:
-    while not Path("rimah.py").exists() and Path.cwd() != Path.cwd().parent:
+    while not Path("consortium.py").exists() and Path.cwd() != Path.cwd().parent:
         os.chdir("..")  # solutions/ notebooks run from labs/
 sys.path.insert(0, os.getcwd())
 
 import datetime as dt
 
 import polars as pl
-import rimah as U
-import rimah_lake
+import consortium as U
+import consortium_lake
 
-LAKE = rimah_lake.ensure_lake()
-CDC = LAKE / "cdc" / "ufuq_dispensing"
+LAKE = consortium_lake.ensure_lake()
+CDC = LAKE / "cdc" / "h3_dispensing"
 START = pl.read_parquet(CDC / "snapshot_start.parquet")
 RECEIVED = pl.read_parquet(CDC / "received.parquet")
 END = pl.read_parquet(CDC / "snapshot_end.parquet")

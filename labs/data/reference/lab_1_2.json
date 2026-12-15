@@ -1,6 +1,6 @@
 {
  "clauses": {
-  "RWD": {
+  "H1": {
    "codes": {
     "disposition": {
      "01": "HOME",
@@ -27,12 +27,12 @@
     "weight_kg": 0.453592
    }
   },
-  "SDR": {
+  "H2": {
    "transforms": {
     "primary_dx": "icd10_dot"
    }
   },
-  "UFQ": {
+  "H3": {
    "codes": {
     "disposition": {
      "1": "HOME",
@@ -146,7 +146,7 @@
   {
    "metric": "nullValues",
    "passed": true,
-   "producer": "SDR",
+   "producer": "H2",
    "property": "encounter_id",
    "rule": "encounter_id_required",
    "severity": "error",
@@ -155,7 +155,7 @@
   {
    "metric": "nullValues",
    "passed": true,
-   "producer": "SDR",
+   "producer": "H2",
    "property": "patient_local_id",
    "rule": "patient_local_id_required",
    "severity": "error",
@@ -164,7 +164,7 @@
   {
    "metric": "nullValues",
    "passed": true,
-   "producer": "SDR",
+   "producer": "H2",
    "property": "birth_date",
    "rule": "birth_date_required",
    "severity": "error",
@@ -173,7 +173,7 @@
   {
    "metric": "invalidValues",
    "passed": true,
-   "producer": "SDR",
+   "producer": "H2",
    "property": "sex",
    "rule": "sex_valid",
    "severity": "error",
@@ -182,7 +182,7 @@
   {
    "metric": "nullValues",
    "passed": true,
-   "producer": "SDR",
+   "producer": "H2",
    "property": "sex",
    "rule": "sex_required",
    "severity": "error",
@@ -191,7 +191,7 @@
   {
    "metric": "nullValues",
    "passed": true,
-   "producer": "SDR",
+   "producer": "H2",
    "property": "admit_date",
    "rule": "admit_date_required",
    "severity": "error",
@@ -200,7 +200,7 @@
   {
    "metric": "nullValues",
    "passed": true,
-   "producer": "SDR",
+   "producer": "H2",
    "property": "discharge_date",
    "rule": "discharge_date_required",
    "severity": "error",
@@ -209,7 +209,7 @@
   {
    "metric": "invalidValues",
    "passed": true,
-   "producer": "SDR",
+   "producer": "H2",
    "property": "ward",
    "rule": "ward_valid",
    "severity": "error",
@@ -218,7 +218,7 @@
   {
    "metric": "nullValues",
    "passed": true,
-   "producer": "SDR",
+   "producer": "H2",
    "property": "ward",
    "rule": "ward_required",
    "severity": "error",
@@ -227,7 +227,7 @@
   {
    "metric": "invalidValues",
    "passed": true,
-   "producer": "SDR",
+   "producer": "H2",
    "property": "primary_dx",
    "rule": "dx_icd10",
    "severity": "error",
@@ -236,7 +236,7 @@
   {
    "metric": "nullValues",
    "passed": true,
-   "producer": "SDR",
+   "producer": "H2",
    "property": "primary_dx",
    "rule": "primary_dx_required",
    "severity": "error",
@@ -245,7 +245,7 @@
   {
    "metric": "invalidValues",
    "passed": true,
-   "producer": "SDR",
+   "producer": "H2",
    "property": "disposition",
    "rule": "disposition_valid",
    "severity": "error",
@@ -254,7 +254,7 @@
   {
    "metric": "nullValues",
    "passed": true,
-   "producer": "SDR",
+   "producer": "H2",
    "property": "disposition",
    "rule": "disposition_required",
    "severity": "error",
@@ -263,7 +263,7 @@
   {
    "metric": "invalidValues",
    "passed": true,
-   "producer": "SDR",
+   "producer": "H2",
    "property": "weight_kg",
    "rule": "weight_plausible",
    "severity": "error",
@@ -272,7 +272,7 @@
   {
    "metric": "invalidValues",
    "passed": true,
-   "producer": "SDR",
+   "producer": "H2",
    "property": "creatinine_umol_l",
    "rule": "creatinine_plausible",
    "severity": "error",
@@ -281,7 +281,7 @@
   {
    "metric": "duplicateValues",
    "passed": true,
-   "producer": "SDR",
+   "producer": "H2",
    "property": "encounter",
    "rule": "encounter_unique",
    "severity": "error",
@@ -290,7 +290,7 @@
   {
    "metric": "sql",
    "passed": true,
-   "producer": "SDR",
+   "producer": "H2",
    "property": "encounter",
    "rule": "discharge_after_admit",
    "severity": "error",
@@ -299,7 +299,7 @@
   {
    "metric": "rowCount",
    "passed": true,
-   "producer": "SDR",
+   "producer": "H2",
    "property": "encounter",
    "rule": "not_empty",
    "severity": "error",
@@ -308,7 +308,7 @@
   {
    "metric": "sla",
    "passed": true,
-   "producer": "SDR",
+   "producer": "H2",
    "property": "encounter",
    "rule": "latency",
    "severity": "error",
@@ -317,7 +317,7 @@
   {
    "metric": "nullValues",
    "passed": true,
-   "producer": "UFQ",
+   "producer": "H3",
    "property": "encounter_id",
    "rule": "encounter_id_required",
    "severity": "error",
@@ -326,7 +326,7 @@
   {
    "metric": "nullValues",
    "passed": true,
-   "producer": "UFQ",
+   "producer": "H3",
    "property": "patient_local_id",
    "rule": "patient_local_id_required",
    "severity": "error",
@@ -335,7 +335,7 @@
   {
    "metric": "nullValues",
    "passed": true,
-   "producer": "UFQ",
+   "producer": "H3",
    "property": "birth_date",
    "rule": "birth_date_required",
    "severity": "error",
@@ -344,7 +344,7 @@
   {
    "metric": "invalidValues",
    "passed": true,
-   "producer": "UFQ",
+   "producer": "H3",
    "property": "sex",
    "rule": "sex_valid",
    "severity": "error",
@@ -353,7 +353,7 @@
   {
    "metric": "nullValues",
    "passed": true,
-   "producer": "UFQ",
+   "producer": "H3",
    "property": "sex",
    "rule": "sex_required",
    "severity": "error",
@@ -362,7 +362,7 @@
   {
    "metric": "nullValues",
    "passed": true,
-   "producer": "UFQ",
+   "producer": "H3",
    "property": "admit_date",
    "rule": "admit_date_required",
    "severity": "error",
@@ -371,7 +371,7 @@
   {
    "metric": "nullValues",
    "passed": true,
-   "producer": "UFQ",
+   "producer": "H3",
    "property": "discharge_date",
    "rule": "discharge_date_required",
    "severity": "error",
@@ -380,7 +380,7 @@
   {
    "metric": "invalidValues",
    "passed": true,
-   "producer": "UFQ",
+   "producer": "H3",
    "property": "ward",
    "rule": "ward_valid",
    "severity": "error",
@@ -389,7 +389,7 @@
   {
    "metric": "nullValues",
    "passed": true,
-   "producer": "UFQ",
+   "producer": "H3",
    "property": "ward",
    "rule": "ward_required",
    "severity": "error",
@@ -398,7 +398,7 @@
   {
    "metric": "invalidValues",
    "passed": true,
-   "producer": "UFQ",
+   "producer": "H3",
    "property": "primary_dx",
    "rule": "dx_icd10",
    "severity": "error",
@@ -407,7 +407,7 @@
   {
    "metric": "nullValues",
    "passed": true,
-   "producer": "UFQ",
+   "producer": "H3",
    "property": "primary_dx",
    "rule": "primary_dx_required",
    "severity": "error",
@@ -416,7 +416,7 @@
   {
    "metric": "invalidValues",
    "passed": true,
-   "producer": "UFQ",
+   "producer": "H3",
    "property": "disposition",
    "rule": "disposition_valid",
    "severity": "error",
@@ -425,7 +425,7 @@
   {
    "metric": "nullValues",
    "passed": true,
-   "producer": "UFQ",
+   "producer": "H3",
    "property": "disposition",
    "rule": "disposition_required",
    "severity": "error",
@@ -434,7 +434,7 @@
   {
    "metric": "invalidValues",
    "passed": true,
-   "producer": "UFQ",
+   "producer": "H3",
    "property": "weight_kg",
    "rule": "weight_plausible",
    "severity": "error",
@@ -443,7 +443,7 @@
   {
    "metric": "invalidValues",
    "passed": true,
-   "producer": "UFQ",
+   "producer": "H3",
    "property": "creatinine_umol_l",
    "rule": "creatinine_plausible",
    "severity": "error",
@@ -452,7 +452,7 @@
   {
    "metric": "duplicateValues",
    "passed": false,
-   "producer": "UFQ",
+   "producer": "H3",
    "property": "encounter",
    "rule": "encounter_unique",
    "severity": "error",
@@ -461,7 +461,7 @@
   {
    "metric": "sql",
    "passed": true,
-   "producer": "UFQ",
+   "producer": "H3",
    "property": "encounter",
    "rule": "discharge_after_admit",
    "severity": "error",
@@ -470,7 +470,7 @@
   {
    "metric": "rowCount",
    "passed": true,
-   "producer": "UFQ",
+   "producer": "H3",
    "property": "encounter",
    "rule": "not_empty",
    "severity": "error",
@@ -479,7 +479,7 @@
   {
    "metric": "sla",
    "passed": false,
-   "producer": "UFQ",
+   "producer": "H3",
    "property": "encounter",
    "rule": "latency",
    "severity": "error",
@@ -488,7 +488,7 @@
   {
    "metric": "nullValues",
    "passed": true,
-   "producer": "RWD",
+   "producer": "H1",
    "property": "encounter_id",
    "rule": "encounter_id_required",
    "severity": "error",
@@ -497,7 +497,7 @@
   {
    "metric": "nullValues",
    "passed": true,
-   "producer": "RWD",
+   "producer": "H1",
    "property": "patient_local_id",
    "rule": "patient_local_id_required",
    "severity": "error",
@@ -506,7 +506,7 @@
   {
    "metric": "nullValues",
    "passed": true,
-   "producer": "RWD",
+   "producer": "H1",
    "property": "birth_date",
    "rule": "birth_date_required",
    "severity": "error",
@@ -515,7 +515,7 @@
   {
    "metric": "invalidValues",
    "passed": true,
-   "producer": "RWD",
+   "producer": "H1",
    "property": "sex",
    "rule": "sex_valid",
    "severity": "error",
@@ -524,7 +524,7 @@
   {
    "metric": "nullValues",
    "passed": true,
-   "producer": "RWD",
+   "producer": "H1",
    "property": "sex",
    "rule": "sex_required",
    "severity": "error",
@@ -533,7 +533,7 @@
   {
    "metric": "nullValues",
    "passed": true,
-   "producer": "RWD",
+   "producer": "H1",
    "property": "admit_date",
    "rule": "admit_date_required",
    "severity": "error",
@@ -542,7 +542,7 @@
   {
    "metric": "nullValues",
    "passed": true,
-   "producer": "RWD",
+   "producer": "H1",
    "property": "discharge_date",
    "rule": "discharge_date_required",
    "severity": "error",
@@ -551,7 +551,7 @@
   {
    "metric": "invalidValues",
    "passed": true,
-   "producer": "RWD",
+   "producer": "H1",
    "property": "ward",
    "rule": "ward_valid",
    "severity": "error",
@@ -560,7 +560,7 @@
   {
    "metric": "nullValues",
    "passed": true,
-   "producer": "RWD",
+   "producer": "H1",
    "property": "ward",
    "rule": "ward_required",
    "severity": "error",
@@ -569,7 +569,7 @@
   {
    "metric": "invalidValues",
    "passed": true,
-   "producer": "RWD",
+   "producer": "H1",
    "property": "primary_dx",
    "rule": "dx_icd10",
    "severity": "error",
@@ -578,7 +578,7 @@
   {
    "metric": "nullValues",
    "passed": true,
-   "producer": "RWD",
+   "producer": "H1",
    "property": "primary_dx",
    "rule": "primary_dx_required",
    "severity": "error",
@@ -587,7 +587,7 @@
   {
    "metric": "invalidValues",
    "passed": true,
-   "producer": "RWD",
+   "producer": "H1",
    "property": "disposition",
    "rule": "disposition_valid",
    "severity": "error",
@@ -596,7 +596,7 @@
   {
    "metric": "nullValues",
    "passed": true,
-   "producer": "RWD",
+   "producer": "H1",
    "property": "disposition",
    "rule": "disposition_required",
    "severity": "error",
@@ -605,7 +605,7 @@
   {
    "metric": "invalidValues",
    "passed": true,
-   "producer": "RWD",
+   "producer": "H1",
    "property": "weight_kg",
    "rule": "weight_plausible",
    "severity": "error",
@@ -614,7 +614,7 @@
   {
    "metric": "invalidValues",
    "passed": true,
-   "producer": "RWD",
+   "producer": "H1",
    "property": "creatinine_umol_l",
    "rule": "creatinine_plausible",
    "severity": "error",
@@ -623,7 +623,7 @@
   {
    "metric": "duplicateValues",
    "passed": true,
-   "producer": "RWD",
+   "producer": "H1",
    "property": "encounter",
    "rule": "encounter_unique",
    "severity": "error",
@@ -632,7 +632,7 @@
   {
    "metric": "sql",
    "passed": false,
-   "producer": "RWD",
+   "producer": "H1",
    "property": "encounter",
    "rule": "discharge_after_admit",
    "severity": "error",
@@ -641,7 +641,7 @@
   {
    "metric": "rowCount",
    "passed": true,
-   "producer": "RWD",
+   "producer": "H1",
    "property": "encounter",
    "rule": "not_empty",
    "severity": "error",
@@ -650,7 +650,7 @@
   {
    "metric": "sla",
    "passed": true,
-   "producer": "RWD",
+   "producer": "H1",
    "property": "encounter",
    "rule": "latency",
    "severity": "error",

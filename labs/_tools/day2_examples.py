@@ -2,10 +2,10 @@
 
     uv run python _tools/day2_examples.py          # from labs/; prints JSON
 
-1. Session 3, "reload or capture" (a recall of DS-202): a simulated pharmacy dispensing table at Ufuq that the
+1. Session 3, "reload or capture" (a recall of DS-202): a simulated pharmacy dispensing table at H3 that the
    consortium copies every 15 minutes (96 refreshes a day), compared under three ways of copying
    it: a full reload, a query on an updated-at column, and log-based change data capture. A second
-   source, Rawdah's ward reference table, copied once a week, is the contrast.
+   source, H1's ward reference table, copied once a week, is the contrast.
 2. "Written but not found" (kept as a teaching example; Lab 2.2 step 5 now gives the slide's numbers): a small curated pharmacy table in Delta format, three months
    committed, then a January file copied into the table's folder without a commit. The script
    counts what the folder holds, what the table holds, and what changes after a commit.
@@ -95,7 +95,7 @@ def cdc_example() -> dict:
 
 def pharmacy_month(r: np.random.Generator, month: str, n: int) -> pl.DataFrame:
     return pl.DataFrame({
-        "line_id": [f"SDR-RX-{month.replace('-', '')}-{i:05d}" for i in range(n)],
+        "line_id": [f"H2-RX-{month.replace('-', '')}-{i:05d}" for i in range(n)],
         "atc_code": r.choice(["C03CA01", "C09AA05", "A10BA02", "B01AC06", "N02BE01"], n),
         "quantity": r.integers(1, 60, n).astype(np.int16),
         "month": [month] * n})

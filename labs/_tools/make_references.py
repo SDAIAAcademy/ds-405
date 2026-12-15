@@ -72,6 +72,6 @@ def run(prefix: str):
 
 
 if __name__ == "__main__":
-    os.environ.setdefault("RIMAH_QUICK", "1")
+    os.environ.setdefault("DS405_QUICK", "1")
     for prefix in (sys.argv[1:] or list(SPEC)):
         run(prefix)

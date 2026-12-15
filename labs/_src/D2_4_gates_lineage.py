@@ -35,15 +35,15 @@ if IN_COLAB:
     os.chdir("/content/ds-405/labs")
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements-colab.txt"], check=True)
 else:
-    while not Path("rimah.py").exists() and Path.cwd() != Path.cwd().parent:
+    while not Path("consortium.py").exists() and Path.cwd() != Path.cwd().parent:
         os.chdir("..")  # solutions/ notebooks run from labs/
 sys.path.insert(0, os.getcwd())
 
 import polars as pl
-import rimah as U
-import rimah_lake
+import consortium as U
+import consortium_lake
 
-LAKE = rimah_lake.ensure_lake()
+LAKE = consortium_lake.ensure_lake()
 WORK = U.lab_dir("D2_4")
 LABS = pl.scan_parquet(LAKE / "raw" / "labs" / "**" / "*.parquet", hive_partitioning=True)
 
@@ -56,15 +56,15 @@ def part(producer: str, month: str, zone: str = "raw") -> str:
 def yesterday_events() -> Path:
     """Yesterday's run, before gates: every raw partition published as is, then the monthly figure."""
     ev = []
-    for p in ["SDR", "UFQ", "RWD"]:
+    for p in ["H2", "H3", "H1"]:
         for m in U.months():
             rid = U.run_id("publish", p, m, "yesterday")
-            ev.append(U.ol_event("START", "rimah.labs_publish", rid, [part(p, m)], []))
-            ev.append(U.ol_event("COMPLETE", "rimah.labs_publish", rid, [part(p, m)], [part(p, m, "curated")]))
+            ev.append(U.ol_event("START", "consortium.labs_publish", rid, [part(p, m)], []))
+            ev.append(U.ol_event("COMPLETE", "consortium.labs_publish", rid, [part(p, m)], [part(p, m, "curated")]))
     rid = U.run_id("monthly_creatinine", "yesterday")
-    ins = [part(p, m, "curated") for p in ["SDR", "UFQ", "RWD"] for m in U.months()]
-    ev.append(U.ol_event("START", "rimah.monthly_creatinine", rid, ins, []))
-    ev.append(U.ol_event("COMPLETE", "rimah.monthly_creatinine", rid, ins, ["analysis/monthly_creatinine"]))
+    ins = [part(p, m, "curated") for p in ["H2", "H3", "H1"] for m in U.months()]
+    ev.append(U.ol_event("START", "consortium.monthly_creatinine", rid, ins, []))
+    ev.append(U.ol_event("COMPLETE", "consortium.monthly_creatinine", rid, ins, ["analysis/monthly_creatinine"]))
     return U.write_events(ev, WORK / "yesterday.jsonl")
 
 
@@ -108,13 +108,13 @@ blocked = gates.filter(~pl.col("passed"))
 print(f"{gates.height} partitions, {blocked.height} blocked")
 print(blocked)
 U.check(gates.height == 36, "36 partitions gated one by one")
-U.check(blocked.select("producer", "month").rows() == [("RWD", "2025-09")], "one partition fails: Rawdah, September")
+U.check(blocked.select("producer", "month").rows() == [("H1", "2025-09")], "one partition fails: H1, September")
 
 # %% [markdown]
 # ## 2 · Quarantine and publish the rest (5')
 #
 # A gate per partition means one bad delivery stops alone: the other 35 partitions are published,
-# Rawdah's September waits in quarantine until Rawdah sends it again. The study's figure is
+# hospital group H1's September waits in quarantine until H1 sends it again. The study's figure is
 # rebuilt from what was published, and says what is missing.
 
 # %%
@@ -145,9 +145,9 @@ def gate_events(gates: pl.DataFrame) -> list[dict]:
         p, m = g["producer"], g["month"]
         rid = U.run_id("gate", p, m)
         facets = {"gate": {"invalid": g["invalid"], "rows": g["rows"], "share_percent": g["share"]}}
-        ev.append(U.ol_event("START", "rimah.labs_gate", rid, [part(p, m)], []))
+        ev.append(U.ol_event("START", "consortium.labs_gate", rid, [part(p, m)], []))
         out = part(p, m, "curated" if g["passed"] else "quarantine")
-        ev.append(U.ol_event("COMPLETE" if g["passed"] else "FAIL", "rimah.labs_gate", rid, [part(p, m)], [out], run_facets=facets))
+        ev.append(U.ol_event("COMPLETE" if g["passed"] else "FAIL", "consortium.labs_gate", rid, [part(p, m)], [out], run_facets=facets))
     return ev
     # END SOLUTION
 
@@ -199,7 +199,7 @@ yesterday = U.read_events(yesterday_events())
 try:
     deps = upstream(yesterday, "analysis/monthly_creatinine")
 except NotImplementedError:
-    deps = {part(p, m, z) for p in ["SDR", "UFQ", "RWD"] for m in U.months() for z in ("raw", "curated")}
+    deps = {part(p, m, z) for p in ["H2", "H3", "H1"] for m in U.months() for z in ("raw", "curated")}
 suspects = sorted(d for d in deps if d.startswith("raw/") and d.endswith("month=2025-09"))
 print(len(deps), "upstream datasets;", "September raw partitions:", suspects)
 medians = {s: LABS.filter(pl.col("producer") == s.split("producer=")[1].split("/")[0], pl.col("month") == "2025-09",
@@ -208,11 +208,11 @@ for s, v in medians.items():
     print(f"{s}: median creatinine {v:.2f}")
 traced = min(medians, key=medians.get)
 print("the defect comes from:", traced)
-U.check(traced == part("RWD", "2025-09"), "traced to Rawdah's September partition: the one the gate quarantined")
+U.check(traced == part("H1", "2025-09"), "traced to H1's September partition: the one the gate quarantined")
 
 # %% [markdown]
 # 🔍 A median of about 1 is creatinine in mg/dL under a label that still says µmol/L: the unit flip
-# of Day 1, delivered by a partition this time. Who acts now? Rawdah re-sends September in µmol/L;
+# of Day 1, delivered by a partition this time. Who acts now? H1 re-sends September in µmol/L;
 # the gate publishes it; the figure is rebuilt and its record names the new version.
 
 # %% [markdown]
@@ -243,7 +243,7 @@ traced = {"dataset": traced, "medians": medians}
 # ## Checkpoint
 #
 # 1. One partition fails its gate. Why not stop the whole load?
-# 2. Which events would you need to answer "which releases used Rawdah's bad September?"
+# 2. Which events would you need to answer "which releases used H1's bad September?"
 # 3. A gate on value ranges passed, yet the figure moved. What gate is missing?
 #
 # <details><summary>Answers</summary>

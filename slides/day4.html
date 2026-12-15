@@ -254,7 +254,7 @@
     <div class="arrow frag" data-frag="c">→</div><div class="step c-purple frag" data-frag="c"><b>3 · Sum</b>the aggregator adds three random-looking numbers: the masks cancel</div>
   </div>
   <div class="callout tip mt frag"><b>Result.</b> 2,023 readmitted of 13,258 stays: 15.26%, exact, and no site's count was ever seen.</div>
-  <aside class="notes"><p>All arithmetic modulo the prime 2^61 − 1, so a masked value is uniformly random. Site counts: Sidra 688 of 4,683, Ufuq 681 of 4,524, Rawdah 654 of 4,051. The additive-shares step does the same with every site sending a share to every other: simpler, and more messages.</p></aside>
+  <aside class="notes"><p>All arithmetic modulo the prime 2^61 − 1, so a masked value is uniformly random. Site counts: hospital group H1 654 of 4,051, H2 688 of 4,683, H3 681 of 4,524. The additive-shares step does the same with every site sending a share to every other: simpler, and more messages.</p></aside>
 </section>
 
 <section class="slide" id="dropout" data-label="Dropout" data-lo="LO5">
@@ -262,10 +262,10 @@
   <h2>A site drops out after agreeing its masks</h2>
   <div class="cols cols-2">
     <ul class="bullets small">
-      <li>Two masked values arrive; Rawdah's masks are left in the sum.</li>
-      <li>The survivors reveal the masks they shared with Rawdah; the aggregator removes them: 1,369.</li>
+      <li>Two masked values arrive; hospital group H1's masks are left in the sum.</li>
+      <li>The survivors reveal the masks they shared with H1; the aggregator removes them: 1,369.</li>
     </ul>
-    <div class="card c-coral flat"><h4>The rule that follows</h4><p class="small mb0">Once recovery starts, a late value from Rawdah is refused: its masks are now known, so it could be unmasked alone.</p></div>
+    <div class="card c-coral flat"><h4>The rule that follows</h4><p class="small mb0">Once recovery starts, a late value from H1 is refused: its masks are now known, so it could be unmasked alone.</p></div>
   </div>
   <aside class="notes"><p>In the real protocol each site secret-shares its mask seeds in advance, so the survivors can reconstruct a dropped site's masks without that site. The lab reveals them directly to keep the idea visible.</p></aside>
 </section>
@@ -274,8 +274,8 @@
   <div class="kicker">Lab 4.3 · step 5</div>
   <h2>The total is exact, so subtraction works</h2>
   <div class="cols cols-2">
-    <div class="card c-coral flat"><h4>Two sites collude</h4><p class="small mb0">Total 2,023 minus Sidra's 688 and Ufuq's 681: Rawdah's 654, exactly.</p></div>
-    <div class="card c-amber flat"><h4>A small subgroup</h4><p class="small mb0">Obstetric stays followed by readmission: total 17. The other two subtract theirs: Rawdah had 2.</p></div>
+    <div class="card c-coral flat"><h4>Two sites collude</h4><p class="small mb0">Total 2,023 minus H2's 688 and H3's 681: H1's 654, exactly.</p></div>
+    <div class="card c-amber flat"><h4>A small subgroup</h4><p class="small mb0">Obstetric stays followed by readmission: total 17. The other two subtract theirs: H1 had 2.</p></div>
   </div>
   <div class="callout tip mt"><b>Protect the output too:</b> minimum sites and people per cell, and noise on the published total (the stretch adds Laplace noise, ε = 0.5).</div>
   <aside class="notes"><p>Secure aggregation answers "who sees the inputs during computation". It does not answer "what does the result disclose". The planted problem of the session is this subtraction: a two-site sum reveals the third.</p></aside>

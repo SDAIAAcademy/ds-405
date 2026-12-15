@@ -7,19 +7,19 @@
 <!-- ======================= SESSION 1 ======================= -->
 <section class="slide section" id="s1" data-auto="section" data-session="1" data-label="Producers disagree"></section>
 
-<section class="slide" id="rimah-case" data-label="The case" data-lo="LO1">
+<section class="slide" id="consortium-case" data-label="The case" data-lo="LO1">
   <div class="kicker">The case this week</div>
-  <h2>Rimah pools three hospital groups for one readmission study</h2>
+  <h2>A health data consortium pools three hospital groups for one readmission study</h2>
   <div class="cols cols-3 gap-s">
-    <div class="card c-teal"><h4>Sidra Hospitals</h4><p class="small mb0">3,850 encounters this quarter. Its data engineer runs the extract.</p></div>
-    <div class="card c-cyan"><h4>Ufuq Medical Group</h4><p class="small mb0">3,216 rows. Its data engineer runs the extract.</p></div>
-    <div class="card c-coral"><h4>Rawdah Hospitals</h4><p class="small mb0">3,252 rows. Its data engineer runs the extract.</p></div>
+    <div class="card c-coral"><h4>Hospital group H1</h4><p class="small mb0">3,252 encounters this quarter. Its data engineer runs the extract.</p></div>
+    <div class="card c-teal"><h4>Hospital group H2</h4><p class="small mb0">3,850 rows. Its data engineer runs the extract.</p></div>
+    <div class="card c-cyan"><h4>Hospital group H3</h4><p class="small mb0">3,216 rows. Its data engineer runs the extract.</p></div>
   </div>
   <ul class="bullets small mt">
     <li><b>The consumer:</b> the epidemiologist's 30-day readmission study, and next month a university partner.</li>
     <li><b>Your role:</b> the consortium's data preparation and privacy engineer.</li>
   </ul>
-  <aside class="notes"><p>All three organisations and every record are synthetic, with planted identifiers and planted problems. The counts are the Q4 2025 extracts in labs/data/producers. The roles recur all week, by role and never by name: the consortium director chairs the release board, the data protection officer signs releases, a professor is the university partner.</p></aside>
+  <aside class="notes"><p>The consortium is the case organisation. All three hospital groups and every record are synthetic, with planted identifiers and planted problems. The counts are the Q4 2025 extracts in labs/data/producers. The roles recur all week, by role and never by name: the consortium director chairs the release board, the data protection officer signs releases, a professor is the university partner.</p></aside>
 </section>
 
 <section class="slide" id="duties" data-label="Duties" data-lo="LO1">
@@ -37,10 +37,10 @@
   <div class="kicker">Where producers disagree</div>
   <h2>Four kinds of disagreement, each fixed in a different place</h2>
   <table class="t small">
-    <tr><th>Kind</th><th>At Rimah</th><th>Fixed by</th></tr>
-    <tr><td><b>Schema</b>: names, formats</td><td><code>AdmissionDate</code> as dd/mm/yyyy at Ufuq</td><td>a column map and a parse rule</td></tr>
+    <tr><th>Kind</th><th>In the consortium</th><th>Fixed by</th></tr>
+    <tr><td><b>Schema</b>: names, formats</td><td><code>AdmissionDate</code> as dd/mm/yyyy at H3</td><td>a column map and a parse rule</td></tr>
     <tr><td><b>Codes</b>: the same idea, other values</td><td>sex as M/F, Male/Female, 1/2</td><td>a code map the producer confirms</td></tr>
-    <tr><td><b>Units</b>: the same number, other scale</td><td>weight in pounds at Rawdah</td><td>a unit factor in the contract</td></tr>
+    <tr><td><b>Units</b>: the same number, other scale</td><td>weight in pounds at H1</td><td>a unit factor in the contract</td></tr>
     <tr><td><b>Identifiers</b>: the same person, other spelling</td><td><code>SA-</code> prefix, spaces, Arabic-Indic digits</td><td>normalisation before linkage (session 3)</td></tr>
   </table>
   <aside class="notes"><p>Ask the room which kind is the most dangerous. The answer we want: units and codes, because they pass type checks. Schema problems fail loudly; meaning problems fail silently.</p></aside>
@@ -54,39 +54,39 @@
 # U.load reads CSV with infer_schema=False:
 # every column is a string until you decide</code></pre>
     <ul class="bullets small">
-      <li>Rawdah's <code>enc_id</code> is <code>0000001</code>: read as a number, it becomes 1.</li>
-      <li>Ufuq's <code>01/10/2025</code> is 1 October; a guessing reader may say 10 January.</li>
+      <li>H1's <code>enc_id</code> is <code>0000001</code>: read as a number, it becomes 1.</li>
+      <li>H3's <code>01/10/2025</code> is 1 October; a guessing reader may say 10 January.</li>
       <li>Profiling on text shows what is there, not what a reader assumed.</li>
     </ul>
   </div>
-  <aside class="notes"><p>Demonstration: load rawdah_encounters.csv once with Polars' default inference and once as text; show the enc_id column both ways. Then show Ufuq's dates. Two minutes, then move on.</p></aside>
+  <aside class="notes"><p>Demonstration: load h1_encounters.csv once with Polars' default inference and once as text; show the enc_id column both ways. Then show H3's dates. Two minutes, then move on.</p></aside>
 </section>
 
 <section class="slide" id="units-in-distribution" data-label="Units" data-lo="LO1">
   <div class="kicker">Lab 1.1 · step 4</div>
   <h2>A unit difference hides in the distribution, not in the type</h2>
   <table class="t small">
-    <tr><th>Median at</th><th class="num">Sidra</th><th class="num">Ufuq</th><th class="num">Rawdah</th></tr>
-    <tr><td>Weight column</td><td class="num">78.3</td><td class="num">78.1</td><td class="num">171.7</td></tr>
-    <tr><td>Creatinine column</td><td class="num">89.9</td><td class="num">1.00</td><td class="num">89.7</td></tr>
+    <tr><th>Median at</th><th class="num">H1</th><th class="num">H2</th><th class="num">H3</th></tr>
+    <tr><td>Weight column</td><td class="num">171.7</td><td class="num">78.3</td><td class="num">78.1</td></tr>
+    <tr><td>Creatinine column</td><td class="num">89.7</td><td class="num">89.9</td><td class="num">1.00</td></tr>
   </table>
   <div class="cols cols-2 mt-s">
-    <div class="callout warn small"><b>Rawdah: pounds.</b> 171.7 / 78.3 is 2.2, the kg-to-lb factor.</div>
-    <div class="callout warn small"><b>Ufuq: mg/dL.</b> 89.9 / 1.00 is about 90, close to 88.4, the mg/dL-to-µmol/L factor.</div>
+    <div class="callout warn small"><b>H1: pounds.</b> 171.7 / 78.3 is 2.2, the kg-to-lb factor.</div>
+    <div class="callout warn small"><b>H3: mg/dL.</b> 89.9 / 1.00 is about 90, close to 88.4, the mg/dL-to-µmol/L factor.</div>
   </div>
-  <aside class="notes"><p>Numbers from the course's run of Lab 1.1 on the committed extracts. Both columns are numbers, both would pass a wide range check, both would pool into nonsense. The ratio between producers is the clue; the producer confirms. Ufuq's column name even says mg/dL; Rawdah's says lb. Names help when they are there: on Day 1 session 4 a name disappears.</p></aside>
+  <aside class="notes"><p>Numbers from the course's run of Lab 1.1 on the committed extracts. Both columns are numbers, both would pass a wide range check, both would pool into nonsense. The ratio between producers is the clue; the producer confirms. H3's column name even says mg/dL; H1's says lb. Names help when they are there: on Day 1 session 4 a name disappears.</p></aside>
 </section>
 
 <section class="slide" id="codes-differ" data-label="Codes" data-lo="LO1">
   <div class="kicker">Lab 1.1 · step 3</div>
   <h2>Compare the shape of codes, not only their values</h2>
   <div class="cols cols-3 gap-s">
-    <div class="card c-teal"><h4>Sidra</h4><p class="small mb0"><code>I50.9</code>: shape <code>A99.9</code></p></div>
-    <div class="card c-cyan"><h4>Ufuq</h4><p class="small mb0"><code>I509</code>: the dot is gone</p></div>
-    <div class="card c-coral"><h4>Rawdah</h4><p class="small mb0"><code>i50.9</code>: lower case</p></div>
+    <div class="card c-teal"><h4>H2</h4><p class="small mb0"><code>I50.9</code>: shape <code>A99.9</code></p></div>
+    <div class="card c-cyan"><h4>H3</h4><p class="small mb0"><code>I509</code>: the dot is gone</p></div>
+    <div class="card c-coral"><h4>H1</h4><p class="small mb0"><code>i50.9</code>: lower case</p></div>
   </div>
-  <p class="small mt">A join of diagnosis codes across the three returns Sidra's rows only. Nothing errors; the study shrinks by two thirds.</p>
-  <aside class="notes"><p>Shape profiling: replace letters with A and digits with 9 and count the distinct shapes per producer. It finds format drift in identifiers, postcodes and codes in seconds. Dispositions are worse: Ufuq's 1 to 4 and Rawdah's 01 to 04 carry no meaning without the producer's code list.</p></aside>
+  <p class="small mt">A join of diagnosis codes across the three returns H2's rows only. Nothing errors; the study shrinks by two thirds.</p>
+  <aside class="notes"><p>Shape profiling: replace letters with A and digits with 9 and count the distinct shapes per producer. It finds format drift in identifiers, postcodes and codes in seconds. Dispositions are worse: H3's 1 to 4 and H1's 01 to 04 carry no meaning without the producer's code list.</p></aside>
 </section>
 
 <section class="slide" id="register" data-label="The register" data-lo="LO1">
@@ -112,17 +112,17 @@
     <p class="lead">All three producers' weight columns pass "a number between 1 and 500". What do you do before pooling them?</p>
     <div class="opts">
       <div class="opt" data-why="Trusts a range wide enough to hold pounds and kilograms alike">Pool them: the rule passed for every producer</div>
-      <div class="opt" data-why="Fixes a symptom in one consumer's code and tells nobody">Divide Rawdah's values by 2.2 in the study notebook</div>
+      <div class="opt" data-why="Fixes a symptom in one consumer's code and tells nobody">Divide H1's values by 2.2 in the study notebook</div>
       <div class="opt" data-ok>Compare the distributions by producer and confirm the unit with each producer</div>
       <div class="opt" data-why="Throws away good data because one producer differs">Drop weight from the study</div>
     </div>
     <div class="callout tip why"><b>Why.</b> A unit difference passes type and range checks. The distribution shows it, the producer confirms it, and the factor goes into the contract for every consumer.</div>
   </div>
-  <aside class="notes"><p>Answer: C. If the room picks B, ask: what happens to the next study that reads Rawdah's weights?</p></aside>
+  <aside class="notes"><p>Answer: C. If the room picks B, ask: what happens to the next study that reads H1's weights?</p></aside>
 </section>
 
 <section class="slide lab" id="lab-1-1" data-auto="lab" data-lab="1.1">
-  <aside class="notes"><p>Walk the room. Usual problems: reading with type inference and losing Rawdah's leading zeros; comparing means instead of medians (outliers move the mean); forgetting that Rawdah's sex codes 1 and 2 need the producer's confirmation. The safety-net cells let anyone who is stuck continue to the next step.</p></aside>
+  <aside class="notes"><p>Walk the room. Usual problems: reading with type inference and losing H1's leading zeros; comparing means instead of medians (outliers move the mean); forgetting that H1's sex codes 1 and 2 need the producer's confirmation. The safety-net cells let anyone who is stuck continue to the next step.</p></aside>
 </section>
 
 <!-- ======================= SESSION 2 ======================= -->
@@ -139,7 +139,7 @@
       <li><b>Service:</b> freshness and frequency.</li>
       <li><b>People:</b> the owner, the consumers, who approves a change.</li>
     </ul>
-    <div class="card c-coral flat"><h4>The test</h4><p class="small mb0">If Rawdah sent pounds tomorrow, would the contract say it was wrong? A list of typed columns would not.</p></div>
+    <div class="card c-coral flat"><h4>The test</h4><p class="small mb0">If H1 sent pounds tomorrow, would the contract say it was wrong? A list of typed columns would not.</p></div>
   </div>
   <aside class="notes"><p>Recap from the single-table course in one breath, then the new question: with three producers, where do their differences live? Answer: in the contract, per producer, in clauses everyone can read.</p></aside>
 </section>
@@ -149,7 +149,7 @@
   <h2>ODCS v3.2.0: the contract is a YAML document anyone can read</h2>
   <pre class="code s" data-file="data/contracts/encounter.skeleton.odcs.yaml"><code class="language-yaml">apiVersion: v3.2.0
 kind: DataContract
-id: rimah-encounter
+id: consortium-encounter
 version: 0.1.0
 schema:
   - name: encounter
@@ -167,13 +167,13 @@ slaProperties:
 <section class="slide" id="producer-clauses" data-label="Producer clauses" data-lo="LO1">
   <div class="kicker">Lab 1.2 · step 2</div>
   <h2>Each producer's differences become clauses in the one contract</h2>
-  <pre class="code s" data-file="customProperties: producers"><code class="language-yaml">UFQ:
+  <pre class="code s" data-file="customProperties: producers"><code class="language-yaml">H3:
   columns: {admit_date: AdmissionDate, creatinine_umol_l: Creatinine_mgdl}
   date_formats: {admit_date: "%d/%m/%Y"}
   codes: {sex: {Male: M, Female: F}, disposition: {"1": HOME, "3": DIED}}
   transforms: {primary_dx: icd10_dot}
   units: {creatinine_umol_l: 88.42}
-RWD:
+H1:
   units: {weight_kg: 0.453592}</code></pre>
   <div class="callout note small mt"><b>Custom properties.</b> ODCS has no section for per-producer mappings; <code>customProperties</code> is where the standard lets you add one. Say so in the contract.</div>
   <aside class="notes"><p>The course helper U.conform reads only these clauses. That is the point: the mapping is data in the contract, not code in a pipeline. A new consumer reads the same clauses. The disposition codes were confirmed by the producers in the case; in real life this is the email you send after Lab 1.1.</p></aside>
@@ -183,7 +183,7 @@ RWD:
   <div class="kicker">Lab 1.2 · step 3</div>
   <h2>Library metrics run on any engine; SQL covers the rest</h2>
   <table class="t small">
-    <tr><th>Metric</th><th>At Rimah</th></tr>
+    <tr><th>Metric</th><th>In the consortium</th></tr>
     <tr><td><code>invalidValues</code> with <code>validValues</code></td><td>sex, ward, disposition in their code sets</td></tr>
     <tr><td><code>invalidValues</code> with <code>pattern</code></td><td>ICD-10 with the dot</td></tr>
     <tr><td><code>duplicateValues</code></td><td>one row per <code>encounter_id</code></td></tr>
@@ -198,26 +198,26 @@ RWD:
   <h2>One contract, three runs: 19 clauses each</h2>
   <table class="t small">
     <tr><th>Producer</th><th class="num">Passed</th><th>Failed clause</th><th class="num">Value</th></tr>
-    <tr><td>Sidra</td><td class="num">19 of 19</td><td>none</td><td class="num"></td></tr>
-    <tr class="hl"><td>Ufuq</td><td class="num">17 of 19</td><td>duplicate encounter ids; latency</td><td class="num">37 rows; 9 days</td></tr>
-    <tr class="hl"><td>Rawdah</td><td class="num">18 of 19</td><td>discharge before admission</td><td class="num">16 rows</td></tr>
+    <tr class="hl"><td>H1</td><td class="num">18 of 19</td><td>discharge before admission</td><td class="num">16 rows</td></tr>
+    <tr><td>H2</td><td class="num">19 of 19</td><td>none</td><td class="num"></td></tr>
+    <tr class="hl"><td>H3</td><td class="num">17 of 19</td><td>duplicate encounter ids; latency</td><td class="num">37 rows; 9 days</td></tr>
   </table>
   <p class="small mt">Each failure names the producer, the clause and the rows: the producer can act on it.</p>
-  <aside class="notes"><p>From the solution run of Lab 1.2 on the committed extracts. The latency failure matters most to the study: Ufuq's newest admission is 22 December, delivered on 31 December, so its last nine days are missing. A December readmission rate pooled from this delivery would be quietly low for Ufuq.</p></aside>
+  <aside class="notes"><p>From the solution run of Lab 1.2 on the committed extracts. The latency failure matters most to the study: H3's newest admission is 22 December, delivered on 31 December, so its last nine days are missing. A December readmission rate pooled from this delivery would be quietly low for H3.</p></aside>
 </section>
 
 <section class="slide" id="freshness" data-label="Freshness" data-lo="LO1">
   <div class="kicker">Service levels</div>
   <h2>Freshness is a clause, because missing days look like fewer patients</h2>
   <div class="cols cols-2">
-    <div class="stat center"><div class="big">9 days</div><div class="lbl">between Ufuq's newest admission and its delivery; the contract allows 2</div></div>
+    <div class="stat center"><div class="big">9 days</div><div class="lbl">between H3's newest admission and its delivery; the contract allows 2</div></div>
     <ul class="bullets small">
       <li>A late file is easy to see; a file that stops early is not.</li>
       <li><code>slaProperties</code> latency: the newest record against the delivery date.</li>
       <li>The rule blocks the delivery; the producer re-sends a complete one.</li>
     </ul>
   </div>
-  <aside class="notes"><p>Ask: what would the readmission rate for late December look like with Ufuq's rows missing? Discharges in the last week would have no readmissions recorded from Ufuq, and its admissions would be missing too. The bias goes in a direction nobody predicts.</p></aside>
+  <aside class="notes"><p>Ask: what would the readmission rate for late December look like with H3's rows missing? Discharges in the last week would have no readmissions recorded from H3, and its admissions would be missing too. The bias goes in a direction nobody predicts.</p></aside>
 </section>
 
 <section class="slide" id="ai-off-contract" data-label="AI off" data-lo="LO1">
@@ -234,20 +234,20 @@ RWD:
   <div class="kicker">Checkpoint</div>
   <h2>Where the factor lives</h2>
   <div class="quiz" data-type="single" data-lo="LO1">
-    <p class="lead">Ufuq confirms its creatinine is in mg/dL. Where should the factor 88.42 be written?</p>
+    <p class="lead">H3 confirms its creatinine is in mg/dL. Where should the factor 88.42 be written?</p>
     <div class="opts">
-      <div class="opt" data-ok>In the contract, as a unit clause for Ufuq's creatinine</div>
+      <div class="opt" data-ok>In the contract, as a unit clause for H3's creatinine</div>
       <div class="opt" data-why="Hides the rule in one pipeline where other consumers never see it">In the preparation pipeline's cleaning step</div>
-      <div class="opt" data-why="Pushes a consumer's need onto the producer's own system">In Ufuq's hospital system, by changing its unit</div>
+      <div class="opt" data-why="Pushes a consumer's need onto the producer's own system">In H3's hospital system, by changing its unit</div>
       <div class="opt" data-why="Turns a fixed rule into a habit that each analyst may forget">In the study's analysis notebook, with a comment</div>
     </div>
     <div class="callout tip why"><b>Why.</b> In the contract the producer and every consumer read the same rule, and changing it becomes a versioned change with notice.</div>
   </div>
-  <aside class="notes"><p>Answer: A. C is tempting but wrong: Ufuq's clinicians may rely on mg/dL; the contract adapts the feed, not the hospital.</p></aside>
+  <aside class="notes"><p>Answer: A. C is tempting but wrong: H3's clinicians may rely on mg/dL; the contract adapts the feed, not the hospital.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-1-2" data-auto="lab" data-lab="1.2">
-  <aside class="notes"><p>AI off: assistants closed. Usual problems: codes written as numbers in YAML (1 instead of "1": the helper compares text); forgetting that Sidra also needs the icd10_dot transform to be safe; a rule with no mustBe operator. Those who finish read the stretch: the same rule as a Soda block.</p></aside>
+  <aside class="notes"><p>AI off: assistants closed. Usual problems: codes written as numbers in YAML (1 instead of "1": the helper compares text); forgetting that H2 also needs the icd10_dot transform to be safe; a rule with no mustBe operator. Those who finish read the stretch: the same rule as a Soda block.</p></aside>
 </section>
 
 <!-- ======================= SESSION 3 ======================= -->
@@ -322,8 +322,8 @@ RWD:
   <h2>Every producer normalises the same way, by contract</h2>
   <table class="t small">
     <tr><th>As typed</th><th>Normalised</th></tr>
-    <tr><td><code>1012 345 678</code> (Ufuq)</td><td><code>1012345678</code></td></tr>
-    <tr><td><code>SA-1012345678</code> (Rawdah)</td><td><code>1012345678</code></td></tr>
+    <tr><td><code>1012 345 678</code> (H3)</td><td><code>1012345678</code></td></tr>
+    <tr><td><code>SA-1012345678</code> (H1)</td><td><code>1012345678</code></td></tr>
     <tr><td><code>Al Fulani-A</code>, <code>AL-FULANI-A</code></td><td><code>alfulania</code></td></tr>
   </table>
   <p class="small mt">The rule is written in the shared contract. A producer that encodes before normalising makes every patient a stranger.</p>
@@ -365,10 +365,10 @@ RWD:
   <div class="cols cols-2">
     <table class="t small">
       <tr><th>producer</th><th>local_id</th><th>link_id</th></tr>
-      <tr><td>SDR</td><td>S002420</td><td>L660557</td></tr>
-      <tr><td>UFQ</td><td>MRN-000264</td><td>L660557</td></tr>
-      <tr><td>RWD</td><td>R000005</td><td>L660557</td></tr>
-      <tr><td>SDR</td><td>S000001</td><td>L283882</td></tr>
+      <tr><td>H2</td><td>S002420</td><td>L660557</td></tr>
+      <tr><td>H3</td><td>MRN-000264</td><td>L660557</td></tr>
+      <tr><td>H1</td><td>R000005</td><td>L660557</td></tr>
+      <tr><td>H2</td><td>S000001</td><td>L283882</td></tr>
     </table>
     <ul class="bullets small">
       <li>7,021 persons among 8,764 local patients.</li>
@@ -376,7 +376,7 @@ RWD:
       <li>Scores and encodings stay with the linkage unit and are deleted after linkage.</li>
     </ul>
   </div>
-  <aside class="notes"><p>Rows from the course's run of the solution: one person seen at all three groups, and one seen only at Sidra. The link identifiers are drawn at random with a fixed seed. Why not send the scores: a score near the threshold tells an analyst which records are "almost" the same person, and the scores of all pairs would let the analysts re-run the linkage. Quality is reported as aggregate figures instead (expected false and missed links), which is what the study needs to correct its estimates.</p></aside>
+  <aside class="notes"><p>Rows from the course's run of the solution: one person seen at all three groups, and one seen only at H2. The link identifiers are drawn at random with a fixed seed. Why not send the scores: a score near the threshold tells an analyst which records are "almost" the same person, and the scores of all pairs would let the analysts re-run the linkage. Quality is reported as aggregate figures instead (expected false and missed links), which is what the study needs to correct its estimates.</p></aside>
 </section>
 
 <section class="slide" id="frequency-attack" data-label="Attack" data-lo="LO1">
@@ -431,14 +431,14 @@ RWD:
   <div class="kicker">Contracts change</div>
   <h2>A producer's upgrade is your incident unless the change was agreed</h2>
   <div class="cols cols-2">
-    <div class="card c-coral flat"><h4>January at Ufuq</h4><p class="small mb0">A new hospital system; the extract changed four ways; nobody was told.</p></div>
+    <div class="card c-coral flat"><h4>January at H3</h4><p class="small mb0">A new hospital system; the extract changed four ways; nobody was told.</p></div>
     <ul class="bullets small">
       <li>Versions tell consumers what kind of change it is.</li>
       <li>Notice gives them time to adapt.</li>
       <li>Approval makes the consortium, not one engineer, accept the change.</li>
     </ul>
   </div>
-  <aside class="notes"><p>Lab 1.4 starts from data/producers/ufuq_v2_sample.csv: 600 rows of Ufuq's January extract. The reference contract (encounter.v1.odcs.yaml) is the output of Lab 1.2's solution, so nobody depends on their own contract from this morning.</p></aside>
+  <aside class="notes"><p>Lab 1.4 starts from data/producers/h3_v2_sample.csv: 600 rows of H3's January extract. The reference contract (encounter.v1.odcs.yaml) is the output of Lab 1.2's solution, so nobody depends on their own contract from this morning.</p></aside>
 </section>
 
 <section class="slide" id="semver-contracts" data-label="Versions" data-lo="LO1">
@@ -451,7 +451,7 @@ RWD:
     <tr><td>A new value in a closed code set</td><td>breaking</td><td>major</td></tr>
     <tr><td>A new optional column</td><td>additive</td><td>1.0.0 to 1.1.0</td></tr>
   </table>
-  <aside class="notes"><p>The contract's version field follows semantic versioning in ODCS. The surprising row is the new code: Ufuq adds disposition 5, home health care. The study's map is closed, so those discharges become nulls and vanish from the rate. For a consumer with a closed list, a new value is breaking.</p></aside>
+  <aside class="notes"><p>The contract's version field follows semantic versioning in ODCS. The surprising row is the new code: H3 adds disposition 5, home health care. The study's map is closed, so those discharges become nulls and vanish from the rate. For a consumer with a closed list, a new value is breaking.</p></aside>
 </section>
 
 <section class="slide" id="hidden-change" data-label="Hidden change" data-lo="LO1">
@@ -463,7 +463,7 @@ RWD:
       <div class="ev guard"><b>values</b><span>median 1.00 becomes 89.3: ratio 89.3, the mg/dL-to-µmol/L factor</span></div>
       <div class="ev final"><b>finding</b><span>renamed and unit changed: two breaking changes</span></div>
     </div>
-    <div class="callout warn small"><b>The worse case.</b> Had Ufuq kept the old name, every type check would pass and creatinine would jump 88-fold.</div>
+    <div class="callout warn small"><b>The worse case.</b> Had H3 kept the old name, every type check would pass and creatinine would jump 88-fold.</div>
   </div>
   <aside class="notes"><p>Numbers from the course's run of Lab 1.4. Only the range rule of the contract (20 to 1,500 µmol/L) would notice in the worse case, and only for values that cross it. Day 2 adds a distribution gate for exactly this.</p></aside>
 </section>
@@ -482,9 +482,9 @@ RWD:
   <aside class="notes"><p>The numbers (60 days, 14 days, 30 days of parallel run) are the course's choice for the case, not a standard. Participants may choose others and defend them. The approvers in the reference: the consortium data board chaired by the consortium director, the owner of the consuming study, and the data protection officer when a personal-data field changes.</p></aside>
 </section>
 
-<section class="slide" id="ufuq-v2-decision" data-label="The decision" data-lo="LO1">
+<section class="slide" id="h3-v2-decision" data-label="The decision" data-lo="LO1">
   <div class="kicker">Lab 1.4 · step 4</div>
-  <h2>Ufuq version 2: four breaking changes, contract 2.0.0</h2>
+  <h2>H3 version 2: four breaking changes, contract 2.0.0</h2>
   <table class="t small">
     <tr><th>Change found</th><th>Class</th></tr>
     <tr><td><code>DOB</code>: 600 of 600 values no longer dd/mm/yyyy</td><td>breaking</td></tr>
@@ -508,19 +508,19 @@ RWD:
     <div class="step c-purple"><b>Retire</b>version 1 after consumers confirm</div>
   </div>
   <div class="callout tip small mt"><b>Unannounced breaking delivery:</b> rejected by the gate, re-sent by the producer.</div>
-  <aside class="notes"><p>The stretch of Lab 1.4 drafts the notice Ufuq should have sent. The capstone repository contains the policy and the contract with its version history.</p></aside>
+  <aside class="notes"><p>The stretch of Lab 1.4 drafts the notice H3 should have sent. The capstone repository contains the policy and the contract with its version history.</p></aside>
 </section>
 
 <section class="slide" id="check-breaking" data-label="Checkpoint" data-lo="LO1">
   <div class="kicker">Checkpoint</div>
   <h2>Minor or major?</h2>
   <div class="quiz" data-type="single" data-lo="LO1">
-    <p class="lead">Rawdah plans to rename <code>weight_lb</code> to <code>weight</code> and send kilograms. Its engineer calls it a minor clean-up. How do you classify it?</p>
+    <p class="lead">H1 plans to rename <code>weight_lb</code> to <code>weight</code> and send kilograms. Its engineer calls it a minor clean-up. How do you classify it?</p>
     <div class="opts">
       <div class="opt" data-why="Judges a change by its size in the code, not by its effect on consumers">Minor: one column, same data</div>
       <div class="opt" data-ok>Breaking: a rename and a unit change; major version, notice and a parallel run</div>
       <div class="opt" data-why="Assumes the unit change is good news, but any consumer converting pounds now divides kilograms">Additive: the new unit is better</div>
-      <div class="opt" data-why="Lets the producer's own judgement replace the agreed policy">Whatever Rawdah decides: it owns the data</div>
+      <div class="opt" data-why="Lets the producer's own judgement replace the agreed policy">Whatever H1 decides: it owns the data</div>
     </div>
     <div class="callout tip why"><b>Why.</b> Every consumer that reads <code>weight_lb</code> breaks, and any that converts pounds now gets wrong numbers. Both are breaking under the policy.</div>
   </div>
@@ -546,6 +546,6 @@ RWD:
 <section class="slide dark" id="next" data-label="Next">
   <div class="kicker">Next</div>
   <h2>Day 2: Prepare at scale</h2>
-  <p class="lead">Thirty million rows on a laptop: lazy queries over partitioned files, late data and backfills, history from a change stream, and gates per partition. Set RIMAH_QUICK=1 if your laptop has less than 8 GB of free memory.</p>
-  <aside class="notes"><p>The Day 2 setup cell writes the lake with rimah_lake.py: about 300,000 rows in quick mode in a few seconds, 30 million at full size in a few minutes. Ask participants with Colab to use a CPU runtime; nothing needs a graphics card.</p></aside>
+  <p class="lead">Thirty million rows on a laptop: lazy queries over partitioned files, late data and backfills, history from a change stream, and gates per partition. Set DS405_QUICK=1 if your laptop has less than 8 GB of free memory.</p>
+  <aside class="notes"><p>The Day 2 setup cell writes the lake with consortium_lake.py: about 300,000 rows in quick mode in a few seconds, 30 million at full size in a few minutes. Ask participants with Colab to use a CPU runtime; nothing needs a graphics card.</p></aside>
 </section>

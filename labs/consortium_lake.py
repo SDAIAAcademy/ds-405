@@ -4,19 +4,19 @@
 # ///
 """The Day 2 lake: about 30 million synthetic rows in partitioned Parquet, written on demand.
 
-    uv run python rimah_lake.py            # full size: 30 million rows (a few minutes, about 1 GB on disk)
-    RIMAH_QUICK=1 uv run python rimah_lake.py   # 1 percent: about 300,000 rows (seconds)
+    uv run python consortium_lake.py            # full size: 30 million rows (a few minutes, about 1 GB on disk)
+    DS405_QUICK=1 uv run python consortium_lake.py   # 1 percent: about 300,000 rows (seconds)
 
 Layout (hive partitions):
-    data/lake/raw/encounters/producer=SDR/month=2025-01/part-0.parquet
+    data/lake/raw/encounters/producer=H2/month=2025-01/part-0.parquet
     data/lake/raw/labs/...        18 results per encounter (six tests, three rounds)
     data/lake/raw/pharmacy/...    6 dispensing lines per encounter
     data/lake/landing/encounters/day=2026-01-0N/<producer>.parquet   daily encounter deliveries (Lab 2.2)
-    data/lake/cdc/ufuq_dispensing/   a change stream with its start and end snapshots (Lab 2.3)
+    data/lake/cdc/h3_dispensing/   a change stream with its start and end snapshots (Lab 2.3)
 
-Planted: Rawdah's September 2025 laboratory partition carries creatinine in mg/dL while its unit
-column still says umol/L (Lab 2.4). In the January deliveries, Rawdah sends late December encounters
-on 2026-01-03, Ufuq late November encounters on 2026-01-05, and Sidra corrected discharge dates of
+Planted: hospital group H1's September 2025 laboratory partition carries creatinine in mg/dL while its unit
+column still says umol/L (Lab 2.4). In the January deliveries, H1 sends late December encounters
+on 2026-01-03, H3 late November encounters on 2026-01-05, and H2 corrected discharge dates of
 December encounters on 2026-01-06 (Lab 2.2). The change stream arrives from three partitions, with
 a replayed batch after a consumer restart and a stretch of the log lost during an outage (Lab 2.3).
 
@@ -35,9 +35,9 @@ import numpy as np
 import polars as pl
 
 HERE = Path(__file__).resolve().parent
-LAKE = Path(os.environ.get("RIMAH_LAKE", HERE / "data" / "lake"))  # another folder: set RIMAH_LAKE
+LAKE = Path(os.environ.get("DS405_LAKE", HERE / "data" / "lake"))  # another folder: set DS405_LAKE
 SEED = 405
-PRODUCERS = ["SDR", "UFQ", "RWD"]
+PRODUCERS = ["H2", "H3", "H1"]
 MONTHS = [f"2025-{m:02d}" for m in range(1, 13)]
 WARDS = ["MED", "SURG", "CARD", "ICU", "OBS"]
 DX = ["cardio", "renal", "metabolic", "respiratory", "infection", "surgical", "obstetric", "other"]
@@ -46,15 +46,19 @@ TESTS = {  # code: (unit, log-mean, log-sd)
     "NA": ("mmol/L", np.log(139), 0.03), "K": ("mmol/L", np.log(4.2), 0.10), "WBC": ("10^9/L", np.log(8.0), 0.35)}
 ATC = ["C03CA01", "C07AB07", "C09AA05", "A10BA02", "A10AE04", "B01AC06", "C10AA05", "J01CR02", "N02BE01", "H02AB06"]
 ENC_PER_PM = 33_334  # encounters per producer and month at full size: 1.2 million in all
-LAKE_VERSION = 3  # 2: encounter deliveries and the change stream (2026.1); a lake of another version is rewritten
+LAKE_VERSION = 4  # 2: encounter deliveries and the change stream (2026.1); 4: producer codes H1 to H3; a lake of another version is rewritten
 
 
 def scale_default() -> float:
-    return 0.01 if os.environ.get("RIMAH_QUICK", "0") == "1" else 1.0
+    return 0.01 if os.environ.get("DS405_QUICK", "0") == "1" else 1.0
+
+
+# The producers' seed parts are fixed numbers, so every row stays the one earlier versions of the course wrote.
+PRODUCER_SALT = {"H1": 3198673474, "H2": 1042364290, "H3": 4179582141}
 
 
 def _rng(*parts) -> np.random.Generator:
-    return np.random.default_rng([SEED, *[hash_int(p) for p in parts]])
+    return np.random.default_rng([SEED, *[PRODUCER_SALT[p] if p in PRODUCER_SALT else hash_int(p) for p in parts]])
 
 
 def hash_int(s) -> int:
@@ -92,7 +96,7 @@ def labs_for(enc: pl.DataFrame, producer: str, month: str) -> pl.DataFrame:
     mu = np.array([TESTS[c][1] for c in codes]).repeat(3)
     sd = np.array([TESTS[c][2] for c in codes]).repeat(3)
     vals = np.exp(np.tile(mu, n) + np.tile(sd, n) * r.standard_normal(n * k)).astype(np.float32)
-    if producer == "RWD" and month == "2025-09":  # the planted unit flip: mg/dL under a umol/L label
+    if producer == "H1" and month == "2025-09":  # the planted unit flip: mg/dL under a umol/L label
         vals = np.where(test == "CREAT", vals / 88.42, vals).astype(np.float32)
     adm = enc["admit_date"].to_numpy()[idx]
     los = enc["los_days"].to_numpy()[idx].astype(np.int64)
@@ -136,17 +140,17 @@ def landing(scale: float):
             r = _rng("landing-enc", p, day)
             ids = [f"{p}-2601-D{d}{i:05d}" for i in range(n_day)]
             parts = [_new_encounters(r, p, ids, dt.date(2026, 1, max(d - 1, 1)), 2)]
-            if p == "RWD" and d == 3:  # Rawdah's late December encounters
+            if p == "H1" and d == 3:  # H1's late December encounters
                 k = max(10, int(3_300 * scale))
-                parts.append(_new_encounters(r, p, [f"RWD-2512-L{i:05d}" for i in range(k)], dt.date(2025, 12, 1), 31))
-            if p == "UFQ" and d == 5:  # Ufuq's very late November encounters
+                parts.append(_new_encounters(r, p, [f"H1-2512-L{i:05d}" for i in range(k)], dt.date(2025, 12, 1), 31))
+            if p == "H3" and d == 5:  # H3's very late November encounters
                 k = max(5, int(700 * scale))
-                parts.append(_new_encounters(r, p, [f"UFQ-2511-L{i:05d}" for i in range(k)], dt.date(2025, 11, 1), 30))
-            if p == "SDR" and d == 6:  # Sidra corrects discharge dates of some December encounters
-                dec = encounters_for("SDR", "2025-12", max(30, int(ENC_PER_PM * scale)))
+                parts.append(_new_encounters(r, p, [f"H3-2511-L{i:05d}" for i in range(k)], dt.date(2025, 11, 1), 30))
+            if p == "H2" and d == 6:  # H2 corrects discharge dates of some December encounters
+                dec = encounters_for("H2", "2025-12", max(30, int(ENC_PER_PM * scale)))
                 k = max(5, int(170 * scale))
                 fix = dec.head(k).with_columns((pl.col("discharge_date") + pl.duration(days=1)).alias("discharge_date"),
-                                               (pl.col("los_days") + 1).alias("los_days"), pl.lit("SDR").alias("producer"))
+                                               (pl.col("los_days") + 1).alias("los_days"), pl.lit("H2").alias("producer"))
                 parts.append(fix)
             df = pl.concat(parts).with_columns(pl.col("los_days").cast(pl.Int16))
             out = base / f"day={day}" / f"{p}.parquet"
@@ -155,7 +159,7 @@ def landing(scale: float):
 
 
 def cdc_stream(scale: float):
-    """Lab 2.3: one day of Ufuq's dispensing table as a change stream, with its start and end snapshots.
+    """Lab 2.3: one day of H3's dispensing table as a change stream, with its start and end snapshots.
 
     Events carry a log sequence number (lsn) from the source database's log, an operation
     (c = insert, u = update, d = delete) and the row after the change. They are routed to three
@@ -163,15 +167,15 @@ def cdc_stream(scale: float):
     the order across lines is not. Planted: after a restart the consumer receives 200 events of
     partition 1 a second time, late in the day; during an outage a stretch of partition 2 expired
     and was never received."""
-    out = LAKE / "cdc" / "ufuq_dispensing"
+    out = LAKE / "cdc" / "h3_dispensing"
     out.mkdir(parents=True, exist_ok=True)
-    r = _rng("cdc", "UFQ", "2026-01-07")
+    r = _rng("cdc", "H3", "2026-01-07")
     n0 = max(2_000, int(200_000 * scale))
     n_ev = max(1_500, int(24_000 * scale))
     start_lsn = 1_000_000
     t0 = dt.datetime(2026, 1, 7)
-    lines = {i: (f"UFQ-2601-{r.integers(0, 40_000):06d}", ATC[r.integers(0, len(ATC))], int(r.integers(1, 60))) for i in range(n0)}
-    snap0 = pl.DataFrame({"line_id": [f"UFQ-RX-{i:07d}" for i in lines], "encounter_id": [v[0] for v in lines.values()],
+    lines = {i: (f"H3-2601-{r.integers(0, 40_000):06d}", ATC[r.integers(0, len(ATC))], int(r.integers(1, 60))) for i in range(n0)}
+    snap0 = pl.DataFrame({"line_id": [f"H3-RX-{i:07d}" for i in lines], "encounter_id": [v[0] for v in lines.values()],
                           "atc_code": [v[1] for v in lines.values()], "quantity": [v[2] for v in lines.values()]})
     live = list(lines)
     live_set = set(live)
@@ -182,7 +186,7 @@ def cdc_stream(scale: float):
         u = r.random()
         if u < 0.55 or not live:
             k = nxt; nxt += 1
-            lines[k] = (f"UFQ-2601-{r.integers(0, 40_000):06d}", ATC[r.integers(0, len(ATC))], int(r.integers(1, 60)))
+            lines[k] = (f"H3-2601-{r.integers(0, 40_000):06d}", ATC[r.integers(0, len(ATC))], int(r.integers(1, 60)))
             live.append(k); live_set.add(k); op = "c"
         elif u < 0.93:
             recent = live[-300:]
@@ -194,14 +198,14 @@ def cdc_stream(scale: float):
             idx = int(r.integers(max(0, len(live) - 300), len(live))) if r.random() < 0.5 else int(r.integers(0, len(live)))
             k = live[idx]; live[idx] = live[-1]; live.pop(); live_set.discard(k); op = "d"
         e, a, q = lines[k]
-        ev.append({"lsn": start_lsn + j + 1, "op": op, "line_id": f"UFQ-RX-{k:07d}", "partition": (k * 2654435761) % 4294967296 % 3,
+        ev.append({"lsn": start_lsn + j + 1, "op": op, "line_id": f"H3-RX-{k:07d}", "partition": (k * 2654435761) % 4294967296 % 3,
                    "encounter_id": None if op == "d" else e, "atc_code": None if op == "d" else a,
                    "quantity": None if op == "d" else q, "commit_ts": t0 + dt.timedelta(seconds=int(secs[j]))})
         if op == "d":
             del lines[k]
     events = (pl.DataFrame(ev).with_columns(pl.col("quantity").cast(pl.Int64), pl.col("partition").cast(pl.Int8))
               .sort("lsn").with_columns((pl.int_range(pl.len()).over("partition")).cast(pl.Int64).alias("offset")))
-    end = pl.DataFrame({"line_id": [f"UFQ-RX-{i:07d}" for i in lines], "encounter_id": [v[0] for v in lines.values()],
+    end = pl.DataFrame({"line_id": [f"H3-RX-{i:07d}" for i in lines], "encounter_id": [v[0] for v in lines.values()],
                         "atc_code": [v[1] for v in lines.values()], "quantity": [v[2] for v in lines.values()]})
     # what the consumer received: partition 2 lost a stretch of the log during an outage
     lo, hi = start_lsn + int(n_ev * 0.40), start_lsn + int(n_ev * 0.46)

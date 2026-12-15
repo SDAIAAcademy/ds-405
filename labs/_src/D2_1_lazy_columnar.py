@@ -13,8 +13,8 @@
 # rewrite it as a lazy query that reads only the columns and partitions it needs, check that the
 # result is the same, and measure wall time and peak memory of both.
 #
-# **Reference state.** The lake, written by the setup cell (`rimah_lake.py`, fixed seed): full size
-# by default, 1 percent with `RIMAH_QUICK=1`. Nothing from Day 1.
+# **Reference state.** The lake, written by the setup cell (`consortium_lake.py`, fixed seed): full size
+# by default, 1 percent with `DS405_QUICK=1`. Nothing from Day 1.
 #
 # **Tasks**
 # - [ ] 1 · Run the eager script and measure it (5')
@@ -36,17 +36,17 @@ if IN_COLAB:
     os.chdir("/content/ds-405/labs")
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements-colab.txt"], check=True)
 else:
-    while not Path("rimah.py").exists() and Path.cwd() != Path.cwd().parent:
+    while not Path("consortium.py").exists() and Path.cwd() != Path.cwd().parent:
         os.chdir("..")  # solutions/ notebooks run from labs/
 sys.path.insert(0, os.getcwd())
 
 import pandas as pd
 import polars as pl
-import rimah as U
-import rimah_lake
+import consortium as U
+import consortium_lake
 
-LAKE = rimah_lake.ensure_lake()
-info = rimah_lake.lake_info()
+LAKE = consortium_lake.ensure_lake()
+info = consortium_lake.lake_info()
 print(f"lake: {info['total']:,} rows at scale {info['scale']}", info["rows"])
 
 # %% [markdown]

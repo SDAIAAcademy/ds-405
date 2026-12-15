@@ -10,7 +10,7 @@
 # Compute the cross-site readmission rate with a simulated secure-aggregation protocol, handle a site that drops out, and find what the result still discloses.
 #
 # **Reference state.** The study's stays (`data/study/`), split by the hospital group that
-# treated each patient: Sidra, Ufuq and Rawdah each hold only their own. Suppose the three groups
+# treated each patient: hospital groups H1, H2 and H3 each hold only their own. Suppose the three groups
 # will not send records to the consortium for this question; they will send numbers. The
 # protocol is simulated in one notebook: each "site" is a function that sees only its own data
 # and the messages addressed to it. Everything is written under `artifacts/D4_3/`.
@@ -35,7 +35,7 @@ if IN_COLAB:
     os.chdir("/content/ds-405/labs")
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements-colab.txt"], check=True)
 else:
-    while not Path("rimah.py").exists() and Path.cwd() != Path.cwd().parent:
+    while not Path("consortium.py").exists() and Path.cwd() != Path.cwd().parent:
         os.chdir("..")  # solutions/ notebooks run from labs/
 sys.path.insert(0, os.getcwd())
 
@@ -43,11 +43,11 @@ import secrets
 
 import numpy as np
 import polars as pl
-import rimah as U
+import consortium as U
 
 WORK = U.lab_dir("D4_3")
 P = 2**61 - 1  # all arithmetic is modulo this prime: a share is a uniformly random number below P
-SITES = ["SDR", "UFQ", "RWD"]
+SITES = ["H2", "H3", "H1"]
 pts = pl.concat([U.study("train")[0], U.study("holdout")[0]])
 enc = pl.concat([U.study("train")[1], U.study("holdout")[1]]).join(pts.select("study_id", "site"), on="study_id")
 SITE_DATA = {s: enc.filter(pl.col("site") == s) for s in SITES}  # each site holds only its own rows
@@ -107,7 +107,7 @@ except NotImplementedError:
 outbox = {s: share(site_counts[s]["readmitted"], len(SITES)) for s in SITES}           # site s → share j to site j
 inbox = {j: [outbox[s][i] for s in SITES] for i, j in enumerate(SITES)}               # what site j receives
 partial = {j: reconstruct(inbox[j]) for j in SITES}                                   # published by site j
-print("what site UFQ received:", inbox["UFQ"])
+print("what site H3 received:", inbox["H3"])
 print("partial sums published:", partial)
 pooled_readmitted = reconstruct(list(partial.values()))
 U.check(pooled_readmitted == truth["readmitted"], f"the partial sums add up to the true total ({pooled_readmitted})")
@@ -163,13 +163,13 @@ print(f"pooled 30-day readmission rate: {pooled['rate']:.2%} ({pooled['readmitte
 # %% [markdown]
 # ## 4 · A site drops out (5')
 #
-# Rawdah agreed its masks, then lost its connection before sending. The two masked values that
-# arrive no longer add up: Rawdah's masks are left in. The protocol's answer: the surviving sites
+# H1 agreed its masks, then lost its connection before sending. The two masked values that
+# arrive no longer add up: H1's masks are left in. The protocol's answer: the surviving sites
 # reveal the masks they shared **with the dropped site** (in the real protocol, recovered from
 # secret shares of each site's mask seeds), and the aggregator removes them.
 
 # %%
-alive = ["SDR", "UFQ"]
+alive = ["H2", "H3"]
 seen = {s: masked(s, site_counts[s]["readmitted"], masks) for s in alive}
 broken = sum(seen.values()) % P
 print(f"sum of the two masked values: {broken} (true sum of the two sites: {sum(site_counts[s]['readmitted'] for s in alive)})")
@@ -187,13 +187,13 @@ def remove_dropped(total: int, dropped: str, masks: dict) -> int:
 
 
 try:
-    recovered = remove_dropped(broken, "RWD", masks)
+    recovered = remove_dropped(broken, "H1", masks)
 except NotImplementedError:
     recovered = sum(site_counts[s]["readmitted"] for s in alive)
-U.check(recovered == sum(site_counts[s]["readmitted"] for s in alive), f"after removing Rawdah's masks: {recovered}, the two surviving sites' total")
+U.check(recovered == sum(site_counts[s]["readmitted"] for s in alive), f"after removing H1's masks: {recovered}, the two surviving sites' total")
 
 # %% [markdown]
-# 🔍 Recovery reveals the dropped site's masks. If Rawdah's value then arrives late, the aggregator
+# 🔍 Recovery reveals the dropped site's masks. If H1's value then arrives late, the aggregator
 # could unmask it alone: the protocol must refuse late values once recovery has started.
 
 # %% [markdown]
@@ -202,14 +202,14 @@ U.check(recovered == sum(site_counts[s]["readmitted"] for s in alive), f"after r
 # Secure aggregation hides the inputs from the aggregator, not from the arithmetic. Two cases:
 
 # %%
-rwd_inferred = pooled["readmitted"] - site_counts["SDR"]["readmitted"] - site_counts["UFQ"]["readmitted"]
-print(f"Sidra and Ufuq together know their own counts: total − theirs = Rawdah's count exactly ({rwd_inferred})")
-U.check(rwd_inferred == site_counts["RWD"]["readmitted"], "two colluding sites learn the third's input from the total")
+h1_inferred = pooled["readmitted"] - site_counts["H2"]["readmitted"] - site_counts["H3"]["readmitted"]
+print(f"H2 and H3 together know their own counts: total − theirs = H1's count exactly ({h1_inferred})")
+U.check(h1_inferred == site_counts["H1"]["readmitted"], "two colluding sites learn the third's input from the total")
 small = enc.filter(pl.col("dx_group") == "obstetric", pl.col("readmit_30d") == 1).group_by("site").len().sort("site")
 print("obstetric readmissions by site (each site knows only its own row):")
 U.show(small)
 sub = dict(small.rows())
-print(f"published subgroup total {sum(sub.values())}; Sidra and Ufuq subtract theirs: Rawdah had {sum(sub.values()) - sub["SDR"] - sub["UFQ"]} obstetric stays followed by readmission")
+print(f"published subgroup total {sum(sub.values())}; H2 and H3 subtract theirs: H1 had {sum(sub.values()) - sub["H2"] - sub["H3"]} obstetric stays followed by readmission")
 print("a count that small points at one or two people a colleague may know")
 
 # %% [markdown]
@@ -229,7 +229,7 @@ dp.enable_features("contrib")
 noisy = dp.m.make_laplace(dp.atom_domain(T=int), dp.absolute_distance(T=int), scale=2.0)
 published = noisy(int(pooled["readmitted"]))
 print(f"published readmitted {published} (true {pooled['readmitted']}), rate {published / pooled['stays']:.2%}")
-print(f"the colluding sites' estimate of Rawdah: {published - site_counts['SDR']['readmitted'] - site_counts['UFQ']['readmitted']} ± about 2")
+print(f"the colluding sites' estimate of H1: {published - site_counts['H2']['readmitted'] - site_counts['H3']['readmitted']} ± about 2")
 U.save_json({"site_counts_kept_at_sites": True, "pooled": pooled}, WORK / "pooled.json")
 
 # %% [markdown]

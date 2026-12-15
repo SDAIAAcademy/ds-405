@@ -5,15 +5,15 @@
   "stays": 13258
  },
  "site_counts": {
-  "RWD": {
+  "H1": {
    "readmitted": 654,
    "stays": 4051
   },
-  "SDR": {
+  "H2": {
    "readmitted": 688,
    "stays": 4683
   },
-  "UFQ": {
+  "H3": {
    "readmitted": 681,
    "stays": 4524
   }

@@ -7,8 +7,8 @@
 #
 # Day 1 · Session 1 (Preparation breaks where producers disagree) · 25 min.
 #
-# Three hospital groups send the Rimah Health Data Consortium their encounter extracts for the
-# readmission study: Sidra Hospitals (SDR), Ufuq Medical Group (UFQ) and Rawdah Hospitals (RWD).
+# Three hospital groups send a health data consortium (the case organisation) their encounter
+# extracts for the readmission study: hospital groups H1, H2 and H3.
 # Each extract describes the same thing, a hospital stay, and no two agree on how. You profile them
 # side by side and write the **disagreement register** that the shared contract of Lab 1.2 will
 # resolve. You map nothing yet: profile first, then decide.
@@ -36,12 +36,12 @@ if IN_COLAB:
     os.chdir("/content/ds-405/labs")
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements-colab.txt"], check=True)
 else:
-    while not Path("rimah.py").exists() and Path.cwd() != Path.cwd().parent:
+    while not Path("consortium.py").exists() and Path.cwd() != Path.cwd().parent:
         os.chdir("..")  # solutions/ notebooks run from labs/
 sys.path.insert(0, os.getcwd())
 
 import polars as pl
-import rimah as U
+import consortium as U
 
 # %% [markdown]
 # ## 1 · Load the three extracts and compare their columns (5')
@@ -50,8 +50,8 @@ import rimah as U
 # from an identifier, a date read as a number). Then print the columns side by side.
 
 # %%
-FILES = {"SDR": "producers/sidra_encounters.csv", "UFQ": "producers/ufuq_encounters.csv",
-         "RWD": "producers/rawdah_encounters.csv"}
+FILES = {"H2": "producers/h2_encounters.csv", "H3": "producers/h3_encounters.csv",
+         "H1": "producers/h1_encounters.csv"}
 raw = {p: U.load(f) for p, f in FILES.items()}
 for p, df in raw.items():
     print(f"{p}: {df.height:,} rows, {df.width} columns")
@@ -69,8 +69,8 @@ for p, df in raw.items():
 # ## 2 · Match columns to the study's fields (5')
 #
 # The study needs eleven fields. ✏️ **Exercise** · Complete `COLUMN_MAP`: for each study field,
-# the column that holds it at each producer. Sidra's names are almost the study's own; Ufuq and
-# Rawdah are not.
+# the column that holds it at each producer. H2's names are almost the study's own; H3 and
+# H1 are not.
 
 # %%
 FIELDS = ["encounter_id", "patient_local_id", "birth_date", "sex", "admit_date", "discharge_date",
@@ -80,15 +80,15 @@ FIELDS = ["encounter_id", "patient_local_id", "birth_date", "sex", "admit_date",
 def column_map() -> dict[str, dict[str, str]]:
     # BEGIN SOLUTION
     return {
-        "SDR": {"encounter_id": "encounter_id", "patient_local_id": "patient_id", "birth_date": "birth_date",
+        "H2": {"encounter_id": "encounter_id", "patient_local_id": "patient_id", "birth_date": "birth_date",
                 "sex": "sex", "admit_date": "admit_date", "discharge_date": "discharge_date", "ward": "ward",
                 "primary_dx": "primary_dx", "disposition": "disposition", "weight": "weight_kg",
                 "creatinine": "creatinine_umol_l"},
-        "UFQ": {"encounter_id": "EncounterNo", "patient_local_id": "MRN", "birth_date": "DOB", "sex": "Gender",
+        "H3": {"encounter_id": "EncounterNo", "patient_local_id": "MRN", "birth_date": "DOB", "sex": "Gender",
                 "admit_date": "AdmissionDate", "discharge_date": "DischargeDate", "ward": "Department",
                 "primary_dx": "DiagnosisCode", "disposition": "DischargeStatus", "weight": "WeightKg",
                 "creatinine": "Creatinine_mgdl"},
-        "RWD": {"encounter_id": "enc_id", "patient_local_id": "pt_id", "birth_date": "dob", "sex": "sex",
+        "H1": {"encounter_id": "enc_id", "patient_local_id": "pt_id", "birth_date": "dob", "sex": "sex",
                 "admit_date": "adm_dt", "discharge_date": "dis_dt", "ward": "unit", "primary_dx": "icd10",
                 "disposition": "disp", "weight": "weight_lb", "creatinine": "creat_umol"},
     }
@@ -141,13 +141,13 @@ except NotImplementedError:
 for f, s in sets.items():
     print(f"{f:12}", s)
 print("dx shapes   ", dx_shapes)
-U.check(sets["sex"]["UFQ"] == ["Female", "Male"] and sets["sex"]["RWD"] == ["1", "2"], "sex is coded three ways")
-U.check(dx_shapes["UFQ"] != dx_shapes["SDR"], "Ufuq writes diagnosis codes without the dot")
+U.check(sets["sex"]["H3"] == ["Female", "Male"] and sets["sex"]["H1"] == ["1", "2"], "sex is coded three ways")
+U.check(dx_shapes["H3"] != dx_shapes["H2"], "H3 writes diagnosis codes without the dot")
 
 # %% [markdown]
-# 🔍 Rawdah writes `i50.9`: the same code, lower case. A join on the raw code would silently drop
-# every Rawdah encounter. Ufuq's `1` to `4` are dispositions, but which number is "died"? Only the
-# producer can say: that is a question for Ufuq's data engineer, and the answer goes into the contract.
+# 🔍 H1 writes `i50.9`: the same code, lower case. A join on the raw code would silently drop
+# every H1 encounter. H3's `1` to `4` are dispositions, but which number is "died"? Only the
+# producer can say: that is a question for H3's data engineer, and the answer goes into the contract.
 
 # %% [markdown]
 # ## 4 · Find the unit differences from the distributions (5')
@@ -177,14 +177,14 @@ except NotImplementedError:
 print("weight\n", weight, "\ncreatinine\n", creat)
 med_w = dict(zip(weight["producer"], weight["median"]))
 med_c = dict(zip(creat["producer"], creat["median"]))
-U.check(med_w["RWD"] / med_w["SDR"] > 2.0, f"Rawdah's weights are about 2.2 times the others: pounds ({med_w['RWD']:.0f} vs {med_w['SDR']:.0f})")
-U.check(med_c["SDR"] / med_c["UFQ"] > 50, f"Ufuq's creatinine is about 88 times smaller: mg/dL, not µmol/L ({med_c['UFQ']:.2f} vs {med_c['SDR']:.0f})")
+U.check(med_w["H1"] / med_w["H2"] > 2.0, f"H1's weights are about 2.2 times the others: pounds ({med_w['H1']:.0f} vs {med_w['H2']:.0f})")
+U.check(med_c["H2"] / med_c["H3"] > 50, f"H3's creatinine is about 88 times smaller: mg/dL, not µmol/L ({med_c['H3']:.2f} vs {med_c['H2']:.0f})")
 
 # %% [markdown]
 # ## 5 · Write the disagreement register (4')
 #
 # One row per disagreement: the field, the producer, the **kind** (`schema`, `code`, `unit`,
-# `format` or `identifier`), what you saw and the fix the contract should state. Sidra is the
+# `format` or `identifier`), what you saw and the fix the contract should state. H2 is the
 # reference: list what differs from it. ✏️ **Exercise** · Fill `register()`; at least ten rows,
 # every kind present.
 
@@ -196,24 +196,24 @@ def register() -> list[dict]:
     def add(f, p, kind, seen, fix):
         R.append({"field": f, "producer": p, "kind": kind, "seen": seen, "fix": fix})
 
-    add("all", "UFQ", "schema", "PascalCase names (EncounterNo, MRN, DOB)", "map columns in the contract")
-    add("all", "RWD", "schema", "short names (enc_id, adm_dt, dis_dt)", "map columns in the contract")
-    add("birth_date", "UFQ", "format", "dd/mm/yyyy", "parse with %d/%m/%Y")
-    add("birth_date", "RWD", "format", "yyyymmdd without separators", "parse with %Y%m%d")
-    add("admit_date", "UFQ", "format", "dd/mm/yyyy", "parse with %d/%m/%Y")
-    add("sex", "UFQ", "code", "Male / Female", "map to M / F")
-    add("sex", "RWD", "code", "1 / 2", "map 1 to M, 2 to F (confirm with Rawdah)")
-    add("ward", "UFQ", "code", "INT-MED, GEN-SURG, CARDIO, ICU, OBGYN", "map to MED, SURG, CARD, ICU, OBS")
-    add("ward", "RWD", "code", "one-letter units M, S, C, I, O", "map to MED, SURG, CARD, ICU, OBS")
-    add("primary_dx", "UFQ", "format", "ICD-10 without the dot (I509)", "insert the dot after three characters")
-    add("primary_dx", "RWD", "format", "ICD-10 in lower case (i50.9)", "upper case")
-    add("disposition", "UFQ", "code", "numbers 1 to 4", "map 1 HOME, 2 TRANSFER, 3 DIED, 4 LAMA (confirm)")
-    add("disposition", "RWD", "code", "01 to 04", "map 01 HOME, 02 TRANSFER, 03 DIED, 04 LAMA (confirm)")
-    add("weight", "RWD", "unit", "median about 170: pounds", "multiply by 0.453592")
-    add("creatinine", "UFQ", "unit", "median about 1: mg/dL", "multiply by 88.42 to get µmol/L")
-    add("encounter_id", "RWD", "format", "leading zeros (0000001)", "read as text, never as a number")
-    add("national_id", "UFQ", "identifier", "spaces and Arabic-Indic digits", "normalise before hashing (Lab 1.3)")
-    add("national_id", "RWD", "identifier", "SA- prefix", "normalise before hashing (Lab 1.3)")
+    add("all", "H3", "schema", "PascalCase names (EncounterNo, MRN, DOB)", "map columns in the contract")
+    add("all", "H1", "schema", "short names (enc_id, adm_dt, dis_dt)", "map columns in the contract")
+    add("birth_date", "H3", "format", "dd/mm/yyyy", "parse with %d/%m/%Y")
+    add("birth_date", "H1", "format", "yyyymmdd without separators", "parse with %Y%m%d")
+    add("admit_date", "H3", "format", "dd/mm/yyyy", "parse with %d/%m/%Y")
+    add("sex", "H3", "code", "Male / Female", "map to M / F")
+    add("sex", "H1", "code", "1 / 2", "map 1 to M, 2 to F (confirm with H1)")
+    add("ward", "H3", "code", "INT-MED, GEN-SURG, CARDIO, ICU, OBGYN", "map to MED, SURG, CARD, ICU, OBS")
+    add("ward", "H1", "code", "one-letter units M, S, C, I, O", "map to MED, SURG, CARD, ICU, OBS")
+    add("primary_dx", "H3", "format", "ICD-10 without the dot (I509)", "insert the dot after three characters")
+    add("primary_dx", "H1", "format", "ICD-10 in lower case (i50.9)", "upper case")
+    add("disposition", "H3", "code", "numbers 1 to 4", "map 1 HOME, 2 TRANSFER, 3 DIED, 4 LAMA (confirm)")
+    add("disposition", "H1", "code", "01 to 04", "map 01 HOME, 02 TRANSFER, 03 DIED, 04 LAMA (confirm)")
+    add("weight", "H1", "unit", "median about 170: pounds", "multiply by 0.453592")
+    add("creatinine", "H3", "unit", "median about 1: mg/dL", "multiply by 88.42 to get µmol/L")
+    add("encounter_id", "H1", "format", "leading zeros (0000001)", "read as text, never as a number")
+    add("national_id", "H3", "identifier", "spaces and Arabic-Indic digits", "normalise before hashing (Lab 1.3)")
+    add("national_id", "H1", "identifier", "SA- prefix", "normalise before hashing (Lab 1.3)")
     return R
     # END SOLUTION
 
@@ -240,7 +240,7 @@ print("saved:", out.relative_to(U.LABS))
 # %%
 def id_formats() -> dict:
     # BEGIN SOLUTION
-    cols = {"SDR": "national_id", "UFQ": "NationalID", "RWD": "nid"}
+    cols = {"H2": "national_id", "H3": "NationalID", "H1": "nid"}
     out = {}
     for p, c in cols.items():
         s = raw[p][c]
@@ -266,7 +266,7 @@ except NotImplementedError:
 #
 # <details><summary>Answers</summary>
 #
-# 1. No. Rawdah's pounds pass a wide range check; only the distribution (or the producer) tells you the unit.
+# 1. No. H1's pounds pass a wide range check; only the distribution (or the producer) tells you the unit.
 # 2. A type guess silently changes values: leading zeros vanish from `0000001`, `01/10/2025` may be read month first.
 # 3. Formats (dates, dots, case) you can fix; the meaning of codes (`3` is died?) and units must be confirmed by the producer and written into the contract.
 # </details>

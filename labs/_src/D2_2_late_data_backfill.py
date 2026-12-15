@@ -8,8 +8,8 @@
 # Day 2 · Session 2 (Partitions, late data and backfills) · 25 min.
 #
 # The consortium's curated encounter table holds all of 2025, partitioned by admission month, and
-# grows every morning from the producers' deliveries. Rows for closed months keep arriving: Rawdah's
-# late December encounters, Ufuq's very late November ones, Sidra's corrected discharge dates. And
+# grows every morning from the producers' deliveries. Rows for closed months keep arriving: hospital
+# group H1's late December encounters, H3's very late November ones, H2's corrected discharge dates. And
 # the job that built the table counted length of stay wrongly for a whole year. You check that the
 # partitions match the queries, find which partitions each delivery touches, rewrite only those,
 # backfill a year with the fixed job in a way that survives a crash half-way, and find a partition
@@ -39,7 +39,7 @@ if IN_COLAB:
     os.chdir("/content/ds-405/labs")
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements-colab.txt"], check=True)
 else:
-    while not Path("rimah.py").exists() and Path.cwd() != Path.cwd().parent:
+    while not Path("consortium.py").exists() and Path.cwd() != Path.cwd().parent:
         os.chdir("..")  # solutions/ notebooks run from labs/
 sys.path.insert(0, os.getcwd())
 
@@ -48,12 +48,12 @@ import shutil
 
 import polars as pl
 from deltalake import DeltaTable
-import rimah as U
-import rimah_lake
+import consortium as U
+import consortium_lake
 
-LAKE = rimah_lake.ensure_lake()
+LAKE = consortium_lake.ensure_lake()
 LANDING = LAKE / "landing" / "encounters"
-DAYS = rimah_lake.LANDING_DAYS
+DAYS = consortium_lake.LANDING_DAYS
 WORK = U.lab_dir("D2_2")
 TABLE = WORK / "curated_encounters"
 KEY = ["encounter_id"]
@@ -404,7 +404,7 @@ except NotImplementedError:
 # %% [markdown]
 # ## Checkpoint
 #
-# 1. Rawdah's late December rows arrive on 3 January. Which partitions are rewritten, and which are not?
+# 1. H1's late December rows arrive on 3 January. Which partitions are rewritten, and which are not?
 # 2. Your backfill stops at August. What does the re-run do, and how do you know the result is right?
 # 3. The job says it wrote February; the study sees no February. What do you compare first?
 #

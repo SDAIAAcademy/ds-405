@@ -1,5 +1,5 @@
 <section class="slide title" id="title" data-auto="title">
-  <aside class="notes"><p>Open with yesterday's Lab 1.2 table: Ufuq failed on freshness and duplicates. Today the same contract runs on 30 million rows, every morning, and must give the same answer when a load runs twice. Remind participants with less than 8 GB free memory to set RIMAH_QUICK=1 before the first setup cell.</p></aside>
+  <aside class="notes"><p>Open with yesterday's Lab 1.2 table for hospital groups H1, H2 and H3: H3 failed on freshness and duplicates. Today the same contract runs on 30 million rows, every morning, and must give the same answer when a load runs twice. Remind participants with less than 8 GB free memory to set DS405_QUICK=1 before the first setup cell.</p></aside>
 </section>
 
 <section class="slide" id="agenda" data-auto="agenda"></section>
@@ -8,7 +8,7 @@
   <div class="kicker">Review of Day 1</div>
   <h2>Yesterday in one decision</h2>
   <div class="quiz" data-type="single" data-lo="LO1">
-    <p class="lead">Rawdah tells you that from next month its weight column will hold kilograms, under the same name. What do you do first?</p>
+    <p class="lead">Hospital group H1 tells you that from next month its weight column will hold kilograms, under the same name. What do you do first?</p>
     <div class="opts">
       <div class="opt" data-ok>Classify it under the policy as a breaking unit change: new major version, notice, a parallel run</div>
       <div class="opt" data-why="Assumes a change towards the standard unit cannot hurt, when every consumer that converts pounds now divides kilograms">Thank them and remove the unit clause from the contract the same day</div>
@@ -34,12 +34,12 @@
       <tr><td>pharmacy</td><td class="num">7,200,144</td></tr>
       <tr class="hl"><td>total</td><td class="num">30,000,600</td></tr>
     </table>
-    <pre class="code s" data-file="data/lake/raw"><code>labs/producer=SDR/month=2025-01/part-0.parquet
-labs/producer=SDR/month=2025-02/part-0.parquet
+    <pre class="code s" data-file="data/lake/raw"><code>labs/producer=H2/month=2025-01/part-0.parquet
+labs/producer=H2/month=2025-02/part-0.parquet
 ...
-labs/producer=RWD/month=2025-12/part-0.parquet</code></pre>
+labs/producer=H1/month=2025-12/part-0.parquet</code></pre>
   </div>
-  <aside class="notes"><p>The setup cell runs rimah_lake.py with a fixed seed. On the course's laptop the full lake took about 55 seconds to write and is 88 MB on disk: Parquet compresses repeated identifiers and codes well. Quick mode writes 1 percent (299,700 rows) in about two seconds. Partitions are folders named key=value: producer and month.</p></aside>
+  <aside class="notes"><p>The setup cell runs consortium_lake.py with a fixed seed. On the course's laptop the full lake took about 55 seconds to write and is 88 MB on disk: Parquet compresses repeated identifiers and codes well. Quick mode writes 1 percent (299,700 rows) in about two seconds. Partitions are folders named key=value: producer and month.</p></aside>
 </section>
 
 <section class="slide" id="rows-vs-columns" data-label="Columns" data-lo="LO2">
@@ -57,7 +57,7 @@ labs/producer=RWD/month=2025-12/part-0.parquet</code></pre>
   <div class="kicker">Lab 2.1 · step 2</div>
   <h2>A lazy query is a plan the optimiser can push into the scan</h2>
   <pre class="code s" data-file="q.explain()"><code>simple π 2/2 ["encounter_id", "value"]
-  Parquet SCAN [.../producer=RWD/month=2025-09/part-0.parquet, ... 2 other sources]
+  Parquet SCAN [.../producer=H1/month=2025-09/part-0.parquet, ... 2 other sources]
   PROJECT 4/8 COLUMNS
   SELECTION: (col("month") == "2025-09") &amp; (col("test_code") == "CREAT")</code></pre>
   <ul class="bullets small mt-s">
@@ -90,7 +90,7 @@ labs/producer=RWD/month=2025-12/part-0.parquet</code></pre>
       <li>Watch joins: an inner join on a filtered side silently drops rows.</li>
       <li>Watch nulls: <code>mean</code> skips them in both tools, <code>len</code> counts them.</li>
     </ul>
-    <div class="card c-coral flat"><h4>Already in the output</h4><p class="small mb0">Rawdah, September: mean highest creatinine <b>1.57</b>, other months about 140. Lab 2.4 finds out why.</p></div>
+    <div class="card c-coral flat"><h4>Already in the output</h4><p class="small mb0">H1, September: mean highest creatinine <b>1.57</b>, other months about 140. Lab 2.4 finds out why.</p></div>
   </div>
   <aside class="notes"><p>Both scripts reproduce the planted defect faithfully: correctness of a rewrite is not correctness of the data. Point at the 1.57 and promise the answer for session 4.</p></aside>
 </section>
@@ -136,9 +136,9 @@ labs/producer=RWD/month=2025-12/part-0.parquet</code></pre>
   <div class="kicker">The first week of January</div>
   <h2>Rows for closed months keep arriving</h2>
   <div class="cols cols-3 gap-s">
-    <div class="card c-coral"><h4>3 January</h4><p class="small mb0">Rawdah sends 3,300 December encounters, up to 33 days after admission.</p></div>
-    <div class="card c-amber"><h4>5 January</h4><p class="small mb0">Ufuq sends 700 November encounters, up to 65 days late.</p></div>
-    <div class="card c-purple"><h4>6 January</h4><p class="small mb0">Sidra corrects the discharge dates of 170 December encounters.</p></div>
+    <div class="card c-coral"><h4>3 January</h4><p class="small mb0">H1 sends 3,300 December encounters, up to 33 days after admission.</p></div>
+    <div class="card c-amber"><h4>5 January</h4><p class="small mb0">H3 sends 700 November encounters, up to 65 days late.</p></div>
+    <div class="card c-purple"><h4>6 January</h4><p class="small mb0">H2 corrects the discharge dates of 170 December encounters.</p></div>
   </div>
   <p class="small mt">December was released to the board on 2 January. Which parts of a 1.2 million row table must change, and how do you change only those?</p>
   <aside class="notes"><p>All three are planted in data/lake/landing/encounters, one folder per delivery day. Each day also brings about 3,300 on-time January rows. Late rows are normal in health data: coding finishes after discharge, and a hospital group catches up after a system change. DS-311 dealt with a whole delivery that arrives late; here the delivery is on time, and some of its rows belong to closed months.</p></aside>
@@ -210,7 +210,7 @@ labs/producer=RWD/month=2025-12/part-0.parquet</code></pre>
     <tr><td>Each day</td><td>2026-01</td><td class="num">3,300</td><td class="num">3,300</td><td class="num">0</td><td class="num">1</td></tr>
   </table>
   <p class="small mt-s">New rows change counts. Replacing rows change values. Both reopen a month that was released.</p>
-  <aside class="notes"><p>Full-size output of step 2, with the six January lines folded into the last row. "Replace" means the encounter is already in the table: Sidra's corrected discharge dates. The report is cheap: it reads the delivery and one key column of the table. Keep it in the run log; it is the list of figures that may need restating.</p></aside>
+  <aside class="notes"><p>Full-size output of step 2, with the six January lines folded into the last row. "Replace" means the encounter is already in the table: H2's corrected discharge dates. The report is cheap: it reads the delivery and one key column of the table. Keep it in the run log; it is the list of figures that may need restating.</p></aside>
 </section>
 
 <section class="slide" id="rewrite-touched" data-label="Rewrite" data-lo="LO2">
@@ -324,7 +324,7 @@ labs/producer=RWD/month=2025-12/part-0.parquet</code></pre>
   <h2>"What was the patient dispensed at discharge?"</h2>
   <div class="cols cols-2">
     <ul class="bullets small">
-      <li>Ufuq's pharmacy system keeps only the current dispensing lines.</li>
+      <li>H3's pharmacy system keeps only the current dispensing lines.</li>
       <li>A corrected quantity overwrites the old one.</li>
       <li>A cancelled line disappears.</li>
     </ul>
@@ -371,9 +371,9 @@ labs/producer=RWD/month=2025-12/part-0.parquet</code></pre>
   <h2>Each event says where it sits in the log, what changed, and the row after</h2>
   <table class="t small">
     <tr><th class="num">lsn</th><th>op</th><th>line_id</th><th>atc_code</th><th class="num">quantity</th><th>commit_ts</th><th class="num">partition · offset</th></tr>
-    <tr><td class="num">1000311</td><td>c</td><td>UFQ-RX-0200155</td><td>N02BE01</td><td class="num">30</td><td>00:16:57</td><td class="num">1 · 109</td></tr>
-    <tr><td class="num">1000778</td><td>u</td><td>UFQ-RX-0200155</td><td>N02BE01</td><td class="num">58</td><td>00:46:00</td><td class="num">1 · 269</td></tr>
-    <tr class="hl"><td class="num">1001493</td><td>d</td><td>UFQ-RX-0200155</td><td></td><td class="num"></td><td>01:28:58</td><td class="num">1 · 502</td></tr>
+    <tr><td class="num">1000311</td><td>c</td><td>H3-RX-0200155</td><td>N02BE01</td><td class="num">30</td><td>00:16:57</td><td class="num">1 · 109</td></tr>
+    <tr><td class="num">1000778</td><td>u</td><td>H3-RX-0200155</td><td>N02BE01</td><td class="num">58</td><td>00:46:00</td><td class="num">1 · 269</td></tr>
+    <tr class="hl"><td class="num">1001493</td><td>d</td><td>H3-RX-0200155</td><td></td><td class="num"></td><td>01:28:58</td><td class="num">1 · 502</td></tr>
   </table>
   <ul class="bullets small mt-s">
     <li><b>lsn</b>, the log sequence number: unique and increasing, in the order the database committed.</li>
@@ -386,7 +386,7 @@ labs/producer=RWD/month=2025-12/part-0.parquet</code></pre>
   <div class="kicker">Lab 2.3 · steps 1 and 2</div>
   <h2>Drop repeats by log position, then apply in log order</h2>
   <table class="t small">
-    <tr><th>One day of Ufuq's stream</th><th class="num">Events or lines</th></tr>
+    <tr><th>One day of H3's stream</th><th class="num">Events or lines</th></tr>
     <tr><td>Events received</td><td class="num">23,717</td></tr>
     <tr><td>Events delivered twice after a restart</td><td class="num">200</td></tr>
     <tr><td>Events that arrived after a newer event of the same line</td><td class="num">44</td></tr>
@@ -415,8 +415,8 @@ labs/producer=RWD/month=2025-12/part-0.parquet</code></pre>
   <h2>A history table: one row per version, valid from and valid to</h2>
   <table class="t small">
     <tr><th>line_id</th><th>atc_code</th><th class="num">quantity</th><th>valid_from</th><th>valid_to</th></tr>
-    <tr><td>UFQ-RX-0200155</td><td>N02BE01</td><td class="num">30</td><td>00:16:57</td><td>00:46:00</td></tr>
-    <tr><td>UFQ-RX-0200155</td><td>N02BE01</td><td class="num">58</td><td>00:46:00</td><td>01:28:58</td></tr>
+    <tr><td>H3-RX-0200155</td><td>N02BE01</td><td class="num">30</td><td>00:16:57</td><td>00:46:00</td></tr>
+    <tr><td>H3-RX-0200155</td><td>N02BE01</td><td class="num">58</td><td>00:46:00</td><td>01:28:58</td></tr>
   </table>
   <p class="small mt-s">The day gives 221,811 versions of 212,789 lines. The open versions, with no valid_to, are exactly the current table: 211,092 lines.</p>
   <aside class="notes"><p>Each version starts at the commit time of the event that made it and ends at the next event of the same line; the delete at 01:28:58 ends the second version and opens none. The layout is the one DS-307 used for slowly changing dimensions; here it is built from the change stream, and deletes end lines. Use the source's commit time, not the time the event arrived; order ties within one second by lsn.</p></aside>
@@ -428,7 +428,7 @@ labs/producer=RWD/month=2025-12/part-0.parquet</code></pre>
   <pre class="code s" data-file="Lab 2.3"><code class="language-python">hist.filter((pl.col("valid_from") &lt;= ts) &amp;
             (pl.col("valid_to").is_null() | (pl.col("valid_to") &gt; ts)))</code></pre>
   <table class="t small mt-s">
-    <tr><th>Ufuq's dispensing lines</th><th class="num">Lines</th><th class="num">Total quantity</th></tr>
+    <tr><th>H3's dispensing lines</th><th class="num">Lines</th><th class="num">Total quantity</th></tr>
     <tr><td>At <time>14:00</time></td><td class="num">206,411</td><td class="num">6,202,052</td></tr>
     <tr><td>At the end of the day</td><td class="num">211,092</td><td class="num">6,340,222</td></tr>
   </table>
@@ -525,7 +525,7 @@ labs/producer=RWD/month=2025-12/part-0.parquet</code></pre>
     </ul>
     <table class="t small">
       <tr><th>Partition</th><th class="num">Rows</th><th class="num">Invalid</th></tr>
-      <tr class="hl"><td>RWD, 2025-09</td><td class="num">600,012</td><td class="num">100,002 (16.7%)</td></tr>
+      <tr class="hl"><td>H1, 2025-09</td><td class="num">600,012</td><td class="num">100,002 (16.7%)</td></tr>
       <tr><td>other 35</td><td class="num"></td><td class="num">0</td></tr>
     </table>
   </div>
@@ -538,21 +538,21 @@ labs/producer=RWD/month=2025-12/part-0.parquet</code></pre>
   <div class="flow">
     <div class="step c-teal"><b>35 partitions</b>published</div>
     <div class="arrow">→</div>
-    <div class="step c-coral"><b>RWD 2025-09</b>quarantined until Rawdah re-sends</div>
+    <div class="step c-coral"><b>H1 2025-09</b>quarantined until H1 re-sends</div>
     <div class="arrow">→</div>
     <div class="step c-purple"><b>September figure</b>90.2, from 2 producers, flagged</div>
   </div>
-  <aside class="notes"><p>The rebuilt figure for September is 90.2 from Sidra and Ufuq only. A figure that silently drops a producer is the same bias as Ufuq's stale delivery on Day 1: publish the count of producers with the figure.</p></aside>
+  <aside class="notes"><p>The rebuilt figure for September is 90.2 from H2 and H3 only. A figure that silently drops a producer is the same bias as H3's stale delivery on Day 1: publish the count of producers with the figure.</p></aside>
 </section>
 
 <section class="slide" id="openlineage" data-label="OpenLineage" data-lo="LO2">
   <div class="kicker">Lab 2.4 · step 3</div>
   <h2>A lineage event says which run read what and wrote what</h2>
   <pre class="code s" data-file="artifacts/D2_4/today.jsonl"><code class="language-json">{"eventType": "FAIL",
- "job": {"namespace": "rimah", "name": "rimah.labs_gate"},
+ "job": {"namespace": "consortium", "name": "consortium.labs_gate"},
  "run": {"runId": "dba00c8e-...", "facets": {"gate": {"invalid": 100002, "rows": 600012}}},
- "inputs":  [{"name": "raw/labs/producer=RWD/month=2025-09"}],
- "outputs": [{"name": "quarantine/labs/producer=RWD/month=2025-09"}]}</code></pre>
+ "inputs":  [{"name": "raw/labs/producer=H1/month=2025-09"}],
+ "outputs": [{"name": "quarantine/labs/producer=H1/month=2025-09"}]}</code></pre>
   <aside class="notes"><p>OpenLineage's object model: run events (START, then COMPLETE or FAIL) naming a job, a run and its input and output datasets, with facets for anything else. Marquez is the reference backend that stitches events into a graph; most orchestrators emit them too. The lab writes events to a file: no server needed. Source: the OpenLineage object model page.</p></aside>
 </section>
 
@@ -561,28 +561,28 @@ labs/producer=RWD/month=2025-12/part-0.parquet</code></pre>
   <h2>Walk the events backwards from the figure to the partition</h2>
   <div class="trace s">
     <div class="ev user"><b>start</b><span><code>analysis/monthly_creatinine</code></span></div>
-    <div class="ev call"><b>written by</b><span><code>rimah.monthly_creatinine</code>: 36 curated partitions</span></div>
-    <div class="ev call"><b>written by</b><span><code>rimah.labs_publish</code>: 36 raw partitions; September: 3</span></div>
-    <div class="ev result"><b>medians</b><span>SDR 89.97 · UFQ 90.51 · <b>RWD 1.02</b></span></div>
-    <div class="ev final"><b>traced</b><span>Rawdah, September: creatinine in mg/dL under a µmol/L label</span></div>
+    <div class="ev call"><b>written by</b><span><code>consortium.monthly_creatinine</code>: 36 curated partitions</span></div>
+    <div class="ev call"><b>written by</b><span><code>consortium.labs_publish</code>: 36 raw partitions; September: 3</span></div>
+    <div class="ev result"><b>medians</b><span>H2 89.97 · H3 90.51 · <b>H1 1.02</b></span></div>
+    <div class="ev final"><b>traced</b><span>H1, September: creatinine in mg/dL under a µmol/L label</span></div>
   </div>
-  <aside class="notes"><p>The upstream walk finds 72 datasets in yesterday's events; filtering by month leaves three raw partitions; their medians name the producer. The same unit flip as Day 1, now inside a partition. The three producers' data engineers each get a different message: only Rawdah's says "re-send September".</p></aside>
+  <aside class="notes"><p>The upstream walk finds 72 datasets in yesterday's events; filtering by month leaves three raw partitions; their medians name the producer. The same unit flip as Day 1, now inside a partition. The three producers' data engineers each get a different message: only H1's says "re-send September".</p></aside>
 </section>
 
 <section class="slide" id="check-gates" data-label="Checkpoint" data-lo="LO2">
   <div class="kicker">Checkpoint</div>
   <h2>One partition fails</h2>
   <div class="quiz" data-type="single" data-lo="LO2">
-    <p class="lead">Rawdah's September laboratory partition fails its gate. The study's monthly report is due today. What does the pipeline do?</p>
+    <p class="lead">H1's September laboratory partition fails its gate. The study's monthly report is due today. What does the pipeline do?</p>
     <div class="opts">
-      <div class="opt" data-why="Stops good data from two producers and eleven months because of one partition">Stop the whole load until Rawdah re-sends</div>
+      <div class="opt" data-why="Stops good data from two producers and eleven months because of one partition">Stop the whole load until H1 re-sends</div>
       <div class="opt" data-why="Publishes known bad values into the study">Publish it with a warning in the log</div>
-      <div class="opt" data-ok>Publish the 35 partitions that passed, quarantine Rawdah's September, and flag September as two producers</div>
+      <div class="opt" data-ok>Publish the 35 partitions that passed, quarantine H1's September, and flag September as two producers</div>
       <div class="opt" data-why="Repairs a producer's data downstream without the producer confirming the cause">Divide the partition's values by 88.42 and publish</div>
     </div>
     <div class="callout tip why"><b>Why.</b> Gating per partition keeps a bad delivery from blocking good ones, and the flag keeps the figure honest about what it contains.</div>
   </div>
-  <aside class="notes"><p>Answer: C. D is tempting because the cause is obvious here: but it must be confirmed by Rawdah, and the fix belongs in a re-sent partition, not a silent patch.</p></aside>
+  <aside class="notes"><p>Answer: C. D is tempting because the cause is obvious here: but it must be confirmed by H1, and the fix belongs in a re-sent partition, not a silent patch.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-2-4" data-auto="lab" data-lab="2.4">
@@ -605,5 +605,5 @@ labs/producer=RWD/month=2025-12/part-0.parquet</code></pre>
   <div class="kicker">Next</div>
   <h2>Day 3: Synthesise and attack</h2>
   <p class="lead">The university wants a copy. Tomorrow you generate synthetic patients and encounters, measure whether the readmission model still works on them, and attack them to see what leaks.</p>
-  <aside class="notes"><p>Day 3 uses the study tables in labs/data/study, committed with the course: no lake needed. Delete labs/artifacts if disks are full; the Day 2 lake can be deleted too (rimah_lake.py writes it again).</p></aside>
+  <aside class="notes"><p>Day 3 uses the study tables in labs/data/study, committed with the course: no lake needed. Delete labs/artifacts if disks are full; the Day 2 lake can be deleted too (consortium_lake.py writes it again).</p></aside>
 </section>

@@ -21,7 +21,7 @@ if IN_COLAB:
     os.chdir("/content/ds-405/labs")
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements-colab.txt"], check=True)
 else:
-    while not Path("rimah.py").exists() and Path.cwd() != Path.cwd().parent:
+    while not Path("consortium.py").exists() and Path.cwd() != Path.cwd().parent:
         os.chdir("..")  # solutions/ notebooks run from labs/
 sys.path.insert(0, os.getcwd())
 
@@ -39,13 +39,13 @@ print("missing:", missing or "nothing")
 # %%
 import polars as pl
 import psutil
-import rimah as U
+import consortium as U
 
-df = U.load("producers/sidra_encounters.csv")
-print("Sidra extract:", df.height, "rows")
+df = U.load("producers/h2_encounters.csv")
+print("Hospital group H2 extract:", df.height, "rows")
 d = U.lab_dir("setup")
 pl.DataFrame({"x": [1, 2, 3]}).write_delta(str(d / "t"))
 print("Delta table read back:", pl.read_delta(str(d / "t")).height, "rows")
 print(f"memory: {psutil.virtual_memory().total / 1e9:.1f} GB in total, {psutil.virtual_memory().available / 1e9:.1f} GB free")
-print("quick mode:", U.QUICK, "(set RIMAH_QUICK=1 for the small lake on Day 2)")
+print("quick mode:", U.QUICK, "(set DS405_QUICK=1 for the small lake on Day 2)")
 U.check(not missing, "every library is installed")

@@ -1,10 +1,10 @@
-"""Shared helpers for the DS-405 labs on the Rimah Health Data Consortium case.
+"""Shared helpers for the DS-405 labs on the case of a health data consortium of three hospital groups.
 
 Everything here is synthetic. Nothing calls a language model or downloads one.
 
-    import rimah as U
-    df = U.load("producers/sidra_encounters.csv")
-    U.pick(full, quick)          # the small value when RIMAH_QUICK=1
+    import consortium as U
+    df = U.load("producers/h2_encounters.csv")
+    U.pick(full, quick)          # the small value when DS405_QUICK=1
     U.reference("lab_1_1")       # the reference result a safety-net cell falls back to
     U.measure(fn)                # (result, seconds, peak resident memory in MB)
 """
@@ -27,12 +27,12 @@ LABS = Path(__file__).resolve().parent
 DATA = LABS / "data"
 ARTIFACTS = LABS / "artifacts"
 SEED = 405
-QUICK = os.environ.get("RIMAH_QUICK", "0") == "1"
-PRODUCERS = {"SDR": "Sidra Hospitals", "UFQ": "Ufuq Medical Group", "RWD": "Rawdah Hospitals"}
+QUICK = os.environ.get("DS405_QUICK", "0") == "1"
+PRODUCERS = {"H2": "hospital group H2", "H3": "hospital group H3", "H1": "hospital group H1"}
 
 
 def pick(full, quick):
-    """The full-size value, or the small one in quick mode (RIMAH_QUICK=1)."""
+    """The full-size value, or the small one in quick mode (DS405_QUICK=1)."""
     return quick if QUICK else full
 
 
@@ -262,7 +262,7 @@ _clock = [dt.datetime(2026, 1, 6, tzinfo=dt.timezone.utc)]
 
 
 def ol_event(event_type: str, job: str, run_id: str, inputs: list[str], outputs: list[str],
-             namespace: str = "rimah", run_facets: dict | None = None) -> dict:
+             namespace: str = "consortium", run_facets: dict | None = None) -> dict:
     """One OpenLineage RunEvent as a dict: eventType START, COMPLETE or FAIL; job; run; datasets.
     Event times come from a fixed clock so that a re-run writes the same file."""
     _clock[0] += dt.timedelta(seconds=1)
@@ -271,8 +271,8 @@ def ol_event(event_type: str, job: str, run_id: str, inputs: list[str], outputs:
         "eventTime": _clock[0].isoformat().replace("+00:00", "Z"),
         "run": {"runId": run_id, "facets": run_facets or {}},
         "job": {"namespace": namespace, "name": job},
-        "inputs": [{"namespace": "rimah-lake", "name": n} for n in inputs],
-        "outputs": [{"namespace": "rimah-lake", "name": n} for n in outputs],
+        "inputs": [{"namespace": "consortium-lake", "name": n} for n in inputs],
+        "outputs": [{"namespace": "consortium-lake", "name": n} for n in outputs],
         "producer": OL_PRODUCER,
         "schemaURL": OL_SCHEMA,
     }
@@ -280,7 +280,7 @@ def ol_event(event_type: str, job: str, run_id: str, inputs: list[str], outputs:
 
 def run_id(*parts) -> str:
     """A deterministic run id (a UUID made from the job and its partition)."""
-    return str(uuid.uuid5(uuid.NAMESPACE_URL, "rimah/" + "/".join(map(str, parts))))
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, "consortium/" + "/".join(map(str, parts))))
 
 
 def write_events(events: list[dict], path) -> Path:

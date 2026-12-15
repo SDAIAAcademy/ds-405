@@ -2,7 +2,7 @@
 # requires-python = ">=3.12"
 # dependencies = ["polars>=2.0", "numpy>=2.0", "scikit-learn>=1.6", "pyyaml>=6.0", "opendp>=0.16"]
 # ///
-"""Writes the synthetic data of the Rimah Health Data Consortium into labs/data/.
+"""Writes the synthetic data of the health data consortium (the case organisation) into labs/data/.
 
     uv run python prepare_data.py           # everything committed with the course
     uv run python prepare_data.py --check   # write to a temporary folder and compare
@@ -12,12 +12,12 @@ National identifiers are random ten-digit strings planted for the linkage lab; t
 
 What it writes
   producers/   three encounter extracts in each producer's own format (Day 1), a delivery manifest,
-               Ufuq's version 2 sample (Lab 1.4)
+               hospital group H3's version 2 sample (Lab 1.4)
   truth/       the planted truth: which local patient is which person (Lab 1.3)
   study/       pseudonymised study tables: patients and encounters, train and holdout (Days 3 and 4)
   study/synthetic/  reference synthetic tables of two generators and a vendor's file (_tools/synth_reference.py)
   reference/   reference results for the safety-net cells, computed here from the planted answers
-The partitioned lake of Day 2 is not committed: rimah_lake.py writes it on demand.
+The partitioned lake of Day 2 is not committed: consortium_lake.py writes it on demand.
 """
 from __future__ import annotations
 
@@ -48,7 +48,9 @@ DX = {  # ICD-10 code: (group, weight)
 WARD_FOR = {"cardio": "CARD", "renal": "MED", "metabolic": "MED", "respiratory": "MED", "infection": "ICU",
             "surgical": "SURG", "obstetric": "OBS", "other": "MED"}
 DISPO = ["HOME", "TRANSFER", "DIED", "LAMA"]
-REGIONS = ["Riyadh", "Makkah", "Eastern", "Qassim", "Asir", "Jazan", "Tabuk"]
+# Regions are codes, not names. The codes keep the alphabetical order of the names they replaced, so the
+# sorted encodings of the synthetic-data labs and every random draw stay the same.
+REGIONS = ["R6", "R4", "R2", "R5", "R1", "R3", "R7"]
 
 
 # ================================================================ people (the planted truth)
@@ -74,7 +76,7 @@ def make_people(rng: np.random.Generator, n: int = 9000) -> pl.DataFrame:
 def make_encounters(rng: np.random.Generator, people: pl.DataFrame) -> pl.DataFrame:
     """Q4 2025 encounters with producers; some people visit two or three groups."""
     n = people.height
-    home = rng.choice(["SDR", "UFQ", "RWD"], size=n, p=[0.36, 0.34, 0.30])
+    home = rng.choice(["H2", "H3", "H1"], size=n, p=[0.36, 0.34, 0.30])
     rows = []
     q_start = dt.date(2025, 10, 1).toordinal()
     codes = list(DX)
@@ -85,9 +87,9 @@ def make_encounters(rng: np.random.Generator, people: pl.DataFrame) -> pl.DataFr
             continue
         sites = [home[i]]
         if rng.random() < 0.22:
-            sites.append(rng.choice([s for s in ["SDR", "UFQ", "RWD"] if s != home[i]]))
+            sites.append(rng.choice([s for s in ["H2", "H3", "H1"] if s != home[i]]))
         if len(sites) == 2 and rng.random() < 0.15:
-            sites.append(next(s for s in ["SDR", "UFQ", "RWD"] if s not in sites))
+            sites.append(next(s for s in ["H2", "H3", "H1"] if s not in sites))
         for site in sites:
             for _ in range(1 + int(rng.random() < 0.18)):
                 adm = q_start + int(rng.integers(0, 92))
@@ -101,8 +103,8 @@ def make_encounters(rng: np.random.Generator, people: pl.DataFrame) -> pl.DataFr
                              "disposition": rng.choice(DISPO, p=[0.86, 0.07, 0.02, 0.05]),
                              "weight_kg": round(weight, 1), "creatinine_umol_l": round(creat, 1)})
     enc = pl.DataFrame(rows)
-    # Ufuq's extract stops nine days before the quarter ends (the stale delivery of Lab 1.2)
-    enc = enc.filter(~((pl.col("producer") == "UFQ") & (pl.col("admit_date") > dt.date(2025, 12, 22))))
+    # H3's extract stops nine days before the quarter ends (the stale delivery of Lab 1.2)
+    enc = enc.filter(~((pl.col("producer") == "H3") & (pl.col("admit_date") > dt.date(2025, 12, 22))))
     return enc.sort(["producer", "admit_date", "person_id"])
 
 
@@ -131,16 +133,16 @@ def write_producers(rng, people: pl.DataFrame, enc: pl.DataFrame, out: Path) -> 
     pp = {r["person_id"]: r for r in people.iter_rows(named=True)}
     (out / "producers").mkdir(parents=True, exist_ok=True)
     (out / "truth").mkdir(parents=True, exist_ok=True)
-    truth, planted = [], {"ufuq_id_typos": 0, "ufuq_name_variants": 0, "rawdah_name_variants": 0,
-                          "ufuq_duplicate_rows": 0, "rawdah_discharge_before_admit": 0}
+    truth, planted = [], {"h3_id_typos": 0, "h3_name_variants": 0, "h1_name_variants": 0,
+                          "h3_duplicate_rows": 0, "h1_discharge_before_admit": 0}
     local = {}
-    seq = {"SDR": 0, "UFQ": 0, "RWD": 0}
+    seq = {"H2": 0, "H3": 0, "H1": 0}
 
     def local_id(site, pid):
         key = (site, pid)
         if key not in local:
             seq[site] += 1
-            local[key] = {"SDR": "S", "UFQ": "MRN-", "RWD": "R"}[site] + f"{seq[site]:06d}"
+            local[key] = {"H2": "S", "H3": "MRN-", "H1": "R"}[site] + f"{seq[site]:06d}"
             truth.append({"producer": site, "local_patient_id": local[key], "person_id": pid})
         return local[key]
 
@@ -152,35 +154,35 @@ def write_producers(rng, people: pl.DataFrame, enc: pl.DataFrame, out: Path) -> 
             return ident[key]
         p = pp[pid]
         nid, first, family = p["national_id"], p["first"], p["family"]
-        if site == "UFQ" and rng.random() < 0.015:
+        if site == "H3" and rng.random() < 0.015:
             nid = typo(rng, nid)
-            planted["ufuq_id_typos"] += 1
-        if site in ("UFQ", "RWD") and rng.random() < 0.06:
+            planted["h3_id_typos"] += 1
+        if site in ("H3", "H1") and rng.random() < 0.06:
             first, family = name_variant(rng, first, family)
-            planted["ufuq_name_variants" if site == "UFQ" else "rawdah_name_variants"] += 1
+            planted["h3_name_variants" if site == "H3" else "h1_name_variants"] += 1
         ident[key] = (nid, first, family)
         return ident[key]
 
-    sdr, ufq, rwd = [], [], []
+    h2_rows, h3_rows, h1_rows = [], [], []
     for r in enc.iter_rows(named=True):
         site, pid = r["producer"], r["person_id"]
         p = pp[pid]
         lid = local_id(site, pid)
         nid, first, family = identity(site, pid)
-        if site == "SDR":
-            sdr.append({"encounter_id": f"SDR-{len(sdr) + 1:06d}", "patient_id": lid, "national_id": nid,
+        if site == "H2":
+            h2_rows.append({"encounter_id": f"H2-{len(h2_rows) + 1:06d}", "patient_id": lid, "national_id": nid,
                         "full_name": f"{first} {family}", "birth_date": p["birth_date"].isoformat(), "sex": p["sex"],
                         "admit_date": r["admit_date"].isoformat(), "discharge_date": r["discharge_date"].isoformat(),
                         "ward": r["ward"], "primary_dx": r["primary_dx"], "disposition": r["disposition"],
                         "weight_kg": r["weight_kg"], "creatinine_umol_l": r["creatinine_umol_l"]})
-        elif site == "UFQ":
+        elif site == "H3":
             shown = nid
             u = rng.random()
             if u < 0.55:
                 shown = f"{nid[:4]} {nid[4:7]} {nid[7:]}"
             elif u < 0.63:
                 shown = to_arabic_digits(nid)
-            ufq.append({"EncounterNo": f"UF{len(ufq) + 70001}", "MRN": lid, "NationalID": shown,
+            h3_rows.append({"EncounterNo": f"EN{len(h3_rows) + 70001}", "MRN": lid, "NationalID": shown,
                         "PatientName": f"{first} {family}", "DOB": p["birth_date"].strftime("%d/%m/%Y"),
                         "Gender": {"M": "Male", "F": "Female"}[p["sex"]],
                         "AdmissionDate": r["admit_date"].strftime("%d/%m/%Y"),
@@ -193,29 +195,29 @@ def write_producers(rng, people: pl.DataFrame, enc: pl.DataFrame, out: Path) -> 
             adm, dis = r["admit_date"], r["discharge_date"]
             if rng.random() < 0.008:
                 adm, dis = dis, adm  # the planted swap: discharge before admission
-                planted["rawdah_discharge_before_admit"] += 1
-            rwd.append({"enc_id": f"{len(rwd) + 1:07d}", "pt_id": lid, "nid": "SA-" + nid,
+                planted["h1_discharge_before_admit"] += 1
+            h1_rows.append({"enc_id": f"{len(h1_rows) + 1:07d}", "pt_id": lid, "nid": "SA-" + nid,
                         "name": f"{first} {family}", "dob": p["birth_date"].strftime("%Y%m%d"),
                         "sex": {"M": "1", "F": "2"}[p["sex"]], "adm_dt": adm.isoformat(), "dis_dt": dis.isoformat(),
                         "unit": {"MED": "M", "SURG": "S", "CARD": "C", "ICU": "I", "OBS": "O"}[r["ward"]],
                         "icd10": r["primary_dx"].lower(), "disp": f"{DISPO.index(r['disposition']) + 1:02d}",
                         "weight_lb": round(r["weight_kg"] * 2.20462, 1), "creat_umol": r["creatinine_umol_l"]})
-    # Ufuq sends 37 rows twice
-    dup = [ufq[i] for i in sorted(rng.choice(len(ufq), size=37, replace=False))]
-    planted["ufuq_duplicate_rows"] = len(dup)
-    ufq = ufq + dup
-    pl.DataFrame(sdr).write_csv(out / "producers/sidra_encounters.csv")
-    pl.DataFrame(ufq).write_csv(out / "producers/ufuq_encounters.csv")
-    pl.DataFrame(rwd).write_csv(out / "producers/rawdah_encounters.csv")
+    # H3 sends 37 rows twice
+    dup = [h3_rows[i] for i in sorted(rng.choice(len(h3_rows), size=37, replace=False))]
+    planted["h3_duplicate_rows"] = len(dup)
+    h3_rows = h3_rows + dup
+    pl.DataFrame(h2_rows).write_csv(out / "producers/h2_encounters.csv")
+    pl.DataFrame(h3_rows).write_csv(out / "producers/h3_encounters.csv")
+    pl.DataFrame(h1_rows).write_csv(out / "producers/h1_encounters.csv")
     pl.DataFrame(truth).sort(["producer", "local_patient_id"]).write_csv(out / "truth/person_map.csv")
     manifest = {"period": {"from": "2025-10-01", "to": "2025-12-31"},
-                "deliveries": [{"producer": "SDR", "file": "sidra_encounters.csv", "delivered_on": "2026-01-02"},
-                               {"producer": "UFQ", "file": "ufuq_encounters.csv", "delivered_on": "2025-12-31"},
-                               {"producer": "RWD", "file": "rawdah_encounters.csv", "delivered_on": "2026-01-01"}]}
+                "deliveries": [{"producer": "H2", "file": "h2_encounters.csv", "delivered_on": "2026-01-02"},
+                               {"producer": "H3", "file": "h3_encounters.csv", "delivered_on": "2025-12-31"},
+                               {"producer": "H1", "file": "h1_encounters.csv", "delivered_on": "2026-01-01"}]}
     (out / "producers/manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
 
-    # Ufuq version 2: what arrived in January without notice
-    v2 = pl.DataFrame(ufq[:600]).with_columns(
+    # H3 version 2: what arrived in January without notice
+    v2 = pl.DataFrame(h3_rows[:600]).with_columns(
         pl.col("DOB").str.to_date("%d/%m/%Y").dt.strftime("%Y-%m-%d"),
         (pl.col("Creatinine_mgdl").cast(pl.Float64) * 88.42).round(1).alias("Creatinine"),
         pl.Series("Nationality", rng.choice(["Saudi", "Non-Saudi"], size=600, p=[0.7, 0.3])),
@@ -226,7 +228,7 @@ def write_producers(rng, people: pl.DataFrame, enc: pl.DataFrame, out: Path) -> 
             status[i] = "5"  # a new code: discharged to home health care
     v2 = v2.with_columns(pl.Series("DischargeStatus", status))
     cols = [c for c in v2.columns if c != "Nationality"]
-    v2.select(cols[:9] + ["Nationality"] + cols[9:]).write_csv(out / "producers/ufuq_v2_sample.csv")
+    v2.select(cols[:9] + ["Nationality"] + cols[9:]).write_csv(out / "producers/h3_v2_sample.csv")
     return planted
 
 
@@ -241,7 +243,7 @@ def make_study(rng: np.random.Generator, n: int = 6000) -> tuple[pl.DataFrame, p
     ckd = (rng.random(n) < 0.03 + 0.003 * np.clip(age - 40, 0, 50) + 0.08 * diabetes).astype(int)
     hf = (rng.random(n) < 0.02 + 0.003 * np.clip(age - 45, 0, 50)).astype(int)
     prior = rng.poisson(0.4 + 0.5 * ckd + 0.6 * hf + 0.01 * np.clip(age - 40, 0, 50))
-    site = rng.choice(["SDR", "UFQ", "RWD"], size=n, p=[0.36, 0.34, 0.30])
+    site = rng.choice(["H2", "H3", "H1"], size=n, p=[0.36, 0.34, 0.30])
     n_enc = 1 + rng.poisson(0.9 + 0.7 * ckd + 0.8 * hf + 0.3 * diabetes + 0.15 * np.minimum(prior, 4))
     n_enc = np.minimum(n_enc, 9)
     pts = pl.DataFrame({"study_id": [f"R{i:06d}" for i in range(1, n + 1)], "sex": sex, "birth_year": birth_year,

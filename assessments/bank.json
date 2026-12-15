@@ -5,10 +5,10 @@
     {
       "id": "q-d1-units-ratio",
       "type": "single",
-      "prompt": "Sidra's creatinine median is 89.9 and Ufuq's is 1.00. Both columns are numeric and complete. What is the most likely explanation, and what follows?",
+      "prompt": "Hospital group H2's creatinine median is 89.9 and hospital group H3's is 1.00. Both columns are numeric and complete. What is the most likely explanation, and what follows?",
       "options": [
-        "Ufuq's patients have healthier kidneys; pool the values as they are and note the difference",
-        "Ufuq reports mg/dL; confirm it with Ufuq and put the factor 88.42 in the contract",
+        "H3's patients have healthier kidneys; pool the values as they are and note the difference",
+        "H3 reports mg/dL; confirm it with the producer and put the factor 88.42 in the contract",
         "One of the columns is corrupt; drop creatinine from the study until it is fixed",
         "The medians differ by chance in small samples; compare the means instead"
       ],
@@ -34,10 +34,10 @@
     {
       "id": "q-d1-dx-join",
       "type": "single",
-      "prompt": "Rawdah's diagnosis codes look like i50.9 and Ufuq's like I509. A colleague joins all three extracts to a diagnosis lookup on the raw code. What happens?",
+      "prompt": "Hospital group H1's diagnosis codes look like i50.9 and hospital group H3's like I509. A colleague joins all three extracts to a diagnosis lookup on the raw code. What happens?",
       "options": [
         "The join fails with an error, so the problem is found at once and fixed before any analysis",
-        "Only codes in the lookup's format match; most Ufuq and Rawdah rows drop out silently",
+        "Only codes in the lookup's format match; most H3 and H1 rows drop out silently",
         "The database ignores case and dots when it compares text, so all rows match",
         "Every row matches, but some of them to the wrong diagnosis"
       ],
@@ -63,9 +63,9 @@
     {
       "id": "q-d1-freshness",
       "type": "single",
-      "prompt": "Ufuq's latest delivery passes every column rule, but its newest admission is nine days before the delivery date. The contract allows two. What should the gate do?",
+      "prompt": "Hospital group H3's latest delivery passes every column rule, but its newest admission is nine days before the delivery date. The contract allows two. What should the gate do?",
       "options": [
-        "Block the delivery and ask Ufuq to send a complete extract again",
+        "Block the delivery and ask H3 to send a complete extract again",
         "Accept it: every row is valid",
         "Accept it and fill the missing days with the average of earlier days",
         "Accept it and note the gap in the study's limitations"
@@ -96,7 +96,7 @@
       "options": [
         "The colour scheme of the study's dashboard, so every consumer shows the same figures alike",
         "The study's model settings, such as the readmission window and the features",
-        "Ufuq's mapping of discharge codes 1 to 4 onto HOME, TRANSFER, DIED and LAMA",
+        "A producer's map of discharge codes 1 to 4 onto HOME, TRANSFER, DIED, LAMA",
         "The name of the notebook that reads the feed"
       ],
       "correct": [
@@ -179,7 +179,7 @@
     {
       "id": "q-d1-hidden-unit",
       "type": "single",
-      "prompt": "Ufuq replaces column Creatinine_mgdl by Creatinine, whose median is 89.3 where the old one was 1.00. How does the policy classify it?",
+      "prompt": "Hospital group H3 replaces column Creatinine_mgdl by Creatinine, whose median is 89.3 where the old one was 1.00. How does the policy classify it?",
       "options": [
         "Additive: a new column appeared and the old one can be read as before",
         "No change: the same measurement under a clearer name",
@@ -208,7 +208,7 @@
     {
       "id": "q-d1-new-code",
       "type": "single",
-      "prompt": "Why is a new value in a closed code set (Ufuq's discharge code 5) treated as breaking?",
+      "prompt": "Why is a new value in a closed code set (hospital group H3's discharge code 5) treated as breaking?",
       "options": [
         "The study's mapping does not know it, so those rows become null or drop out",
         "Any change to a producer's system is breaking under the consortium's policy",
@@ -353,7 +353,7 @@
     {
       "id": "q-d2-capture-or-reload",
       "type": "single",
-      "prompt": "Rawdah's admissions table holds 300,000 rows and is copied to the consortium every 10 minutes. About 40 rows change between copies, cancelled admissions are deleted from the source, and the database's change log can be read. How should the copy be kept current?",
+      "prompt": "Hospital group H1's admissions table holds 300,000 rows and is copied to the consortium every 10 minutes. About 40 rows change between copies, cancelled admissions are deleted from the source, and the database's change log can be read. How should the copy be kept current?",
       "options": [
         "Reload the whole table every 10 minutes to hold the latest state",
         "Query rows whose updated-at time is newer than the last copy",
@@ -440,7 +440,7 @@
     {
       "id": "q-d2-written-not-found",
       "type": "single",
-      "prompt": "A transfer job reports that it wrote March into the folder month=2026-03/ of Ufuq's curated pharmacy table, a Delta table. Queries through the table return no March rows, yet a glob over the folder reads them. What is the most likely cause?",
+      "prompt": "A transfer job reports that it wrote March into the folder month=2026-03/ of hospital group H3's curated pharmacy table, a Delta table. Queries through the table return no March rows, yet a glob over the folder reads them. What is the most likely cause?",
       "options": [
         "The table's log does not list the file, so it is not in this table",
         "The Parquet file is damaged, so table readers skip it without an error",
@@ -933,12 +933,12 @@
     {
       "id": "q-d4-subtraction",
       "type": "single",
-      "prompt": "Three hospital groups pool a readmission count by secure aggregation and publish the exact total. Sidra and Ufuq compare notes. What can they learn?",
+      "prompt": "Three hospital groups, H1, H2 and H3, pool a readmission count by secure aggregation and publish the exact total. H2 and H3 compare notes. What can they learn?",
       "options": [
         "Nothing, because secure aggregation hides every site's input",
-        "Only an approximate range for Rawdah's count",
-        "Rawdah's exact count: the total minus their own",
-        "Each patient's record at Rawdah"
+        "Only an approximate range for H1's count",
+        "H1's exact count: the total minus their own",
+        "Each patient's record at H1"
       ],
       "correct": [
         2
@@ -1049,17 +1049,17 @@
     {
       "id": "q-d1-birth-calendar",
       "type": "single",
-      "prompt": "Before mapping, you profile the birth-date column of the three producers' patient extracts. The profile gives these lines.\nSidra: text in the form YYYY-MM-DD; years 1931 to 2025;\nUfuq: text in the form DD/MM/YYYY; years 1931 to 2025;\nRawdah: text in the form YYYY-MM-DD; years 1349 to 1447;\nAll three: complete, and every value parses as a date.\nWhat should the disagreement register record for this column?",
+      "prompt": "Before mapping, you profile the birth-date column of the three producers' patient extracts (hospital groups H1, H2 and H3). The profile gives these lines.\nH2: text in the form YYYY-MM-DD; years 1931 to 2025;\nH3: text in the form DD/MM/YYYY; years 1931 to 2025;\nH1: text in the form YYYY-MM-DD; years 1349 to 1447;\nAll three: complete, and every value parses as a date.\nWhat should the disagreement register record for this column?",
       "options": [
-        "A format disagreement at Ufuq only, because Rawdah's values parse as dates without any error",
-        "A quality defect at Rawdah, because birth years before 1900 are impossible; its rows are rejected",
+        "A format disagreement at H3 only, because H1's values all parse as dates without any error",
+        "A quality defect at H1, because birth years before 1900 are impossible; its rows are rejected",
         "No disagreement, because every column is complete and every value parses as a valid date",
-        "A format disagreement at Ufuq and a calendar disagreement at Rawdah, both resolved by contract rules"
+        "A format disagreement at H3 and a calendar disagreement at H1, both resolved by contract rules"
       ],
       "correct": [
         3
       ],
-      "explanation": "Rawdah's years 1349 to 1447 are Hijri years: 1447 began in mid-2025 and 1349 corresponds to about 1930, the same span as the others' 1931 to 2025. Ufuq writes the day first. Both are disagreements that the contract resolves with a stated conversion, confirmed with each producer.",
+      "explanation": "H1's years 1349 to 1447 are Hijri years: 1447 began in mid-2025 and 1349 corresponds to about 1930, the same span as the others' 1931 to 2025. H3 writes the day first. Both are disagreements that the contract resolves with a stated conversion, confirmed with each producer.",
       "misconceptions": [
         "Takes a clean parse as proof that the values mean the same thing",
         "Reads another calendar as bad data instead of asking the producer",
@@ -1078,9 +1078,9 @@
     {
       "id": "q-d1-unmapped-code",
       "type": "single",
-      "prompt": "The shared encounter contract maps each producer's ward codes to the consortium's code list. One blocking rule says that unmapped codes may make up at most 1% of an extract's rows. Rawdah's January extract has 1,240 encounters, and 31 of them carry the ward code ICU-P, which is not in Rawdah's map. What should the contract run report, and what happens next?",
+      "prompt": "The shared encounter contract maps each producer's ward codes to the consortium's code list. One blocking rule says that unmapped codes may make up at most 1% of an extract's rows. Hospital group H1's January extract has 1,240 encounters, and 31 of them carry the ward code ICU-P, which is not in H1's map. What should the contract run report, and what happens next?",
       "options": [
-        "Fail: 2.5% of rows are unmapped, above the 1% limit; block the extract and ask Rawdah about ICU-P",
+        "Fail: 2.5% of rows are unmapped, above the 1% limit; block the extract and ask H1 about ICU-P",
         "Pass: 31 rows is a small number, so the run continues and the pipeline writes a warning to its log",
         "Fail: the pipeline maps ICU-P to the adult intensive care code itself and then runs the contract again",
         "Pass: the 31 rows are dropped as invalid, and the other 1,209 encounters are loaded as usual"
@@ -1088,7 +1088,7 @@
       "correct": [
         0
       ],
-      "explanation": "31 / 1,240 = 2.5%, above the 1% limit, so the blocking rule stops the extract. The meaning of a new code is the producer's to state; once Rawdah confirms it, the map is extended through a contract change.",
+      "explanation": "31 / 1,240 = 2.5%, above the 1% limit, so the blocking rule stops the extract. The meaning of a new code is the producer's to state; once H1 confirms it, the map is extended through a contract change.",
       "misconceptions": [
         "",
         "Judges the rule by the count of rows instead of the stated rate",
@@ -1166,12 +1166,12 @@
     {
       "id": "q-d1-version-notice",
       "type": "single",
-      "prompt": "Ufuq notifies the consortium of changes to its encounter extract, now under contract version 1.4.0. From next month, the column los_days becomes los_hours and holds hours, a new optional column triage_level is added, and the closed code list for discharge status gains the value 7. Four consumers read the extract, including the readmission study. The consortium's policy says: a breaking change needs a new major version, 60 days' notice and a 30-day parallel run; an additive change needs a minor version and 14 days' notice. Ufuq proposes version 1.5.0 with 14 days' notice, to save SAR 18,000 of double running. What should the data board decide?",
+      "prompt": "Hospital group H3 notifies the consortium of changes to its encounter extract, now under contract version 1.4.0. From next month, the column los_days becomes los_hours and holds hours, a new optional column triage_level is added, and the closed code list for discharge status gains the value 7. Four consumers read the extract, including the readmission study. The consortium's policy says: a breaking change needs a new major version, 60 days' notice and a 30-day parallel run; an additive change needs a minor version and 14 days' notice. H3 proposes version 1.5.0 with 14 days' notice, to save SAR 18,000 of double running. What should the data board decide?",
       "options": [
         "Accept 1.5.0 with 14 days' notice, because no column is removed and every old value stays valid for consumers",
         "Require 2.0.0 and 60 days' notice, and skip the parallel run to save the SAR 18,000",
         "Require 2.0.0, 60 days' notice and a parallel run, as the unit change and the new code are breaking",
-        "Accept 1.5.0 with 14 days' notice if Ufuq also keeps sending los_days during those 14 days"
+        "Accept 1.5.0 with 14 days' notice if H3 also keeps sending los_days during those 14 days"
       ],
       "correct": [
         2
@@ -1253,7 +1253,7 @@
     {
       "id": "q-d2-late-restate",
       "type": "single",
-      "prompt": "The encounter table is partitioned by admission month; figures up to January 2026 are released. The touched-partitions report for Sidra's delivery of 4 March 2026 reads:\nAdmission month 2026-02: 3,950 rows, all new encounters;\nAdmission month 2026-01: 120 rows, all replacing encounters already in the table;\nAdmission month 2025-12: 30 rows, all new encounters;\nOther months: no rows.\nWhich partitions should the load rewrite, and which released figures need a restatement?",
+      "prompt": "The encounter table is partitioned by admission month; figures up to January 2026 are released. The touched-partitions report for hospital group H2's delivery of 4 March 2026 reads:\nAdmission month 2026-02: 3,950 rows, all new encounters;\nAdmission month 2026-01: 120 rows, all replacing encounters already in the table;\nAdmission month 2025-12: 30 rows, all new encounters;\nOther months: no rows.\nWhich partitions should the load rewrite, and which released figures need a restatement?",
       "options": [
         "Rewrite February only, the month of the delivery, and restate nothing that was released",
         "Rewrite February, January and December, and restate December only, where new encounters arrived",
@@ -1311,7 +1311,7 @@
     {
       "id": "q-d2-offset-gap",
       "type": "single",
-      "prompt": "The consortium builds Ufuq's dispensing history from a change stream with three partitions. The topic keeps events for 3 days. The consumer of partition 1 stalled for 4 days on one malformed event, while partitions 0 and 2 kept up. Afterwards, the evening reconciliation compares the table built from the log with a snapshot of the source: 211,400 lines agree, and 380 differ or are missing. Partition 1's offsets jump from 88,410 to 88,955; partitions 0 and 2 have no jump. The study's epidemiologist needs the medicines at discharge for every patient. What is the most likely cause, and what should the team do?",
+      "prompt": "The consortium builds hospital group H3's dispensing history from a change stream with three partitions. The topic keeps events for 3 days. The consumer of partition 1 stalled for 4 days on one malformed event, while partitions 0 and 2 kept up. Afterwards, the evening reconciliation compares the table built from the log with a snapshot of the source: 211,400 lines agree, and 380 differ or are missing. Partition 1's offsets jump from 88,410 to 88,955; partitions 0 and 2 have no jump. The study's epidemiologist needs the medicines at discharge for every patient. What is the most likely cause, and what should the team do?",
       "options": [
         "The snapshot was taken late; ignore the 380 lines, since 0.2% is within the usual tolerance for copies",
         "Events expired before they were read; take a new snapshot, restart from it, and mark that stretch unknown",
@@ -1340,17 +1340,17 @@
     {
       "id": "q-d2-distribution-gate",
       "type": "single",
-      "prompt": "A gate blocks a laboratory partition when its median creatinine differs from the same producer's median of the last six months by more than 25%. For March, Rawdah's partition has a median of 1.02 against 88 µmol/L before; Sidra's has 95 against 88; Ufuq's has 84 against 90. What should the pipeline do with March?",
+      "prompt": "A gate blocks a laboratory partition when its median creatinine differs from the same producer's median of the last six months by more than 25%. For March, hospital group H1's partition has a median of 1.02 against 88 µmol/L before; H2's has 95 against 88; H3's has 84 against 90. What should the pipeline do with March?",
       "options": [
         "Block all of March, because one producer failed the gate and the month is incomplete",
-        "Block Rawdah's and Sidra's partitions, because both medians moved by more than 5%",
-        "Block Rawdah's partition only, and publish March from Sidra and Ufuq with the figure flagged",
+        "Block H1's and H2's partitions, because both medians moved by more than 5%",
+        "Block H1's partition only, and publish March from H2 and H3 with the March figure flagged",
         "Publish all three partitions, because every median is a valid positive number of the right type"
       ],
       "correct": [
         2
       ],
-      "explanation": "Rawdah: 1.02 / 88 is about 1%, a change of 99%: blocked, and the ratio points to mg/dL. Sidra: 95 / 88 = 1.08, a change of 8%; Ufuq: 84 / 90 = 0.93, 7%: both pass. Gating per partition publishes March from two producers, flagged until Rawdah re-sends.",
+      "explanation": "H1: 1.02 / 88 is about 1%, a change of 99%: blocked, and the ratio points to mg/dL. H2: 95 / 88 = 1.08, a change of 8%; H3: 84 / 90 = 0.93, 7%: both pass. Gating per partition publishes March from two producers, flagged until H1 re-sends.",
       "misconceptions": [
         "Stops good partitions with the bad one, instead of gating each partition",
         "Applies a threshold that the gate does not have",
@@ -1573,7 +1573,7 @@
     {
       "id": "q-d4-subtract-total",
       "type": "single",
-      "prompt": "Three hospital groups compute a pooled count by secure aggregation: readmissions after a rare procedure. The protocol works, and no site sees another site's value. The total is 9. Sidra knows that its own count is 4, and Ufuq knows that its own is 3. What should the consortium add before the total is published?",
+      "prompt": "Three hospital groups, H1, H2 and H3, compute a pooled count by secure aggregation: readmissions after a rare procedure. The protocol works, and no site sees another site's value. The total is 9. H2 knows that its own count is 4, and H3 knows that its own is 3. What should the consortium add before the total is published?",
       "options": [
         "A second run of the protocol with new masks, so the total cannot be traced to any site",
         "A minimum number of sites and patients per cell, and noise on the published total",
@@ -1583,7 +1583,7 @@
       "correct": [
         1
       ],
-      "explanation": "9 - 4 - 3 = 2: two sites that pool what they know learn Rawdah's count exactly. Secure aggregation hides inputs during the computation, not what the output reveals. A minimum cell size and noise on the total protect the output.",
+      "explanation": "9 - 4 - 3 = 2: two sites that pool what they know learn H1's count exactly. Secure aggregation hides inputs during the computation, not what the output reveals. A minimum cell size and noise on the total protect the output.",
       "misconceptions": [
         "Protects the inputs again, though the problem is the output",
         "",
