@@ -145,7 +145,10 @@ same = (e["producer"].to_list() == lazy["producer"].to_list() and e["month"].to_
         and e["encounters"].to_list() == lazy["encounters"].to_list()
         and max(abs(a - b) for a, b in zip(e["max_creat"], lazy["max_creat"])) < 1e-3
         and max(abs(a - b) for a, b in zip(e["high_glucose"], lazy["high_glucose"])) < 1e-9)
-U.check(same, "the lazy query gives the eager script's result")
+if lazy_plan is not None:
+    U.check(same, "the lazy query gives the eager script's result")
+else:
+    print("✏️ lazy_query() is not written yet: a stored reference result stands in, so there is nothing to compare yet")
 timing = pl.DataFrame({"query": ["eager (pandas)", "lazy (polars)"], "seconds": [round(t_eager, 2), round(t_lazy, 2)],
                        "peak_mb": [round(m_eager), round(m_lazy) if m_lazy == m_lazy else None]})
 print(timing)
