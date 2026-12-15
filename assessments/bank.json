@@ -34,7 +34,7 @@
     {
       "id": "q-d1-dx-join",
       "type": "single",
-      "prompt": "The diagnosis lookup holds codes such as I50.9, the shape hospital group H2 sends. H1's codes look like i50.9 and H3's like I509. A colleague inner-joins all three extracts to the lookup on the raw code, without normalising it. What happens?",
+      "prompt": "The diagnosis lookup holds codes such as I50.9, the shape hospital group H2 sends. H1's codes look like i50.9 and H3's like I509. A colleague inner-joins all three extracts to the lookup on the raw code in DuckDB, which compares text exactly, without normalising it. What happens?",
       "options": [
         "The join fails with an error, so the problem is found at once and fixed before any analysis",
         "H2's rows match; every H1 row and most H3 rows drop out without any error",
@@ -587,10 +587,10 @@
       "type": "single",
       "prompt": "A university wants patient-level rows to develop a readmission model. Which plan states its residual risk honestly?",
       "options": [
-        "Send a synthetic file, because synthetic data carries no risk once it is generated from the model",
-        "Send the pseudonymised table, because no names or national identifiers remain in any of its rows",
+        "Send a synthetic file, because no risk remains once the rows are generated from a model",
+        "Send the pseudonymised table, because no risk remains once names and national identifiers are removed",
         "Synthetic rows for development, because per-table attacks passed, with the remaining risk stated; the consortium fits the final model",
-        "Refuse the request, because no option for patient-level rows is safe enough"
+        "Refuse the request, because the remaining risk of any patient-level option is too high"
       ],
       "correct": [
         2
@@ -846,7 +846,7 @@
     {
       "id": "q-d4-bound",
       "type": "single",
-      "prompt": "Monthly counts of readmitted stays are to be released with Laplace noise. One patient can have three readmitted stays in a month. What should be done first?",
+      "prompt": "Monthly counts of readmitted stays are to be released with Laplace noise. One patient can have up to three readmitted stays in a month. What should be done first?",
       "options": [
         "Bound each patient's contribution, by counting patients or capping stays at three, and scale the noise to it",
         "Use the same noise as for a count where each person adds one, since such stays are rare",
@@ -880,7 +880,7 @@
         "1 patient, since ε is 1; halve it by rounding each count to the nearest five",
         "12 patients; halve it by adding a second noisy release and averaging, at no charge",
         "12 patients; halve it by publishing only the months whose counts are large",
-        "12 patients; halve it with twice the budget per month, or half as many releases"
+        "12 patients; halve it with twice the ε per month, a yearly ε of 2, or six releases instead of twelve"
       ],
       "correct": [
         3
@@ -1398,7 +1398,7 @@
     {
       "id": "q-d3-child-relation",
       "type": "single",
-      "prompt": "Two generators were fitted to a patient table and its stays table. The checks give these lines.\nReal: 3,000 patients; 6,900 stays; 0 patients without a stay; mean stays 3.1 with diabetes and 2.0 without;\nGenerator A: 3,000 patients; 6,900 stays; 301 patients without a stay; mean stays 2.3 with diabetes and 2.3 without;\nGenerator B: 3,000 patients; 6,840 stays; 0 patients without a stay; mean stays 2.9 with diabetes and 2.0 without;\nBoth generators: no stay without a patient.\nWhich conclusion is best supported?",
+      "prompt": "Two generators were fitted to a patient table and its stays table. The checks give these lines.\nReal: 3,000 patients; 6,900 stays; 0 patients without a stay; mean stays 3.1 with diabetes and 2.0 without;\nGenerator A: 3,000 patients; 6,900 stays; 301 patients without a stay; mean stays 2.3 with diabetes and 2.3 without;\nGenerator B: 3,000 patients; 6,740 stays; 0 patients without a stay; mean stays 2.9 with diabetes and 2.0 without;\nBoth generators: no stay without a patient.\nWhich conclusion is best supported?",
       "options": [
         "Generator B kept the parent-child relation; Generator A gave stays to patients at random",
         "Generator A is better, because its total of stays matches the real 6,900 exactly",
