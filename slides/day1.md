@@ -142,7 +142,7 @@ Lab 1.1 · 25 min
 
 Profile the encounter extracts of hospital groups H1, H2 and H3 side by side and write a register of where schema, codes, units and identifiers disagree.
 
-[D1_1_profile_producers.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_1_profile_producers.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_1_profile_producers.ipynb)
 
 - [ ] Load the three extracts and compare their columns (5 min)
 - [ ] Match columns to the study's fields (5 min)
@@ -271,7 +271,7 @@ Lab 1.2 · 25 min
 
 Write the shared encounter contract in ODCS with code mappings, unit rules, quality rules and freshness, without AI assistance, and run it against all three extracts.
 
-[D1_2_shared_contract.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_2_shared_contract.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_2_shared_contract.ipynb)
 
 - [ ] Read the skeleton: schema, properties, SLA (4 min)
 - [ ] Add the code maps and unit rules for each producer (7 min)
@@ -427,7 +427,7 @@ Lab 1.3 · 25 min
 
 Measure the exact keyed hash, encode each producer's patients into Bloom filters, link them by Dice similarity at a separate linkage unit, return link identifiers instead of encodings, and reverse a careless single-field encoding by frequencies alone.
 
-[D1_3_privacy_linkage.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_3_privacy_linkage.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_3_privacy_linkage.ipynb)
 
 - [ ] The exact keyed hash, measured (3 min)
 - [ ] Encode each patient into a Bloom filter at the producer (7 min)
@@ -534,7 +534,7 @@ Lab 1.4 · 25 min
 
 Draft the consortium's change policy (what counts as breaking, notice periods, who approves) and test it on hospital group H3's seeded version 2 extract.
 
-[D1_4_breaking_changes.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_4_breaking_changes.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_4_breaking_changes.ipynb)
 
 - [ ] Draft the policy as data (6 min)
 - [ ] Diff the old and new extract (7 min)

@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "engine": "1.0.4",
+  "engine": "1.0.5",
   "build": {
     "at": "2026-12-15T13:21:59Z",
     "version": "2027.3.0",
@@ -114,7 +114,7 @@
       "n": 12,
       "session": 1,
       "title": "Profile three producers",
-      "text": "Lab 1.1 · 25 min Profile three producers Profile the encounter extracts of hospital groups H1, H2 and H3 side by side and write a register of where schema, codes, units and identifiers disagree. D1_1_profile_producers.ipynb Load the three extracts and compare their columns 5 min Match columns to the study's fields 5 min Compare code sets: sex, diagnosis, disposition 6 min Find the unit differences from the distributions 5 min Write the disagreement register 4 min ✱ Stretch: Find the identifier formats that would break a join",
+      "text": "Lab 1.1 · 25 min Profile three producers Profile the encounter extracts of hospital groups H1, H2 and H3 side by side and write a register of where schema, codes, units and identifiers disagree. Open in Colab Load the three extracts and compare their columns 5 min Match columns to the study's fields 5 min Compare code sets: sex, diagnosis, disposition 6 min Find the unit differences from the distributions 5 min Write the disagreement register 4 min ✱ Stretch: Find the identifier formats that would break a join",
       "href": "../slides/day1.html#lab-1-1"
     },
     {
@@ -204,7 +204,7 @@
       "n": 22,
       "session": 2,
       "title": "One contract for three producers",
-      "text": "Lab 1.2 · 25 min One contract for three producers Write the shared encounter contract in ODCS with code mappings, unit rules, quality rules and freshness, without AI assistance, and run it against all three extracts. D1_2_shared_contract.ipynb Read the skeleton: schema, properties, SLA 4 min Add the code maps and unit rules for each producer 7 min Add the quality rules 6 min Run it on the three extracts 5 min Read the failures: producer, clause, rows 3 min ✱ Stretch: Express one rule as a Soda check in the contract's custom block",
+      "text": "Lab 1.2 · 25 min One contract for three producers Write the shared encounter contract in ODCS with code mappings, unit rules, quality rules and freshness, without AI assistance, and run it against all three extracts. Open in Colab Read the skeleton: schema, properties, SLA 4 min Add the code maps and unit rules for each producer 7 min Add the quality rules 6 min Run it on the three extracts 5 min Read the failures: producer, clause, rows 3 min ✱ Stretch: Express one rule as a Soda check in the contract's custom block",
       "href": "../slides/day1.html#lab-1-2"
     },
     {
@@ -321,7 +321,7 @@
       "n": 35,
       "session": 3,
       "title": "Linkage without sharing identifiers",
-      "text": "Lab 1.3 · 25 min Linkage without sharing identifiers Measure the exact keyed hash, encode each producer's patients into Bloom filters, link them by Dice similarity at a separate linkage unit, return link identifiers instead of encodings, and reverse a careless single-field encoding by frequencies alone. D1_3_privacy_linkage.ipynb The exact keyed hash, measured 3 min Encode each patient into a Bloom filter at the producer 7 min Link by Dice similarity at the linkage unit and choose a threshold 6 min Return link identifiers, not encodings 4 min A frequency attack on single-field encodings 5 min ✱ Stretch: Encode the same patients under another project's key and compare their similarity",
+      "text": "Lab 1.3 · 25 min Linkage without sharing identifiers Measure the exact keyed hash, encode each producer's patients into Bloom filters, link them by Dice similarity at a separate linkage unit, return link identifiers instead of encodings, and reverse a careless single-field encoding by frequencies alone. Open in Colab The exact keyed hash, measured 3 min Encode each patient into a Bloom filter at the producer 7 min Link by Dice similarity at the linkage unit and choose a threshold 6 min Return link identifiers, not encodings 4 min A frequency attack on single-field encodings 5 min ✱ Stretch: Encode the same patients under another project's key and compare their similarity",
       "href": "../slides/day1.html#lab-1-3"
     },
     {
@@ -402,7 +402,7 @@
       "n": 44,
       "session": 4,
       "title": "A breaking-change policy, tested",
-      "text": "Lab 1.4 · 25 min A breaking-change policy, tested Draft the consortium's change policy (what counts as breaking, notice periods, who approves) and test it on hospital group H3's seeded version 2 extract. D1_4_breaking_changes.ipynb Draft the policy as data 6 min Diff the old and new extract 7 min Catch the change no schema diff shows 5 min Apply the policy: version, notice, approver 5 min One-page policy text 2 min ✱ Stretch: Write the deprecation notice hospital group H3 should have sent",
+      "text": "Lab 1.4 · 25 min A breaking-change policy, tested Draft the consortium's change policy (what counts as breaking, notice periods, who approves) and test it on hospital group H3's seeded version 2 extract. Open in Colab Draft the policy as data 6 min Diff the old and new extract 7 min Catch the change no schema diff shows 5 min Apply the policy: version, notice, approver 5 min One-page policy text 2 min ✱ Stretch: Write the deprecation notice hospital group H3 should have sent",
       "href": "../slides/day1.html#lab-1-4"
     },
     {
@@ -528,7 +528,7 @@
       "n": 12,
       "session": 1,
       "title": "From eager to lazy",
-      "text": "Lab 2.1 · 25 min From eager to lazy Rewrite an eager cleaning script as a lazy query over the partitioned lake and compare time, peak memory and the result. D2_1_lazy_columnar.ipynb Run the eager script and measure it 5 min Read the lake's partitions and the query plan 5 min Write the lazy query 8 min Same result, less time and memory 4 min Streaming for the full size 3 min ✱ Stretch: The same query in DuckDB SQL over the same files",
+      "text": "Lab 2.1 · 25 min From eager to lazy Rewrite an eager cleaning script as a lazy query over the partitioned lake and compare time, peak memory and the result. Open in Colab Run the eager script and measure it 5 min Read the lake's partitions and the query plan 5 min Write the lazy query 8 min Same result, less time and memory 4 min Streaming for the full size 3 min ✱ Stretch: The same query in DuckDB SQL over the same files",
       "href": "../slides/day2.html#lab-2-1"
     },
     {
@@ -663,7 +663,7 @@
       "n": 27,
       "session": 2,
       "title": "Late data and a backfill",
-      "text": "Lab 2.2 · 25 min Late data and a backfill Compare two partition layouts for the study's filter, find which closed months three late deliveries touch, rewrite only those partitions, backfill a fixed job in a way that survives a crash half-way, and register a partition the table never listed. D2_2_late_data_backfill.ipynb Partitions that match the filter 4 min Which partitions does a delivery touch? 5 min Rewrite only the touched partitions 5 min A backfill that survives a crash 7 min Written but not registered 4 min ✱ Stretch: Partition by day instead of month and count the small files",
+      "text": "Lab 2.2 · 25 min Late data and a backfill Compare two partition layouts for the study's filter, find which closed months three late deliveries touch, rewrite only those partitions, backfill a fixed job in a way that survives a crash half-way, and register a partition the table never listed. Open in Colab Partitions that match the filter 4 min Which partitions does a delivery touch? 5 min Rewrite only the touched partitions 5 min A backfill that survives a crash 7 min Written but not registered 4 min ✱ Stretch: Partition by day instead of month and count the small files",
       "href": "../slides/day2.html#lab-2-2"
     },
     {
@@ -789,7 +789,7 @@
       "n": 41,
       "session": 3,
       "title": "History from a change stream",
-      "text": "Lab 2.3 · 25 min History from a change stream Clean one day of a pharmacy change stream that arrived from three partitions, derive the current table and a history table with deletes, answer an as-of question, and reconcile with the evening snapshot to find the events that never arrived. D2_3_change_stream_history.ipynb Duplicates and order 5 min The current table from the log 6 min A history table from the change stream 7 min An as-of query 4 min Reconcile with a snapshot and find the gap 3 min ✱ Stretch: Count the versions that lasted under a minute and decide who may compact them",
+      "text": "Lab 2.3 · 25 min History from a change stream Clean one day of a pharmacy change stream that arrived from three partitions, derive the current table and a history table with deletes, answer an as-of question, and reconcile with the evening snapshot to find the events that never arrived. Open in Colab Duplicates and order 5 min The current table from the log 6 min A history table from the change stream 7 min An as-of query 4 min Reconcile with a snapshot and find the gap 3 min ✱ Stretch: Count the versions that lasted under a minute and decide who may compact them",
       "href": "../slides/day2.html#lab-2-3"
     },
     {
@@ -861,7 +861,7 @@
       "n": 49,
       "session": 4,
       "title": "Gates and lineage per partition",
-      "text": "Lab 2.4 · 25 min Gates and lineage per partition Run blocking rules per partition of the lake, quarantine what fails, emit lineage events, and trace a seeded defect to its producer and partition. D2_4_gates_lineage.ipynb Contract rules as per-partition gates 7 min Quarantine and publish the rest 5 min Emit OpenLineage run events 6 min Trace the defect back through the events 7 min ✱ Stretch: A gate on the distribution, not only on the values",
+      "text": "Lab 2.4 · 25 min Gates and lineage per partition Run blocking rules per partition of the lake, quarantine what fails, emit lineage events, and trace a seeded defect to its producer and partition. Open in Colab Contract rules as per-partition gates 7 min Quarantine and publish the rest 5 min Emit OpenLineage run events 6 min Trace the defect back through the events 7 min ✱ Stretch: A gate on the distribution, not only on the values",
       "href": "../slides/day2.html#lab-2-4"
     },
     {
@@ -996,7 +996,7 @@
       "n": 13,
       "session": 1,
       "title": "Four requests, three options",
-      "text": "Lab 3.1 · 25 min Four requests, three options For four data requests, decide between synthetic data, a de-identified extract and a query service, with the evidence for each decision measured on the study tables. D3_1_choose_method.ipynb Read the four requests and what each needs 4 min What a synthetic file gets wrong: rare cells 7 min What an extract leaks: unique records 6 min The decision table with residual risk 8 min ✱ Stretch: Price each option in staff days and compute",
+      "text": "Lab 3.1 · 25 min Four requests, three options For four data requests, decide between synthetic data, a de-identified extract and a query service, with the evidence for each decision measured on the study tables. Open in Colab Read the four requests and what each needs 4 min What a synthetic file gets wrong: rare cells 7 min What an extract leaks: unique records 6 min The decision table with residual risk 8 min ✱ Stretch: Price each option in staff days and compute",
       "href": "../slides/day3.html#lab-3-1"
     },
     {
@@ -1068,7 +1068,7 @@
       "n": 21,
       "session": 2,
       "title": "Two generators for related tables",
-      "text": "Lab 3.2 · 25 min Two generators for related tables Fit two generators to the patient and encounter tables, an independent baseline and conditional trees that keep the parent-child relation, and check what each kept. D3_2_relational_generators.ipynb The relation: encounters per patient 4 min Baseline: each column on its own 5 min Conditional trees: parents with their child counts 7 min Children conditioned on their parent 6 min Integrity and relation checks 3 min ✱ Stretch: Fit SDV's HMASynthesizer to the same tables in Colab",
+      "text": "Lab 3.2 · 25 min Two generators for related tables Fit two generators to the patient and encounter tables, an independent baseline and conditional trees that keep the parent-child relation, and check what each kept. Open in Colab The relation: encounters per patient 4 min Baseline: each column on its own 5 min Conditional trees: parents with their child counts 7 min Children conditioned on their parent 6 min Integrity and relation checks 3 min ✱ Stretch: Fit SDV's HMASynthesizer to the same tables in Colab",
       "href": "../slides/day3.html#lab-3-2"
     },
     {
@@ -1140,7 +1140,7 @@
       "n": 29,
       "session": 3,
       "title": "Train on synthetic, test on real",
-      "text": "Lab 3.3 · 25 min Train on synthetic, test on real Train the readmission model on each synthetic dataset, test it on real holdout data, and compare with fidelity scores and the study's own estimate. D3_3_synthetic_utility.ipynb Fidelity: marginals and correlations 6 min Train on real, test on real: the reference 5 min Train on synthetic, test on real 7 min The study's estimate on each dataset 4 min The utility report 3 min ✱ Stretch: Which feature's importance moved most, and why",
+      "text": "Lab 3.3 · 25 min Train on synthetic, test on real Train the readmission model on each synthetic dataset, test it on real holdout data, and compare with fidelity scores and the study's own estimate. Open in Colab Fidelity: marginals and correlations 6 min Train on real, test on real: the reference 5 min Train on synthetic, test on real 7 min The study's estimate on each dataset 4 min The utility report 3 min ✱ Stretch: Which feature's importance moved most, and why",
       "href": "../slides/day3.html#lab-3-3"
     },
     {
@@ -1212,7 +1212,7 @@
       "n": 37,
       "session": 4,
       "title": "Attack each synthetic table",
-      "text": "Lab 3.4 · 25 min Attack each synthetic table Run distance-to-closest-record and membership-inference tests on each synthetic table, including a vendor's file, and write the attack report. D3_4_attack_synthetic.ipynb Distances to train and to holdout 6 min Distance to closest record, per table 6 min Membership inference and its AUC 7 min The vendor file 3 min The attack report 3 min ✱ Stretch: Attack the linked patient histories, not single rows",
+      "text": "Lab 3.4 · 25 min Attack each synthetic table Run distance-to-closest-record and membership-inference tests on each synthetic table, including a vendor's file, and write the attack report. Open in Colab Distances to train and to holdout 6 min Distance to closest record, per table 6 min Membership inference and its AUC 7 min The vendor file 3 min The attack report 3 min ✱ Stretch: Attack the linked patient histories, not single rows",
       "href": "../slides/day3.html#lab-3-4"
     },
     {
@@ -1329,7 +1329,7 @@
       "n": 11,
       "session": 1,
       "title": "Sequences as quasi-identifiers",
-      "text": "Lab 4.1 · 25 min Sequences as quasi-identifiers Measure re-identification risk when encounter sequences act as quasi-identifiers and compare it with the single-table estimate, then coarsen and measure again. D4_1_longitudinal_risk.ipynb The single-table estimate 5 min Sequences an adversary could know 7 min Risk by number of known encounters 5 min Coarsen and truncate, then measure again 6 min The risk table 2 min ✱ Stretch: Which patients stay unique after coarsening, and why",
+      "text": "Lab 4.1 · 25 min Sequences as quasi-identifiers Measure re-identification risk when encounter sequences act as quasi-identifiers and compare it with the single-table estimate, then coarsen and measure again. Open in Colab The single-table estimate 5 min Sequences an adversary could know 7 min Risk by number of known encounters 5 min Coarsen and truncate, then measure again 6 min The risk table 2 min ✱ Stretch: Which patients stay unique after coarsening, and why",
       "href": "../slides/day4.html#lab-4-1"
     },
     {
@@ -1428,7 +1428,7 @@
       "n": 22,
       "session": 2,
       "title": "Twelve months, one budget",
-      "text": "Lab 4.2 · 25 min Twelve months, one budget Allocate one privacy budget across twelve monthly readmission statistics with a ledger, plot error against budget, and show why a re-release must be charged. D4_2_budget_ledger.ipynb The privacy unit and the contribution bound 5 min The ledger that refuses to overspend 6 min Twelve releases under two allocations 6 min Error against budget 5 min The averaging attack on free re-releases 3 min ✱ Stretch: The same releases with Gaussian noise under zero-concentrated accounting",
+      "text": "Lab 4.2 · 25 min Twelve months, one budget Allocate one privacy budget across twelve monthly readmission statistics with a ledger, plot error against budget, and show why a re-release must be charged. Open in Colab The privacy unit and the contribution bound 5 min The ledger that refuses to overspend 6 min Twelve releases under two allocations 6 min Error against budget 5 min The averaging attack on free re-releases 3 min ✱ Stretch: The same releases with Gaussian noise under zero-concentrated accounting",
       "href": "../slides/day4.html#lab-4-2"
     },
     {
@@ -1500,7 +1500,7 @@
       "n": 30,
       "session": 3,
       "title": "A pooled rate without pooled records",
-      "text": "Lab 4.3 · 25 min A pooled rate without pooled records Compute the cross-site readmission rate with a simulated secure-aggregation protocol, handle a site that drops out, and find what the result still discloses. D4_3_secure_aggregation.ipynb Each site's counts, kept at the site 4 min Additive secret shares 7 min Pairwise masks and the aggregator's view 6 min A site drops out 5 min What the total still reveals 3 min ✱ Stretch: Add noise to the total before it leaves the aggregator",
+      "text": "Lab 4.3 · 25 min A pooled rate without pooled records Compute the cross-site readmission rate with a simulated secure-aggregation protocol, handle a site that drops out, and find what the result still discloses. Open in Colab Each site's counts, kept at the site 4 min Additive secret shares 7 min Pairwise masks and the aggregator's view 6 min A site drops out 5 min What the total still reveals 3 min ✱ Stretch: Add noise to the total before it leaves the aggregator",
       "href": "../slides/day4.html#lab-4-3"
     },
     {
@@ -1563,7 +1563,7 @@
       "n": 37,
       "session": 4,
       "title": "The decision for the university",
-      "text": "Lab 4.4 · 25 min The decision for the university Draft the decision for the university request (method, residual risk, conditions, approver) from the measured results, and test the request against the national rules for sharing and secondary use. D4_4_release_decision.ipynb Read the request and the measured results 4 min Test the request against the sharing principles and secondary-use rules 7 min Choose the method and state the residual risk 6 min Conditions and approver 5 min Validate and write the record 3 min ✱ Stretch: Write the strongest objection and your answer",
+      "text": "Lab 4.4 · 25 min The decision for the university Draft the decision for the university request (method, residual risk, conditions, approver) from the measured results, and test the request against the national rules for sharing and secondary use. Open in Colab Read the request and the measured results 4 min Test the request against the sharing principles and secondary-use rules 7 min Choose the method and state the residual risk 6 min Conditions and approver 5 min Validate and write the record 3 min ✱ Stretch: Write the strongest objection and your answer",
       "href": "../slides/day4.html#lab-4-4"
     },
     {

@@ -146,7 +146,7 @@ Lab 2.1 · 25 min
 
 Rewrite an eager cleaning script as a lazy query over the partitioned lake and compare time, peak memory and the result.
 
-[D2_1_lazy_columnar.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_1_lazy_columnar.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_1_lazy_columnar.ipynb)
 
 - [ ] Run the eager script and measure it (5 min)
 - [ ] Read the lake's partitions and the query plan (5 min)
@@ -321,7 +321,7 @@ Lab 2.2 · 25 min
 
 Compare two partition layouts for the study's filter, find which closed months three late deliveries touch, rewrite only those partitions, backfill a fixed job in a way that survives a crash half-way, and register a partition the table never listed.
 
-[D2_2_late_data_backfill.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_2_late_data_backfill.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_2_late_data_backfill.ipynb)
 
 - [ ] Partitions that match the filter (4 min)
 - [ ] Which partitions does a delivery touch? (5 min)
@@ -489,7 +489,7 @@ Lab 2.3 · 25 min
 
 Clean one day of a pharmacy change stream that arrived from three partitions, derive the current table and a history table with deletes, answer an as-of question, and reconcile with the evening snapshot to find the events that never arrived.
 
-[D2_3_change_stream_history.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_3_change_stream_history.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_3_change_stream_history.ipynb)
 
 - [ ] Duplicates and order (5 min)
 - [ ] The current table from the log (6 min)
@@ -581,7 +581,7 @@ Lab 2.4 · 25 min
 
 Run blocking rules per partition of the lake, quarantine what fails, emit lineage events, and trace a seeded defect to its producer and partition.
 
-[D2_4_gates_lineage.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_4_gates_lineage.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_4_gates_lineage.ipynb)
 
 - [ ] Contract rules as per-partition gates (7 min)
 - [ ] Quarantine and publish the rest (5 min)

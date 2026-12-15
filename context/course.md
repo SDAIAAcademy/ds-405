@@ -158,7 +158,7 @@ Lab 1.1 · 25 min
 
 Profile the encounter extracts of hospital groups H1, H2 and H3 side by side and write a register of where schema, codes, units and identifiers disagree.
 
-[D1_1_profile_producers.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_1_profile_producers.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_1_profile_producers.ipynb)
 
 - [ ] Load the three extracts and compare their columns (5 min)
 - [ ] Match columns to the study's fields (5 min)
@@ -287,7 +287,7 @@ Lab 1.2 · 25 min
 
 Write the shared encounter contract in ODCS with code mappings, unit rules, quality rules and freshness, without AI assistance, and run it against all three extracts.
 
-[D1_2_shared_contract.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_2_shared_contract.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_2_shared_contract.ipynb)
 
 - [ ] Read the skeleton: schema, properties, SLA (4 min)
 - [ ] Add the code maps and unit rules for each producer (7 min)
@@ -443,7 +443,7 @@ Lab 1.3 · 25 min
 
 Measure the exact keyed hash, encode each producer's patients into Bloom filters, link them by Dice similarity at a separate linkage unit, return link identifiers instead of encodings, and reverse a careless single-field encoding by frequencies alone.
 
-[D1_3_privacy_linkage.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_3_privacy_linkage.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_3_privacy_linkage.ipynb)
 
 - [ ] The exact keyed hash, measured (3 min)
 - [ ] Encode each patient into a Bloom filter at the producer (7 min)
@@ -550,7 +550,7 @@ Lab 1.4 · 25 min
 
 Draft the consortium's change policy (what counts as breaking, notice periods, who approves) and test it on hospital group H3's seeded version 2 extract.
 
-[D1_4_breaking_changes.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_4_breaking_changes.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_4_breaking_changes.ipynb)
 
 - [ ] Draft the policy as data (6 min)
 - [ ] Diff the old and new extract (7 min)
@@ -708,7 +708,7 @@ Lab 2.1 · 25 min
 
 Rewrite an eager cleaning script as a lazy query over the partitioned lake and compare time, peak memory and the result.
 
-[D2_1_lazy_columnar.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_1_lazy_columnar.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_1_lazy_columnar.ipynb)
 
 - [ ] Run the eager script and measure it (5 min)
 - [ ] Read the lake's partitions and the query plan (5 min)
@@ -883,7 +883,7 @@ Lab 2.2 · 25 min
 
 Compare two partition layouts for the study's filter, find which closed months three late deliveries touch, rewrite only those partitions, backfill a fixed job in a way that survives a crash half-way, and register a partition the table never listed.
 
-[D2_2_late_data_backfill.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_2_late_data_backfill.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_2_late_data_backfill.ipynb)
 
 - [ ] Partitions that match the filter (4 min)
 - [ ] Which partitions does a delivery touch? (5 min)
@@ -1051,7 +1051,7 @@ Lab 2.3 · 25 min
 
 Clean one day of a pharmacy change stream that arrived from three partitions, derive the current table and a history table with deletes, answer an as-of question, and reconcile with the evening snapshot to find the events that never arrived.
 
-[D2_3_change_stream_history.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_3_change_stream_history.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_3_change_stream_history.ipynb)
 
 - [ ] Duplicates and order (5 min)
 - [ ] The current table from the log (6 min)
@@ -1143,7 +1143,7 @@ Lab 2.4 · 25 min
 
 Run blocking rules per partition of the lake, quarantine what fails, emit lineage events, and trace a seeded defect to its producer and partition.
 
-[D2_4_gates_lineage.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_4_gates_lineage.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_4_gates_lineage.ipynb)
 
 - [ ] Contract rules as per-partition gates (7 min)
 - [ ] Quarantine and publish the rest (5 min)
@@ -1304,7 +1304,7 @@ Lab 3.1 · 25 min
 
 For four data requests, decide between synthetic data, a de-identified extract and a query service, with the evidence for each decision measured on the study tables.
 
-[D3_1_choose_method.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D3_1_choose_method.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D3_1_choose_method.ipynb)
 
 - [ ] Read the four requests and what each needs (4 min)
 - [ ] What a synthetic file gets wrong: rare cells (7 min)
@@ -1391,7 +1391,7 @@ Lab 3.2 · 25 min
 
 Fit two generators to the patient and encounter tables, an independent baseline and conditional trees that keep the parent-child relation, and check what each kept.
 
-[D3_2_relational_generators.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D3_2_relational_generators.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D3_2_relational_generators.ipynb)
 
 - [ ] The relation: encounters per patient (4 min)
 - [ ] Baseline: each column on its own (5 min)
@@ -1486,7 +1486,7 @@ Lab 3.3 · 25 min
 
 Train the readmission model on each synthetic dataset, test it on real holdout data, and compare with fidelity scores and the study's own estimate.
 
-[D3_3_synthetic_utility.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D3_3_synthetic_utility.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D3_3_synthetic_utility.ipynb)
 
 - [ ] Fidelity: marginals and correlations (6 min)
 - [ ] Train on real, test on real: the reference (5 min)
@@ -1573,7 +1573,7 @@ Lab 3.4 · 25 min
 
 Run distance-to-closest-record and membership-inference tests on each synthetic table, including a vendor's file, and write the attack report.
 
-[D3_4_attack_synthetic.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D3_4_attack_synthetic.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D3_4_attack_synthetic.ipynb)
 
 - [ ] Distances to train and to holdout (6 min)
 - [ ] Distance to closest record, per table (6 min)
@@ -1704,7 +1704,7 @@ Lab 4.1 · 25 min
 
 Measure re-identification risk when encounter sequences act as quasi-identifiers and compare it with the single-table estimate, then coarsen and measure again.
 
-[D4_1_longitudinal_risk.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D4_1_longitudinal_risk.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D4_1_longitudinal_risk.ipynb)
 
 - [ ] The single-table estimate (5 min)
 - [ ] Sequences an adversary could know (7 min)
@@ -1829,7 +1829,7 @@ Lab 4.2 · 25 min
 
 Allocate one privacy budget across twelve monthly readmission statistics with a ledger, plot error against budget, and show why a re-release must be charged.
 
-[D4_2_budget_ledger.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D4_2_budget_ledger.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D4_2_budget_ledger.ipynb)
 
 - [ ] The privacy unit and the contribution bound (5 min)
 - [ ] The ledger that refuses to overspend (6 min)
@@ -1916,7 +1916,7 @@ Lab 4.3 · 25 min
 
 Compute the cross-site readmission rate with a simulated secure-aggregation protocol, handle a site that drops out, and find what the result still discloses.
 
-[D4_3_secure_aggregation.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D4_3_secure_aggregation.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D4_3_secure_aggregation.ipynb)
 
 - [ ] Each site's counts, kept at the site (4 min)
 - [ ] Additive secret shares (7 min)
@@ -1994,7 +1994,7 @@ Lab 4.4 · 25 min
 
 Draft the decision for the university request (method, residual risk, conditions, approver) from the measured results, and test the request against the national rules for sharing and secondary use.
 
-[D4_4_release_decision.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D4_4_release_decision.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D4_4_release_decision.ipynb)
 
 - [ ] Read the request and the measured results (4 min)
 - [ ] Test the request against the sharing principles and secondary-use rules (7 min)
