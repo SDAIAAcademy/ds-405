@@ -1,7 +1,7 @@
 ---
 course: "Data Preparation at Scale: Contracts, Synthetic Data and Privacy"
 code: "DS-405"
-version: "2027.2.0"
+version: "2027.3.0"
 deck: "day1"
 day: 1
 language: "en"
@@ -29,7 +29,7 @@ Data Science Track · 4 teaching days + capstone day · 4 sessions · 4 labs · 
 
 - **Session 1 · Preparation breaks where producers disagree**: Where three producers disagree on names, formats, codes, units and identifiers, found by profiling before mapping
 - **Session 2 · One contract, three producers**: A shared contract in the Open Data Contract Standard with code maps, unit rules, quality rules and freshness, run on every producer
-- **Session 3 · Linking patients across producers**: Keyed pseudonyms computed at each producer, normalised first, measured against a planted truth
+- **Session 3 · Privacy-preserving linkage across producers**: Bloom-filter encodings made at each producer, compared by a separate linkage unit, measured against a planted truth and attacked
 - **Session 4 · Versions and breaking changes**: Versions for contracts, what counts as breaking, notice periods and approvers, tested on a real producer change
 
 ### Session 1: Preparation breaks where producers disagree
@@ -42,13 +42,13 @@ Data Science Track · 4 teaching days + capstone day · 4 sessions · 4 labs · 
 - Classify each disagreement as schema, code, unit or identifier
 - Write a disagreement register that a contract can resolve
 
-#### [day1#rimah-case] Rimah pools three hospital groups for one readmission study
+#### [day1#consortium-case] A health data consortium pools three hospital groups for one readmission study
 
 *The case this week*
 
-- **Sidra Hospitals.** 3,850 encounters this quarter. Its data engineer runs the extract.
-- **Ufuq Medical Group.** 3,216 rows. Its data engineer runs the extract.
-- **Rawdah Hospitals.** 3,252 rows. Its data engineer runs the extract.
+- **Hospital group H1.** 3,252 encounters this quarter. Its data engineer runs the extract.
+- **Hospital group H2.** 3,850 rows. Its data engineer runs the extract.
+- **Hospital group H3.** 3,216 rows. Its data engineer runs the extract.
 
 - **The consumer:** the epidemiologist's 30-day readmission study, and next month a university partner.
 - **Your role:** the consortium's data preparation and privacy engineer.
@@ -66,11 +66,11 @@ Data Science Track · 4 teaching days + capstone day · 4 sessions · 4 labs · 
 
 *Where producers disagree*
 
-| Kind | At Rimah | Fixed by |
+| Kind | In the consortium | Fixed by |
 | --- | --- | --- |
-| **Schema**: names, formats | `AdmissionDate` as dd/mm/yyyy at Ufuq | a column map and a parse rule |
+| **Schema**: names, formats | `AdmissionDate` as dd/mm/yyyy at H3 | a column map and a parse rule |
 | **Codes**: the same idea, other values | sex as M/F, Male/Female, 1/2 | a code map the producer confirms |
-| **Units**: the same number, other scale | weight in pounds at Rawdah | a unit factor in the contract |
+| **Units**: the same number, other scale | weight in pounds at H1 | a unit factor in the contract |
 | **Identifiers**: the same person, other spelling | `SA-` prefix, spaces, Arabic-Indic digits | normalisation before linkage (session 3) |
 
 #### [day1#profile-first] Read every column as text before you trust a type
@@ -84,32 +84,32 @@ raw = {p: U.load(f) for p, f in FILES.items()}
 # every column is a string until you decide
 ```
 
-- Rawdah's `enc_id` is `0000001`: read as a number, it becomes 1.
-- Ufuq's `01/10/2025` is 1 October; a guessing reader may say 10 January.
+- H1's `enc_id` is `0000001`: read as a number, it becomes 1.
+- H3's `01/10/2025` is 1 October; a guessing reader may say 10 January.
 - Profiling on text shows what is there, not what a reader assumed.
 
 #### [day1#units-in-distribution] A unit difference hides in the distribution, not in the type
 
 *Lab 1.1 · step 4*
 
-| Median at | Sidra | Ufuq | Rawdah |
+| Median at | H1 | H2 | H3 |
 | --- | --- | --- | --- |
-| Weight column | 78.3 | 78.1 | 171.7 |
-| Creatinine column | 89.9 | 1.00 | 89.7 |
+| Weight column | 171.7 | 78.3 | 78.1 |
+| Creatinine column | 89.7 | 89.9 | 1.00 |
 
-> **Rawdah: pounds.** 171.7 / 78.3 is 2.2, the kg-to-lb factor.
+> **H1: pounds.** 171.7 / 78.3 is 2.2, the kg-to-lb factor.
 
-> **Ufuq: mg/dL.** 89.9 / 1.00 is about 90, close to 88.4, the mg/dL-to-µmol/L factor.
+> **H3: mg/dL.** 89.9 / 1.00 is about 90, close to 88.4, the mg/dL-to-µmol/L factor.
 
 #### [day1#codes-differ] Compare the shape of codes, not only their values
 
 *Lab 1.1 · step 3*
 
-- **Sidra.** `I50.9`: shape `A99.9`
-- **Ufuq.** `I509`: the dot is gone
-- **Rawdah.** `i50.9`: lower case
+- **H2.** `I50.9`: shape `A99.9`
+- **H3.** `I509`: the dot is gone
+- **H1.** `i50.9`: lower case
 
-A join of diagnosis codes across the three returns Sidra's rows only. Nothing errors; the study shrinks by two thirds.
+A join of diagnosis codes across the three returns H2's rows only. Nothing errors; the study shrinks by two thirds.
 
 #### [day1#register] The disagreement register is the contract's to-do list
 
@@ -132,7 +132,7 @@ Each row: field, producer, kind, what you saw, the fix. Rows marked "confirm" go
 **Question:** All three producers' weight columns pass "a number between 1 and 500". What do you do before pooling them?
 
 - A. Pool them: the rule passed for every producer
-- B. Divide Rawdah's values by 2.2 in the study notebook
+- B. Divide H1's values by 2.2 in the study notebook
 - C. Compare the distributions by producer and confirm the unit with each producer
 - D. Drop weight from the study
 
@@ -140,7 +140,7 @@ Each row: field, producer, kind, what you saw, the fix. Rows marked "confirm" go
 
 Lab 1.1 · 25 min
 
-Profile the encounter extracts of Sidra, Ufuq and Rawdah side by side and write a register of where schema, codes, units and identifiers disagree.
+Profile the encounter extracts of hospital groups H1, H2 and H3 side by side and write a register of where schema, codes, units and identifiers disagree.
 
 [D1_1_profile_producers.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_1_profile_producers.ipynb)
 
@@ -171,7 +171,7 @@ Profile the encounter extracts of Sidra, Ufuq and Rawdah side by side and write 
 - **Service:** freshness and frequency.
 - **People:** the owner, the consumers, who approves a change.
 
-- **The test.** If Rawdah sent pounds tomorrow, would the contract say it was wrong? A list of typed columns would not.
+- **The test.** If H1 sent pounds tomorrow, would the contract say it was wrong? A list of typed columns would not.
 
 #### [day1#odcs-anatomy] ODCS v3.2.0: the contract is a YAML document anyone can read
 
@@ -181,7 +181,7 @@ Profile the encounter extracts of Sidra, Ufuq and Rawdah side by side and write 
 # file: data/contracts/encounter.skeleton.odcs.yaml
 apiVersion: v3.2.0
 kind: DataContract
-id: rimah-encounter
+id: consortium-encounter
 version: 0.1.0
 schema:
   - name: encounter
@@ -201,13 +201,13 @@ slaProperties:
 
 ```yaml
 # file: customProperties: producers
-UFQ:
+H3:
   columns: {admit_date: AdmissionDate, creatinine_umol_l: Creatinine_mgdl}
   date_formats: {admit_date: "%d/%m/%Y"}
   codes: {sex: {Male: M, Female: F}, disposition: {"1": HOME, "3": DIED}}
   transforms: {primary_dx: icd10_dot}
   units: {creatinine_umol_l: 88.42}
-RWD:
+H1:
   units: {weight_kg: 0.453592}
 ```
 
@@ -217,7 +217,7 @@ RWD:
 
 *Lab 1.2 · step 3*
 
-| Metric | At Rimah |
+| Metric | In the consortium |
 | --- | --- |
 | `invalidValues` with `validValues` | sex, ward, disposition in their code sets |
 | `invalidValues` with `pattern` | ICD-10 with the dot |
@@ -231,9 +231,9 @@ RWD:
 
 | Producer | Passed | Failed clause | Value |
 | --- | --- | --- | --- |
-| Sidra | 19 of 19 | none |  |
-| Ufuq | 17 of 19 | duplicate encounter ids; latency | 37 rows; 9 days |
-| Rawdah | 18 of 19 | discharge before admission | 16 rows |
+| H1 | 18 of 19 | discharge before admission | 16 rows |
+| H2 | 19 of 19 | none |  |
+| H3 | 17 of 19 | duplicate encounter ids; latency | 37 rows; 9 days |
 
 Each failure names the producer, the clause and the rows: the producer can act on it.
 
@@ -241,7 +241,7 @@ Each failure names the producer, the clause and the rows: the producer can act o
 
 *Service levels*
 
-**9 days** between Ufuq's newest admission and its delivery; the contract allows 2
+**9 days** between H3's newest admission and its delivery; the contract allows 2
 
 - A late file is easy to see; a file that stops early is not.
 - `slaProperties` latency: the newest record against the delivery date.
@@ -258,11 +258,11 @@ Each failure names the producer, the clause and the rows: the producer can act o
 
 *Checkpoint*
 
-**Question:** Ufuq confirms its creatinine is in mg/dL. Where should the factor 88.42 be written?
+**Question:** H3 confirms its creatinine is in mg/dL. Where should the factor 88.42 be written?
 
-- A. In the contract, as a unit clause for Ufuq's creatinine
+- A. In the contract, as a unit clause for H3's creatinine
 - B. In the preparation pipeline's cleaning step
-- C. In Ufuq's hospital system, by changing its unit
+- C. In H3's hospital system, by changing its unit
 - D. In the study's analysis notebook, with a comment
 
 #### [day1#lab-1-2] One contract for three producers
@@ -280,109 +280,161 @@ Write the shared encounter contract in ODCS with code mappings, unit rules, qual
 - [ ] Read the failures: producer, clause, rows (3 min)
 - [ ] ✱ Stretch: Express one rule as a Soda check in the contract's custom block
 
-### Session 3: Linking patients across producers
+### Session 3: Privacy-preserving linkage across producers
 
-#### [day1#s3] Linking patients across producers
+#### [day1#s3] Privacy-preserving linkage across producers
 
 *Session 3*
 
-- Explain why a plain hash of a national identifier is not a pseudonym
-- Compute a keyed-hash linkage key at each producer after normalisation
-- Measure precision and recall of the linkage against a known truth
+- Separate the linkage unit from the content, so that no single party holds both identities and health data
+- Encode identifiers into keyed Bloom filters at each producer and link them by Dice similarity at a chosen threshold
+- Measure precision and recall of the linkage against a known truth, and compare them with an exact keyed hash
+- Show how a frequency attack reverses single-field encodings, and name the design choices that harden them
 
 #### [day1#why-link] A readmission is often at another hospital group
 
 *The study's need*
 
 - 1,953 pairs of local patients in this quarter's extracts are the same person at two groups.
-- Without linkage those readmissions are invisible to the study.
-- The national identifier links them; it may not travel to the consortium.
+- Without linkage, those readmissions are invisible to the study.
+- The national identifier links them, but it may not leave the producer.
 
-- **The constraint.** Health data is sensitive data under the Personal Data Protection Law. The study needs the link, not the identity.
+- **The constraint.** Health data is sensitive data under the Personal Data Protection Law (PDPL). The study needs the link, not the identity.
 
-#### [day1#pseudonym-vs-anonymous] A pseudonym is still personal data; anonymous data is not
+#### [day1#keyed-hash] An exact keyed hash links equal identifiers, and nothing else
 
-*Words that matter*
+*Recall from FN-106 and DS-309*
 
-|  | Pseudonymised | Anonymised |
-| --- | --- | --- |
-| Who can re-identify | whoever holds the extra information | nobody, irreversibly |
-| Still personal data | yes | no |
-| At Rimah | the linkage key | a release that passes Day 3 and 4 tests |
+- A plain hash of a ten-digit identifier is reversed by trying every value.
+- A keyed hash (HMAC-SHA-256) under a project key cannot be recomputed without the key.
+- The result is a pseudonym: still personal data.
 
-> **The extra information is kept apart.** SDAIA's guideline asks that what is needed to re-identify is held separately, under controls.
+**1,939 of 1,953** true pairs found by the exact keyed hash; the 14 missed have a mistyped digit
 
-#### [day1#plain-hash-reversed] A plain hash of an identifier is reversed by enumeration
+#### [day1#separation] Nobody holds identities and clinical content together
 
-*Lab 1.3 · step 1*
+*The separation principle*
 
-**2.2 s** to reverse one SHA-256 of a national identifier when the first four digits are known
+1. **Each producer** splits a record: identifying part encoded, content part kept with a record number
+2. **Linkage unit** sees encodings only; links them; returns link identifiers
+3. **Analysts** see content and link identifiers only
 
-- About 175,000 hashes a second on one laptop core, in plain Python.
-- All 2 billion candidates: about 3 hours on one core; far less on a graphics card.
-- The identifier's space is small and structured: hashing hides nothing.
+The linkage unit never sees a diagnosis. The analysts never see an identifier or an encoding.
 
-#### [day1#keyed-hash] A keyed hash with a key the consortium never holds
-
-*Lab 1.3 · step 3*
-
-1. **Linkage unit** creates a key for this project
-2. **Each producer** normalises, then HMAC-SHA-256
-3. **Consortium** receives pseudonyms only
-
-- Without the key nobody can recompute or enumerate the pseudonyms.
-- A new project gets a new key: its pseudonyms cannot be joined with this one's.
-
-#### [day1#normalise-first] Normalise first, or one person gets three pseudonyms
+#### [day1#bloom-encoding] A Bloom filter keeps similar inputs similar
 
 *Lab 1.3 · step 2*
 
+1. Start with 1,000 bits, all zero.
+2. Split each field into bigrams: `_1`, `10`, `01`, ...
+3. For each bigram, a keyed hash sets *k* bits.
+4. All fields go into one filter per patient.
+
+| Field | Bits per bigram (*k*) |
+| --- | --- |
+| Identifier | 20 |
+| Name | 10 |
+| Birth date | 10 |
+| Sex | 5 |
+
+A transposed digit changes two or three bigrams of eleven, so only a few bits change.
+
+#### [day1#normalise-first] Every producer normalises the same way, by contract
+
+*Before encoding*
+
 | As typed | Normalised |
 | --- | --- |
-| `1012 345 678` (Ufuq) | `1012345678` |
-| `SA-1012345678` (Rawdah) | `1012345678` |
-| Arabic-Indic digits (Ufuq) | `1012345678` |
-| `101234567` | rejected, not padded |
+| `1012 345 678` (H3) | `1012345678` |
+| `SA-1012345678` (H1) | `1012345678` |
+| `Al Fulani-A`, `AL-FULANI-A` | `alfulania` |
 
-The rule is part of the contract: every producer normalises the same way before hashing.
+The rule is written in the shared contract. A producer that encodes before normalising makes every patient a stranger.
 
-#### [day1#match-rates] Measure linkage against a truth: recall and precision
+#### [day1#dice-threshold] Compare filters by Dice similarity, inside blocks, and choose the threshold from the gap
 
-*Lab 1.3 · steps 4 and 5*
+*Lab 1.3 · step 3*
+
+- **Dice similarity.** 2 × bits set in both ÷ (bits in the first + bits in the second). Identical filters give 1.
+
+| Threshold | Precision | Recall |
+| --- | --- | --- |
+| 0.70 | 0.629 | 1.000 |
+| 0.75 | 0.977 | 1.000 |
+| 0.85 | 1.000 | 1.000 |
+| 1.00 | 1.000 | 0.993 |
+
+True pairs score 0.88 or more. Look-alike strangers stop at 0.80. 0.85 sits in the gap.
+
+#### [day1#match-rates] Approximate linkage finds the mistyped pairs without adding strangers
+
+*Measured against the planted truth*
 
 | Method | Linked pairs | Precision | Recall |
 | --- | --- | --- | --- |
-| Keyed hash, raw identifier | 225 | 1.000 | 0.115 |
-| Keyed hash, normalised | 1,939 | 1.000 | 0.993 |
-| Key A or key B (name, birth date, sex) | 1,977 | 0.988 | 1.000 |
+| Exact keyed hash of the identifier | 1,939 | 1.000 | 0.993 |
+| Record-level Bloom filter, Dice ≥ 0.85 | 1,953 | 1.000 | 1.000 |
 
-Of 1,953 true pairs. Key B recovers the 14 missed by a mistyped identifier and adds 24 look-alike strangers.
+Of 1,953 true pairs. A missed pair hides a readmission. A false pair merges two strangers' histories.
 
-#### [day1#check-hash] Safe to send?
+#### [day1#link-ids] The linkage unit returns link identifiers, never encodings or scores
+
+*Lab 1.3 · step 4*
+
+| producer | local_id | link_id |
+| --- | --- | --- |
+| H2 | S002420 | L660557 |
+| H3 | MRN-000264 | L660557 |
+| H1 | R000005 | L660557 |
+| H2 | S000001 | L283882 |
+
+- 7,021 persons among 8,764 local patients.
+- A link identifier is random and new for each project.
+- Scores and encodings stay with the linkage unit and are deleted after linkage.
+
+#### [day1#frequency-attack] Equal values give equal filters: a frequency attack needs no key
+
+*Lab 1.3 · step 5*
+
+**97%** of patients with one of the ten most common family names re-identified from single-field filters and a public name ranking
+
+- Single-field filters: 60 distinct filters for 60 names in 5,000 records.
+- Rank them by count, line them up with the public ranking: done.
+- Record-level filters repeat only for one person at several groups.
+
+#### [day1#encodings-personal] The encodings are personal data: keep them with the linkage unit, then delete them
+
+*What follows for the consortium*
+
+- **Encode.** Record-level filters, normalisation by contract, one key per project shared by the producers only.
+- **Hold.** Only the linkage unit holds filters and scores, under access logging.
+- **Delete.** Filters and scores are deleted after linkage; link identifiers are what remains.
+
+#### [day1#check-linkage] Which threshold do you run?
 
 *Checkpoint*
 
-**Question:** Ufuq offers to send SHA-256 of each national identifier instead of the identifier. What do you answer?
+**Question:** On a new quarter, true pairs score at least 0.86 and look-alike strangers at most 0.82. Which Dice threshold do you set?
 
-- A. Accept: hashed data is anonymous
-- B. Accept if they remove spaces first
-- C. Ask for the plain identifier and hash it centrally
-- D. Ask for a keyed hash of the normalised identifier, with a project key the consortium does not hold
+- A. 0.75, so that no true pair is missed
+- B. 1.00, so that only identical filters link
+- C. 0.84, between the highest stranger and the lowest true pair
+- D. 0.80, the value that worked last quarter
 
-#### [day1#lab-1-3] A keyed linkage identifier
+#### [day1#lab-1-3] Linkage without sharing identifiers
 
 Lab 1.3 · 25 min
 
-Reverse a plain hash by enumeration, then generate a keyed-hash linkage identifier at each producer after normalising identifiers, and measure the match rate against the planted truth.
+Measure the exact keyed hash, encode each producer's patients into Bloom filters, link them by Dice similarity at a separate linkage unit, return link identifiers instead of encodings, and reverse a careless single-field encoding by frequencies alone.
 
-[D1_3_keyed_linkage.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_3_keyed_linkage.ipynb)
+[D1_3_privacy_linkage.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_3_privacy_linkage.ipynb)
 
-- [ ] Reverse a plain hash of an identifier (5 min)
-- [ ] Normalise identifiers at each producer (7 min)
-- [ ] Keyed hash with a key the consortium never holds (5 min)
-- [ ] Match rate, precision and recall against the truth (5 min)
-- [ ] Add a second key for typing errors (3 min)
-- [ ] ✱ Stretch: Count the false matches the second key adds and decide whether to keep it
+- [ ] The exact keyed hash, measured (3 min)
+- [ ] Encode each patient into a Bloom filter at the producer (7 min)
+- [ ] Link by Dice similarity at the linkage unit and choose a threshold (6 min)
+- [ ] Return link identifiers, not encodings (4 min)
+- [ ] A frequency attack on single-field encodings (5 min)
+- [ ] ✱ Stretch: Encode the same patients under another project's key and compare their similarity
 
 ### Session 4: Versions and breaking changes
 
@@ -398,7 +450,7 @@ Reverse a plain hash by enumeration, then generate a keyed-hash linkage identifi
 
 *Contracts change*
 
-- **January at Ufuq.** A new hospital system; the extract changed four ways; nobody was told.
+- **January at H3.** A new hospital system; the extract changed four ways; nobody was told.
 
 - Versions tell consumers what kind of change it is.
 - Notice gives them time to adapt.
@@ -423,7 +475,7 @@ Reverse a plain hash by enumeration, then generate a keyed-hash linkage identifi
 - values: median 1.00 becomes 89.3: ratio 89.3, the mg/dL-to-µmol/L factor
 - finding: renamed and unit changed: two breaking changes
 
-> **The worse case.** Had Ufuq kept the old name, every type check would pass and creatinine would jump 88-fold.
+> **The worse case.** Had H3 kept the old name, every type check would pass and creatinine would jump 88-fold.
 
 #### [day1#policy-as-data] Write the policy as data, so it is applied the same way every time
 
@@ -441,7 +493,7 @@ POLICY = {
 }
 ```
 
-#### [day1#ufuq-v2-decision] Ufuq version 2: four breaking changes, contract 2.0.0
+#### [day1#h3-v2-decision] H3 version 2: four breaking changes, contract 2.0.0
 
 *Lab 1.4 · step 4*
 
@@ -469,18 +521,18 @@ POLICY = {
 
 *Checkpoint*
 
-**Question:** Rawdah plans to rename `weight_lb` to `weight` and send kilograms. Its engineer calls it a minor clean-up. How do you classify it?
+**Question:** H1 plans to rename `weight_lb` to `weight` and send kilograms. Its engineer calls it a minor clean-up. How do you classify it?
 
 - A. Minor: one column, same data
 - B. Breaking: a rename and a unit change; major version, notice and a parallel run
 - C. Additive: the new unit is better
-- D. Whatever Rawdah decides: it owns the data
+- D. Whatever H1 decides: it owns the data
 
 #### [day1#lab-1-4] A breaking-change policy, tested
 
 Lab 1.4 · 25 min
 
-Draft the consortium's change policy (what counts as breaking, notice periods, who approves) and test it on Ufuq's seeded version 2 extract.
+Draft the consortium's change policy (what counts as breaking, notice periods, who approves) and test it on hospital group H3's seeded version 2 extract.
 
 [D1_4_breaking_changes.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_4_breaking_changes.ipynb)
 
@@ -489,18 +541,18 @@ Draft the consortium's change policy (what counts as breaking, notice periods, w
 - [ ] Catch the change no schema diff shows (5 min)
 - [ ] Apply the policy: version, notice, approver (5 min)
 - [ ] One-page policy text (2 min)
-- [ ] ✱ Stretch: Write the deprecation notice Ufuq should have sent
+- [ ] ✱ Stretch: Write the deprecation notice hospital group H3 should have sent
 
 #### [day1#wrap-up] Three things to keep
 
 *Day 1 · wrap-up*
 
 - **Meaning fails silently.** Units and codes pass type checks. Profile the distributions and write the fix into the contract.
-- **Link, do not identify.** Normalise, then a keyed hash with a key held elsewhere. Measure recall and precision.
+- **Link, do not identify.** Encodings at the producers, linkage apart from the content, link identifiers out. Measure recall and precision.
 - **Change has a process.** Breaking or additive by policy; versions, notice, approval, a parallel run.
 
 #### [day1#next] Day 2: Prepare at scale
 
 *Next*
 
-Thirty million rows on a laptop: lazy queries over partitioned files, loads you can run twice, tables with history, and gates per partition. Set RIMAH_QUICK=1 if your laptop has less than 8 GB of free memory.
+Thirty million rows on a laptop: lazy queries over partitioned files, late data and backfills, history from a change stream, and gates per partition. Set DS405_QUICK=1 if your laptop has less than 8 GB of free memory.

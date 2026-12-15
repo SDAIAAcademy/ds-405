@@ -1,7 +1,7 @@
 ---
 course: "Data Preparation at Scale: Contracts, Synthetic Data and Privacy"
 code: "DS-405"
-version: "2027.2.0"
+version: "2027.3.0"
 scope: "course"
 language: "en"
 view: "trainee"
@@ -12,18 +12,18 @@ source: "https://sdaiaacademy.github.io/ds-405/"
 
 Contract and link several data producers, prepare 30 million rows idempotently on a laptop, and release health data only after measuring its utility and its risk
 
-Participants run data preparation for the fictional Rimah Health Data Consortium: three hospital groups send encounter, laboratory and pharmacy extracts (about 30 million synthetic rows) for a readmission study, and a university partner wants a copy. They contract and link the producers, rebuild preparation as an incremental pipeline over partitioned columnar tables, generate and attack synthetic versions, compare privacy-enhancing methods for four requests, and write a release decision a privacy officer could sign. Single-table contracts come from DS-311; de-identification and basic differential privacy from DS-309.
+Participants run data preparation for a fictional health data consortium (the case organisation): three hospital groups send encounter, laboratory and pharmacy extracts (about 30 million synthetic rows) for a readmission study, and a university partner wants a copy. They contract the producers and link their patients without sharing identifiers, rebuild preparation as an incremental pipeline over partitioned columnar tables with late data, backfills and change data capture, generate and attack synthetic versions, spend one privacy budget across many releases, compare privacy-enhancing methods for four requests, and write a release decision a privacy officer could sign. Single-table contracts and gated pipelines come from DS-311; de-identification and differential privacy for counts from DS-309; idempotent loads from DS-202.
 
 - **Audience:** Specialists. Data scientists who have completed the level 300 core and practicum, or can show equivalent work: an analysis they led from question to recommendation and defended.
-- **Prerequisites:** DS-309 Responsible Data Science: Privacy, Fairness and Documentation; Writes SQL with window functions and cleans data with a data-frame library; Has written a data contract and blocking quality rules for one table (DS-311 or equivalent); Setup: a laptop CPU with uv, or Google Colab. No model and no API key is needed. Run 00_setup_check before Day 1; see labs/README.md.
-- **Case study:** Rimah Health Data Consortium: Rimah Health Data Consortium is a fictional consortium of three hospital groups (Sidra Hospitals, Ufuq Medical Group and Rawdah Hospitals) that send encounter, laboratory and pharmacy extracts for a 30-day readmission study, while a university partner asks for a copy. Participants contract and link the three producers, rebuild preparation as an incremental pipeline over partitioned columnar tables, generate and attack synthetic patient and encounter tables, spend a privacy budget over twelve monthly releases, pool a rate without pooling records, and write the release decision for the university. All data is synthetic, generated with a fixed seed, with planted identifiers and planted problems.
+- **Prerequisites:** DS-309 Responsible Data Science: Privacy, Fairness and Documentation; DS-311 Data Quality, Labelling and Pipelines for Analysis; Writes SQL with window functions and cleans data with a data-frame library; Setup: a laptop CPU with uv, or Google Colab. No model and no API key is needed. Run 00_setup_check before Day 1; see labs/README.md.
+- **Case study:** A health data consortium of three hospital groups: The case organisation is a fictional health data consortium of three hospital groups (H1, H2 and H3) that send encounter, laboratory and pharmacy extracts for a 30-day readmission study, while a university partner asks for a copy. Participants contract and link the three producers, rebuild preparation as an incremental pipeline over partitioned columnar tables, generate and attack synthetic patient and encounter tables, spend a privacy budget over twelve monthly releases, pool a rate without pooling records, and write the release decision for the university. All data is synthetic, generated with a fixed seed, with planted identifiers and planted problems.
 
 ## Outcomes
 
-- LO1 (Performance): Design shared data contracts, a pseudonymous linkage key and a breaking-change policy for a feed with several producers, given three producers whose extracts disagree on schema, codes and units
-- LO2 (Applied): Implement an incremental, idempotent preparation pipeline over partitioned columnar tables with quality gates, given 30 million synthetic rows on a laptop
+- LO1 (Performance): Design shared data contracts, a privacy-preserving linkage and a breaking-change policy for a feed with several producers, given three producers whose extracts disagree on schema, codes and units
+- LO2 (Applied): Implement an incremental, idempotent preparation pipeline over partitioned columnar tables that handles late data, backfills and change streams behind quality gates, given 30 million synthetic rows on a laptop
 - LO3 (Performance): Evaluate a synthetic dataset for fidelity, analytical utility and disclosure risk, given two generators fitted to related patient and encounter tables
-- LO4 (Applied): Compute differentially private statistics under a budget shared across repeated releases, given twelve monthly statistics
+- LO4 (Applied): Compute differentially private statistics under one budget shared across repeated releases, charging each release by sequential or parallel composition, given twelve monthly statistics
 - LO5 (Performance): Select a privacy-enhancing method for each data request by comparing protection, utility and cost, given four requests, from an internal analyst to an external university
 - LO6 (Performance): Decide whether to release a dataset and on what conditions, and defend the decision, given the university request and the measured results
 
@@ -45,7 +45,7 @@ Data Science Track · 4 teaching days + capstone day · 4 sessions · 4 labs · 
 
 - **Session 1 · Preparation breaks where producers disagree**: Where three producers disagree on names, formats, codes, units and identifiers, found by profiling before mapping
 - **Session 2 · One contract, three producers**: A shared contract in the Open Data Contract Standard with code maps, unit rules, quality rules and freshness, run on every producer
-- **Session 3 · Linking patients across producers**: Keyed pseudonyms computed at each producer, normalised first, measured against a planted truth
+- **Session 3 · Privacy-preserving linkage across producers**: Bloom-filter encodings made at each producer, compared by a separate linkage unit, measured against a planted truth and attacked
 - **Session 4 · Versions and breaking changes**: Versions for contracts, what counts as breaking, notice periods and approvers, tested on a real producer change
 
 ### Session 1: Preparation breaks where producers disagree
@@ -58,13 +58,13 @@ Data Science Track · 4 teaching days + capstone day · 4 sessions · 4 labs · 
 - Classify each disagreement as schema, code, unit or identifier
 - Write a disagreement register that a contract can resolve
 
-#### [day1#rimah-case] Rimah pools three hospital groups for one readmission study
+#### [day1#consortium-case] A health data consortium pools three hospital groups for one readmission study
 
 *The case this week*
 
-- **Sidra Hospitals.** 3,850 encounters this quarter. Its data engineer runs the extract.
-- **Ufuq Medical Group.** 3,216 rows. Its data engineer runs the extract.
-- **Rawdah Hospitals.** 3,252 rows. Its data engineer runs the extract.
+- **Hospital group H1.** 3,252 encounters this quarter. Its data engineer runs the extract.
+- **Hospital group H2.** 3,850 rows. Its data engineer runs the extract.
+- **Hospital group H3.** 3,216 rows. Its data engineer runs the extract.
 
 - **The consumer:** the epidemiologist's 30-day readmission study, and next month a university partner.
 - **Your role:** the consortium's data preparation and privacy engineer.
@@ -82,11 +82,11 @@ Data Science Track · 4 teaching days + capstone day · 4 sessions · 4 labs · 
 
 *Where producers disagree*
 
-| Kind | At Rimah | Fixed by |
+| Kind | In the consortium | Fixed by |
 | --- | --- | --- |
-| **Schema**: names, formats | `AdmissionDate` as dd/mm/yyyy at Ufuq | a column map and a parse rule |
+| **Schema**: names, formats | `AdmissionDate` as dd/mm/yyyy at H3 | a column map and a parse rule |
 | **Codes**: the same idea, other values | sex as M/F, Male/Female, 1/2 | a code map the producer confirms |
-| **Units**: the same number, other scale | weight in pounds at Rawdah | a unit factor in the contract |
+| **Units**: the same number, other scale | weight in pounds at H1 | a unit factor in the contract |
 | **Identifiers**: the same person, other spelling | `SA-` prefix, spaces, Arabic-Indic digits | normalisation before linkage (session 3) |
 
 #### [day1#profile-first] Read every column as text before you trust a type
@@ -100,32 +100,32 @@ raw = {p: U.load(f) for p, f in FILES.items()}
 # every column is a string until you decide
 ```
 
-- Rawdah's `enc_id` is `0000001`: read as a number, it becomes 1.
-- Ufuq's `01/10/2025` is 1 October; a guessing reader may say 10 January.
+- H1's `enc_id` is `0000001`: read as a number, it becomes 1.
+- H3's `01/10/2025` is 1 October; a guessing reader may say 10 January.
 - Profiling on text shows what is there, not what a reader assumed.
 
 #### [day1#units-in-distribution] A unit difference hides in the distribution, not in the type
 
 *Lab 1.1 · step 4*
 
-| Median at | Sidra | Ufuq | Rawdah |
+| Median at | H1 | H2 | H3 |
 | --- | --- | --- | --- |
-| Weight column | 78.3 | 78.1 | 171.7 |
-| Creatinine column | 89.9 | 1.00 | 89.7 |
+| Weight column | 171.7 | 78.3 | 78.1 |
+| Creatinine column | 89.7 | 89.9 | 1.00 |
 
-> **Rawdah: pounds.** 171.7 / 78.3 is 2.2, the kg-to-lb factor.
+> **H1: pounds.** 171.7 / 78.3 is 2.2, the kg-to-lb factor.
 
-> **Ufuq: mg/dL.** 89.9 / 1.00 is about 90, close to 88.4, the mg/dL-to-µmol/L factor.
+> **H3: mg/dL.** 89.9 / 1.00 is about 90, close to 88.4, the mg/dL-to-µmol/L factor.
 
 #### [day1#codes-differ] Compare the shape of codes, not only their values
 
 *Lab 1.1 · step 3*
 
-- **Sidra.** `I50.9`: shape `A99.9`
-- **Ufuq.** `I509`: the dot is gone
-- **Rawdah.** `i50.9`: lower case
+- **H2.** `I50.9`: shape `A99.9`
+- **H3.** `I509`: the dot is gone
+- **H1.** `i50.9`: lower case
 
-A join of diagnosis codes across the three returns Sidra's rows only. Nothing errors; the study shrinks by two thirds.
+A join of diagnosis codes across the three returns H2's rows only. Nothing errors; the study shrinks by two thirds.
 
 #### [day1#register] The disagreement register is the contract's to-do list
 
@@ -148,7 +148,7 @@ Each row: field, producer, kind, what you saw, the fix. Rows marked "confirm" go
 **Question:** All three producers' weight columns pass "a number between 1 and 500". What do you do before pooling them?
 
 - A. Pool them: the rule passed for every producer
-- B. Divide Rawdah's values by 2.2 in the study notebook
+- B. Divide H1's values by 2.2 in the study notebook
 - C. Compare the distributions by producer and confirm the unit with each producer
 - D. Drop weight from the study
 
@@ -156,7 +156,7 @@ Each row: field, producer, kind, what you saw, the fix. Rows marked "confirm" go
 
 Lab 1.1 · 25 min
 
-Profile the encounter extracts of Sidra, Ufuq and Rawdah side by side and write a register of where schema, codes, units and identifiers disagree.
+Profile the encounter extracts of hospital groups H1, H2 and H3 side by side and write a register of where schema, codes, units and identifiers disagree.
 
 [D1_1_profile_producers.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_1_profile_producers.ipynb)
 
@@ -187,7 +187,7 @@ Profile the encounter extracts of Sidra, Ufuq and Rawdah side by side and write 
 - **Service:** freshness and frequency.
 - **People:** the owner, the consumers, who approves a change.
 
-- **The test.** If Rawdah sent pounds tomorrow, would the contract say it was wrong? A list of typed columns would not.
+- **The test.** If H1 sent pounds tomorrow, would the contract say it was wrong? A list of typed columns would not.
 
 #### [day1#odcs-anatomy] ODCS v3.2.0: the contract is a YAML document anyone can read
 
@@ -197,7 +197,7 @@ Profile the encounter extracts of Sidra, Ufuq and Rawdah side by side and write 
 # file: data/contracts/encounter.skeleton.odcs.yaml
 apiVersion: v3.2.0
 kind: DataContract
-id: rimah-encounter
+id: consortium-encounter
 version: 0.1.0
 schema:
   - name: encounter
@@ -217,13 +217,13 @@ slaProperties:
 
 ```yaml
 # file: customProperties: producers
-UFQ:
+H3:
   columns: {admit_date: AdmissionDate, creatinine_umol_l: Creatinine_mgdl}
   date_formats: {admit_date: "%d/%m/%Y"}
   codes: {sex: {Male: M, Female: F}, disposition: {"1": HOME, "3": DIED}}
   transforms: {primary_dx: icd10_dot}
   units: {creatinine_umol_l: 88.42}
-RWD:
+H1:
   units: {weight_kg: 0.453592}
 ```
 
@@ -233,7 +233,7 @@ RWD:
 
 *Lab 1.2 · step 3*
 
-| Metric | At Rimah |
+| Metric | In the consortium |
 | --- | --- |
 | `invalidValues` with `validValues` | sex, ward, disposition in their code sets |
 | `invalidValues` with `pattern` | ICD-10 with the dot |
@@ -247,9 +247,9 @@ RWD:
 
 | Producer | Passed | Failed clause | Value |
 | --- | --- | --- | --- |
-| Sidra | 19 of 19 | none |  |
-| Ufuq | 17 of 19 | duplicate encounter ids; latency | 37 rows; 9 days |
-| Rawdah | 18 of 19 | discharge before admission | 16 rows |
+| H1 | 18 of 19 | discharge before admission | 16 rows |
+| H2 | 19 of 19 | none |  |
+| H3 | 17 of 19 | duplicate encounter ids; latency | 37 rows; 9 days |
 
 Each failure names the producer, the clause and the rows: the producer can act on it.
 
@@ -257,7 +257,7 @@ Each failure names the producer, the clause and the rows: the producer can act o
 
 *Service levels*
 
-**9 days** between Ufuq's newest admission and its delivery; the contract allows 2
+**9 days** between H3's newest admission and its delivery; the contract allows 2
 
 - A late file is easy to see; a file that stops early is not.
 - `slaProperties` latency: the newest record against the delivery date.
@@ -274,11 +274,11 @@ Each failure names the producer, the clause and the rows: the producer can act o
 
 *Checkpoint*
 
-**Question:** Ufuq confirms its creatinine is in mg/dL. Where should the factor 88.42 be written?
+**Question:** H3 confirms its creatinine is in mg/dL. Where should the factor 88.42 be written?
 
-- A. In the contract, as a unit clause for Ufuq's creatinine
+- A. In the contract, as a unit clause for H3's creatinine
 - B. In the preparation pipeline's cleaning step
-- C. In Ufuq's hospital system, by changing its unit
+- C. In H3's hospital system, by changing its unit
 - D. In the study's analysis notebook, with a comment
 
 #### [day1#lab-1-2] One contract for three producers
@@ -296,109 +296,161 @@ Write the shared encounter contract in ODCS with code mappings, unit rules, qual
 - [ ] Read the failures: producer, clause, rows (3 min)
 - [ ] ✱ Stretch: Express one rule as a Soda check in the contract's custom block
 
-### Session 3: Linking patients across producers
+### Session 3: Privacy-preserving linkage across producers
 
-#### [day1#s3] Linking patients across producers
+#### [day1#s3] Privacy-preserving linkage across producers
 
 *Session 3*
 
-- Explain why a plain hash of a national identifier is not a pseudonym
-- Compute a keyed-hash linkage key at each producer after normalisation
-- Measure precision and recall of the linkage against a known truth
+- Separate the linkage unit from the content, so that no single party holds both identities and health data
+- Encode identifiers into keyed Bloom filters at each producer and link them by Dice similarity at a chosen threshold
+- Measure precision and recall of the linkage against a known truth, and compare them with an exact keyed hash
+- Show how a frequency attack reverses single-field encodings, and name the design choices that harden them
 
 #### [day1#why-link] A readmission is often at another hospital group
 
 *The study's need*
 
 - 1,953 pairs of local patients in this quarter's extracts are the same person at two groups.
-- Without linkage those readmissions are invisible to the study.
-- The national identifier links them; it may not travel to the consortium.
+- Without linkage, those readmissions are invisible to the study.
+- The national identifier links them, but it may not leave the producer.
 
-- **The constraint.** Health data is sensitive data under the Personal Data Protection Law. The study needs the link, not the identity.
+- **The constraint.** Health data is sensitive data under the Personal Data Protection Law (PDPL). The study needs the link, not the identity.
 
-#### [day1#pseudonym-vs-anonymous] A pseudonym is still personal data; anonymous data is not
+#### [day1#keyed-hash] An exact keyed hash links equal identifiers, and nothing else
 
-*Words that matter*
+*Recall from FN-106 and DS-309*
 
-|  | Pseudonymised | Anonymised |
-| --- | --- | --- |
-| Who can re-identify | whoever holds the extra information | nobody, irreversibly |
-| Still personal data | yes | no |
-| At Rimah | the linkage key | a release that passes Day 3 and 4 tests |
+- A plain hash of a ten-digit identifier is reversed by trying every value.
+- A keyed hash (HMAC-SHA-256) under a project key cannot be recomputed without the key.
+- The result is a pseudonym: still personal data.
 
-> **The extra information is kept apart.** SDAIA's guideline asks that what is needed to re-identify is held separately, under controls.
+**1,939 of 1,953** true pairs found by the exact keyed hash; the 14 missed have a mistyped digit
 
-#### [day1#plain-hash-reversed] A plain hash of an identifier is reversed by enumeration
+#### [day1#separation] Nobody holds identities and clinical content together
 
-*Lab 1.3 · step 1*
+*The separation principle*
 
-**2.2 s** to reverse one SHA-256 of a national identifier when the first four digits are known
+1. **Each producer** splits a record: identifying part encoded, content part kept with a record number
+2. **Linkage unit** sees encodings only; links them; returns link identifiers
+3. **Analysts** see content and link identifiers only
 
-- About 175,000 hashes a second on one laptop core, in plain Python.
-- All 2 billion candidates: about 3 hours on one core; far less on a graphics card.
-- The identifier's space is small and structured: hashing hides nothing.
+The linkage unit never sees a diagnosis. The analysts never see an identifier or an encoding.
 
-#### [day1#keyed-hash] A keyed hash with a key the consortium never holds
-
-*Lab 1.3 · step 3*
-
-1. **Linkage unit** creates a key for this project
-2. **Each producer** normalises, then HMAC-SHA-256
-3. **Consortium** receives pseudonyms only
-
-- Without the key nobody can recompute or enumerate the pseudonyms.
-- A new project gets a new key: its pseudonyms cannot be joined with this one's.
-
-#### [day1#normalise-first] Normalise first, or one person gets three pseudonyms
+#### [day1#bloom-encoding] A Bloom filter keeps similar inputs similar
 
 *Lab 1.3 · step 2*
 
+1. Start with 1,000 bits, all zero.
+2. Split each field into bigrams: `_1`, `10`, `01`, ...
+3. For each bigram, a keyed hash sets *k* bits.
+4. All fields go into one filter per patient.
+
+| Field | Bits per bigram (*k*) |
+| --- | --- |
+| Identifier | 20 |
+| Name | 10 |
+| Birth date | 10 |
+| Sex | 5 |
+
+A transposed digit changes two or three bigrams of eleven, so only a few bits change.
+
+#### [day1#normalise-first] Every producer normalises the same way, by contract
+
+*Before encoding*
+
 | As typed | Normalised |
 | --- | --- |
-| `1012 345 678` (Ufuq) | `1012345678` |
-| `SA-1012345678` (Rawdah) | `1012345678` |
-| Arabic-Indic digits (Ufuq) | `1012345678` |
-| `101234567` | rejected, not padded |
+| `1012 345 678` (H3) | `1012345678` |
+| `SA-1012345678` (H1) | `1012345678` |
+| `Al Fulani-A`, `AL-FULANI-A` | `alfulania` |
 
-The rule is part of the contract: every producer normalises the same way before hashing.
+The rule is written in the shared contract. A producer that encodes before normalising makes every patient a stranger.
 
-#### [day1#match-rates] Measure linkage against a truth: recall and precision
+#### [day1#dice-threshold] Compare filters by Dice similarity, inside blocks, and choose the threshold from the gap
 
-*Lab 1.3 · steps 4 and 5*
+*Lab 1.3 · step 3*
+
+- **Dice similarity.** 2 × bits set in both ÷ (bits in the first + bits in the second). Identical filters give 1.
+
+| Threshold | Precision | Recall |
+| --- | --- | --- |
+| 0.70 | 0.629 | 1.000 |
+| 0.75 | 0.977 | 1.000 |
+| 0.85 | 1.000 | 1.000 |
+| 1.00 | 1.000 | 0.993 |
+
+True pairs score 0.88 or more. Look-alike strangers stop at 0.80. 0.85 sits in the gap.
+
+#### [day1#match-rates] Approximate linkage finds the mistyped pairs without adding strangers
+
+*Measured against the planted truth*
 
 | Method | Linked pairs | Precision | Recall |
 | --- | --- | --- | --- |
-| Keyed hash, raw identifier | 225 | 1.000 | 0.115 |
-| Keyed hash, normalised | 1,939 | 1.000 | 0.993 |
-| Key A or key B (name, birth date, sex) | 1,977 | 0.988 | 1.000 |
+| Exact keyed hash of the identifier | 1,939 | 1.000 | 0.993 |
+| Record-level Bloom filter, Dice ≥ 0.85 | 1,953 | 1.000 | 1.000 |
 
-Of 1,953 true pairs. Key B recovers the 14 missed by a mistyped identifier and adds 24 look-alike strangers.
+Of 1,953 true pairs. A missed pair hides a readmission. A false pair merges two strangers' histories.
 
-#### [day1#check-hash] Safe to send?
+#### [day1#link-ids] The linkage unit returns link identifiers, never encodings or scores
+
+*Lab 1.3 · step 4*
+
+| producer | local_id | link_id |
+| --- | --- | --- |
+| H2 | S002420 | L660557 |
+| H3 | MRN-000264 | L660557 |
+| H1 | R000005 | L660557 |
+| H2 | S000001 | L283882 |
+
+- 7,021 persons among 8,764 local patients.
+- A link identifier is random and new for each project.
+- Scores and encodings stay with the linkage unit and are deleted after linkage.
+
+#### [day1#frequency-attack] Equal values give equal filters: a frequency attack needs no key
+
+*Lab 1.3 · step 5*
+
+**97%** of patients with one of the ten most common family names re-identified from single-field filters and a public name ranking
+
+- Single-field filters: 60 distinct filters for 60 names in 5,000 records.
+- Rank them by count, line them up with the public ranking: done.
+- Record-level filters repeat only for one person at several groups.
+
+#### [day1#encodings-personal] The encodings are personal data: keep them with the linkage unit, then delete them
+
+*What follows for the consortium*
+
+- **Encode.** Record-level filters, normalisation by contract, one key per project shared by the producers only.
+- **Hold.** Only the linkage unit holds filters and scores, under access logging.
+- **Delete.** Filters and scores are deleted after linkage; link identifiers are what remains.
+
+#### [day1#check-linkage] Which threshold do you run?
 
 *Checkpoint*
 
-**Question:** Ufuq offers to send SHA-256 of each national identifier instead of the identifier. What do you answer?
+**Question:** On a new quarter, true pairs score at least 0.86 and look-alike strangers at most 0.82. Which Dice threshold do you set?
 
-- A. Accept: hashed data is anonymous
-- B. Accept if they remove spaces first
-- C. Ask for the plain identifier and hash it centrally
-- D. Ask for a keyed hash of the normalised identifier, with a project key the consortium does not hold
+- A. 0.75, so that no true pair is missed
+- B. 1.00, so that only identical filters link
+- C. 0.84, between the highest stranger and the lowest true pair
+- D. 0.80, the value that worked last quarter
 
-#### [day1#lab-1-3] A keyed linkage identifier
+#### [day1#lab-1-3] Linkage without sharing identifiers
 
 Lab 1.3 · 25 min
 
-Reverse a plain hash by enumeration, then generate a keyed-hash linkage identifier at each producer after normalising identifiers, and measure the match rate against the planted truth.
+Measure the exact keyed hash, encode each producer's patients into Bloom filters, link them by Dice similarity at a separate linkage unit, return link identifiers instead of encodings, and reverse a careless single-field encoding by frequencies alone.
 
-[D1_3_keyed_linkage.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_3_keyed_linkage.ipynb)
+[D1_3_privacy_linkage.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_3_privacy_linkage.ipynb)
 
-- [ ] Reverse a plain hash of an identifier (5 min)
-- [ ] Normalise identifiers at each producer (7 min)
-- [ ] Keyed hash with a key the consortium never holds (5 min)
-- [ ] Match rate, precision and recall against the truth (5 min)
-- [ ] Add a second key for typing errors (3 min)
-- [ ] ✱ Stretch: Count the false matches the second key adds and decide whether to keep it
+- [ ] The exact keyed hash, measured (3 min)
+- [ ] Encode each patient into a Bloom filter at the producer (7 min)
+- [ ] Link by Dice similarity at the linkage unit and choose a threshold (6 min)
+- [ ] Return link identifiers, not encodings (4 min)
+- [ ] A frequency attack on single-field encodings (5 min)
+- [ ] ✱ Stretch: Encode the same patients under another project's key and compare their similarity
 
 ### Session 4: Versions and breaking changes
 
@@ -414,7 +466,7 @@ Reverse a plain hash by enumeration, then generate a keyed-hash linkage identifi
 
 *Contracts change*
 
-- **January at Ufuq.** A new hospital system; the extract changed four ways; nobody was told.
+- **January at H3.** A new hospital system; the extract changed four ways; nobody was told.
 
 - Versions tell consumers what kind of change it is.
 - Notice gives them time to adapt.
@@ -439,7 +491,7 @@ Reverse a plain hash by enumeration, then generate a keyed-hash linkage identifi
 - values: median 1.00 becomes 89.3: ratio 89.3, the mg/dL-to-µmol/L factor
 - finding: renamed and unit changed: two breaking changes
 
-> **The worse case.** Had Ufuq kept the old name, every type check would pass and creatinine would jump 88-fold.
+> **The worse case.** Had H3 kept the old name, every type check would pass and creatinine would jump 88-fold.
 
 #### [day1#policy-as-data] Write the policy as data, so it is applied the same way every time
 
@@ -457,7 +509,7 @@ POLICY = {
 }
 ```
 
-#### [day1#ufuq-v2-decision] Ufuq version 2: four breaking changes, contract 2.0.0
+#### [day1#h3-v2-decision] H3 version 2: four breaking changes, contract 2.0.0
 
 *Lab 1.4 · step 4*
 
@@ -485,18 +537,18 @@ POLICY = {
 
 *Checkpoint*
 
-**Question:** Rawdah plans to rename `weight_lb` to `weight` and send kilograms. Its engineer calls it a minor clean-up. How do you classify it?
+**Question:** H1 plans to rename `weight_lb` to `weight` and send kilograms. Its engineer calls it a minor clean-up. How do you classify it?
 
 - A. Minor: one column, same data
 - B. Breaking: a rename and a unit change; major version, notice and a parallel run
 - C. Additive: the new unit is better
-- D. Whatever Rawdah decides: it owns the data
+- D. Whatever H1 decides: it owns the data
 
 #### [day1#lab-1-4] A breaking-change policy, tested
 
 Lab 1.4 · 25 min
 
-Draft the consortium's change policy (what counts as breaking, notice periods, who approves) and test it on Ufuq's seeded version 2 extract.
+Draft the consortium's change policy (what counts as breaking, notice periods, who approves) and test it on hospital group H3's seeded version 2 extract.
 
 [D1_4_breaking_changes.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_4_breaking_changes.ipynb)
 
@@ -505,21 +557,21 @@ Draft the consortium's change policy (what counts as breaking, notice periods, w
 - [ ] Catch the change no schema diff shows (5 min)
 - [ ] Apply the policy: version, notice, approver (5 min)
 - [ ] One-page policy text (2 min)
-- [ ] ✱ Stretch: Write the deprecation notice Ufuq should have sent
+- [ ] ✱ Stretch: Write the deprecation notice hospital group H3 should have sent
 
 #### [day1#wrap-up] Three things to keep
 
 *Day 1 · wrap-up*
 
 - **Meaning fails silently.** Units and codes pass type checks. Profile the distributions and write the fix into the contract.
-- **Link, do not identify.** Normalise, then a keyed hash with a key held elsewhere. Measure recall and precision.
+- **Link, do not identify.** Encodings at the producers, linkage apart from the content, link identifiers out. Measure recall and precision.
 - **Change has a process.** Breaking or additive by policy; versions, notice, approval, a parallel run.
 
 #### [day1#next] Day 2: Prepare at scale
 
 *Next*
 
-Thirty million rows on a laptop: lazy queries over partitioned files, loads you can run twice, tables with history, and gates per partition. Set RIMAH_QUICK=1 if your laptop has less than 8 GB of free memory.
+Thirty million rows on a laptop: lazy queries over partitioned files, late data and backfills, history from a change stream, and gates per partition. Set DS405_QUICK=1 if your laptop has less than 8 GB of free memory.
 
 ## Day 2: Prepare at scale
 
@@ -538,17 +590,17 @@ Data Science Track · 4 teaching days + capstone day · 4 sessions · 4 labs · 
 *Today*
 
 - **Session 1 · Columnar files and lazy execution**: Partitioned columnar files and lazy plans that read only what the query needs, measured in time and peak memory
-- **Session 2 · Incremental and idempotent loads**: Loads that give the same table however often they run, by partition overwrite or merge on a key
-- **Session 3 · Tables with history**: Snapshots and versions in an open table format, and an analysis that records the version it read
+- **Session 2 · Partitions, late data and backfills**: Partitions on the filter column, late rows rewritten partition by partition, a backfill that resumes after a crash, and unregistered partitions
+- **Session 3 · Change data capture at scale**: A change stream applied in log order despite repeats, a history table with deletes, as-of queries, and reconciliation with a snapshot
 - **Session 4 · Gates and lineage at scale**: Blocking rules per partition so one bad delivery stops alone, and lineage events that lead back to the producer
 
 #### [day2#review-day1] Yesterday in one decision
 
 *Review of Day 1*
 
-**Question:** Rawdah tells you that from next month its weight column will hold kilograms, under the same name. What do you do first?
+**Question:** Hospital group H1 tells you that from next month its weight column will hold kilograms, under the same name. What do you do first?
 
-- A. Classify it under the policy as a breaking unit change: new major version, notice, a parallel run
+- A. Classify it as a breaking unit change: new major version, notice, a parallel run
 - B. Thank them and remove the unit clause from the contract the same day
 - C. Add an if-statement on the date in the study's pipeline
 - D. Nothing: the range rule will catch any problem
@@ -576,10 +628,10 @@ Data Science Track · 4 teaching days + capstone day · 4 sessions · 4 labs · 
 
 ```
 # file: data/lake/raw
-labs/producer=SDR/month=2025-01/part-0.parquet
-labs/producer=SDR/month=2025-02/part-0.parquet
+labs/producer=H2/month=2025-01/part-0.parquet
+labs/producer=H2/month=2025-02/part-0.parquet
 ...
-labs/producer=RWD/month=2025-12/part-0.parquet
+labs/producer=H1/month=2025-12/part-0.parquet
 ```
 
 #### [day2#rows-vs-columns] A query that needs three columns should read three columns
@@ -587,7 +639,7 @@ labs/producer=RWD/month=2025-12/part-0.parquet
 *Columnar files*
 
 - **A row file (CSV).** Every row is read whole to find three fields in it. Types are guessed on every read.
-- **A column file (Parquet).** Each column is stored apart, typed and compressed, with statistics per block, so a reader skips columns and blocks it does not need.
+- **A column file (Parquet).** Columns stored apart, typed and compressed, with statistics per block: a reader skips what it does not need.
 
 Partitions add a third skip: whole files, by the values in the folder names.
 
@@ -598,7 +650,7 @@ Partitions add a third skip: whole files, by the values in the folder names.
 ```
 # file: q.explain()
 simple π 2/2 ["encounter_id", "value"]
-  Parquet SCAN [.../producer=RWD/month=2025-09/part-0.parquet, ... 2 other sources]
+  Parquet SCAN [.../producer=H1/month=2025-09/part-0.parquet, ... 2 other sources]
   PROJECT 4/8 COLUMNS
   SELECTION: (col("month") == "2025-09") & (col("test_code") == "CREAT")
 ```
@@ -627,7 +679,7 @@ One run on a 14-thread laptop with 34 GB of memory. Your numbers will differ; th
 - Watch joins: an inner join on a filtered side silently drops rows.
 - Watch nulls: `mean` skips them in both tools, `len` counts them.
 
-- **Already in the output.** Rawdah, September: mean highest creatinine **1.57**, other months about 140. Lab 2.4 finds out why.
+- **Already in the output.** H1, September: mean highest creatinine **1.57**, other months about 140. Lab 2.4 finds out why.
 
 #### [day2#streaming] Streaming processes the files in batches, so memory stays flat
 
@@ -643,12 +695,12 @@ One run on a 14-thread laptop with 34 GB of memory. Your numbers will differ; th
 
 *Checkpoint*
 
-**Question:** Your lazy query on the lake is fast but its peak memory is the same as the eager script's. Which change most likely helps?
+**Question:** Your lazy query is fast, but its peak memory equals the eager script's. Which change most likely helps?
 
-- A. Rewrite the lake as one unpartitioned Parquet file, so fewer files are opened
+- A. Rewrite the lake as one unpartitioned Parquet file
 - B. Run it on more CPU cores
 - C. Collect the labs table first, then filter it
-- D. Read the plan: put the month and test filters on the scan and select only needed columns
+- D. Read the plan: put the month and test filters on the scan, and select only needed columns
 
 #### [day2#lab-2-1] From eager to lazy
 
@@ -665,189 +717,144 @@ Rewrite an eager cleaning script as a lazy query over the partitioned lake and c
 - [ ] Streaming for the full size (3 min)
 - [ ] ✱ Stretch: The same query in DuckDB SQL over the same files
 
-### Session 2: Incremental and idempotent loads
+### Session 2: Partitions, late data and backfills
 
-#### [day2#s2] Incremental and idempotent loads
+#### [day2#s2] Partitions, late data and backfills
 
 *Session 2*
 
-- Show that an append load is not idempotent
-- Make a daily load idempotent by partition overwrite or merge
-- Prove idempotence by loading one day twice and comparing table hashes
-- Choose log-based change data capture or a full reload for a source, from how often it is copied, how much changes and whether rows are deleted
+- Choose partition columns from the filters the queries use, and measure what a wrong choice reads
+- Find the partitions a late delivery touches and rewrite only those, proving the others unchanged
+- Run a backfill one partition at a time with a log, so that a re-run resumes and gives the same table
+- Diagnose data that was written but is not found, and register it through the table or its catalog
 
-#### [day2#loads-run-twice] Every load will run twice one day
+#### [day2#late-rows] Rows for closed months keep arriving
 
-*Real schedules*
+*The first week of January*
 
-- **Retry.** The load wrote, then failed before saying "done"; the scheduler runs it again.
-- **Re-delivery.** Ufuq sends 2026-01-03 again with 20 values corrected.
-- **Late correction.** Sidra's 2026-01-05 file corrects 15 results of 2026-01-02.
+- **3 January.** H1 sends 3,300 December encounters, up to 33 days after admission.
+- **5 January.** H3 sends 700 November encounters, up to 65 days late.
+- **6 January.** H2 corrects the discharge dates of 170 December encounters.
 
-**Idempotent:** running a load twice leaves the table exactly as running it once.
+December was released on 2 January. Which parts of 1.2 million rows must change, and only those?
 
-#### [day2#append-doubles] An append load run twice doubles the day, with no error anywhere
+#### [day2#recall-idempotent] Idempotent loads are the starting point, not the topic
+
+*Recall from DS-202*
+
+| Load | Run twice | A late correction |
+| --- | --- | --- |
+| Append | doubles the rows | sits beside the original |
+| Overwrite the delivery's partition | same table | sits beside the original |
+| Merge on the business key | same table | replaces the original |
+
+The proof is as before: load every day twice and compare fingerprints. New at scale: **which partitions** a load rewrites.
+
+#### [day2#partition-filter] Partition on the column your queries filter on
 
 *Lab 2.2 · step 1*
 
-**59,994 → 119,988** rows after loading 2026-01-01 a second time
+| Query: admissions in December 2025 | Files opened | Rows read |
+| --- | --- | --- |
+| Table partitioned by ward | 5 | 1,200,024 |
+| Table partitioned by admission month | 1 | 100,002 |
 
-- Every key duplicated; counts and rates downstream double for that day.
-- Nothing fails: the file is valid, the table accepts it.
+A reader skips a folder only when the filter names its column: ask users how they filter first.
 
-#### [day2#fingerprint] "Same table" means same content, in any order and any files
+#### [day2#partition-size] Too fine is slow too: a partition per day makes many small files
+
+*Lab 2.2 · stretch*
+
+**373 files** thirteen months by admission day, about 3,300 rows each
+
+- A query over all months took 0.9 s by day and 0.5 s by month.
+- Every file has a fixed cost: open it, read its footer, list it.
+- Choose the coarsest partition that still prunes the common filters.
+
+#### [day2#two-clocks] A row has two dates: when it happened and when it arrived
+
+*Arrival and event*
+
+1. **Landing area** by delivery day: `day=2026-01-03/`
+2. **Curated table** by admission month: `admit_month=2025-12/` and `2026-01/`
+
+- Landing follows arrival: easy to load, replay and audit.
+- Curated follows the event, which the study filters on.
+- One delivery can touch several partitions, some of them closed.
+
+#### [day2#touched] Before you load, list the partitions each delivery touches
 
 *Lab 2.2 · step 2*
 
-```python
-# file: Lab 2.2
-def table_hash(df):
-    d = df.select(COLS).sort(KEY)          # fixed columns, fixed order
-    return hashlib.sha256(d.write_csv().encode()).hexdigest()[:16]
-```
+| Delivered | Admission month | Rows | New | Replace | Most days late |
+| --- | --- | --- | --- | --- | --- |
+| 3 January | 2025-12 | 3,300 | 3,300 | 0 | 33 |
+| 5 January | 2025-11 | 700 | 700 | 0 | 65 |
+| 6 January | 2025-12 | 170 | 0 | 170 | 36 |
+| Each day | 2026-01 | 3,300 | 3,300 | 0 | 1 |
 
-Same fingerprint, same rows: the proof that a re-run day gives identical output.
+New rows change counts, replacing rows change values: both reopen a released month.
 
-#### [day2#partition-overwrite] Overwrite the day's partition: a re-run replaces, never adds
+#### [day2#rewrite-touched] Rewrite only the partitions a delivery touches
 
 *Lab 2.2 · step 3*
 
 ```python
 # file: Lab 2.2
-df.write_delta(table, mode="overwrite",
-    delta_write_options={"predicate": f"delivered_day = '{day}'",
-                         "partition_by": ["delivered_day"]})
+for m in touched_months:
+    rows = pl.concat([partition(table, m), new.filter(pl.col("admit_month") == m)])
+    rows = rows.sort("delivered_day").unique(KEY, keep="last")   # newest delivery wins
+    rows.write_delta(table, mode="overwrite", delta_write_options={
+        "predicate": f"admit_month = '{m}'", "partition_by": ["admit_month"]})
 ```
 
-> **Its limit.** Days 1 to 5 by overwrite: 299,991 rows, **15 duplicate keys**: Sidra's corrections landed in day 5's partition, the originals stayed in day 2's.
+After six deliveries, 3 of 13 partitions changed and 10 kept their fingerprint. A delivery applied again changes nothing.
 
-#### [day2#merge-on-key] Merge on the business key: corrections replace what they correct
+#### [day2#closed-months] Late rows meet released figures: wait, or restate
+
+*A rule for late rows*
+
+- **Wait for a window.** Release a month once its rows have had, say, 45 days to arrive.
+- **Release, then restate.** Release on time; list each changed figure in the next release: old value, new value, reason.
+
+Either way, write the rule into the contract.
+
+#### [day2#backfill] A fixed job must run again over every month: a backfill
+
+*Reprocessing history*
+
+- The job counted both the admission and the discharge day; the contract says the difference.
+- So every stay in 13 months is one day too long.
+- Recompute one partition at a time, oldest first, logging each after it is written.
+
+**5.463 → 4.463** mean length of stay in days, before and after the backfill
+
+#### [day2#backfill-resume] A backfill will stop half-way; the re-run must resume, not restart
 
 *Lab 2.2 · step 4*
 
-```python
-# file: Lab 2.2
-DeltaTable(table).merge(df.to_arrow(),
-    predicate="t.encounter_id = s.encounter_id AND t.test_code = s.test_code "
-              "AND t.result_seq = s.result_seq",
-    source_alias="s", target_alias="t") \
-  .when_matched_update_all().when_not_matched_insert_all().execute()
-```
+- run 1: January to July 2025 written and logged
+- August: worker lost before the write
+- run 2: reads the log, skips 7 months, recomputes 6
+- check: every month's fingerprint equals an uninterrupted backfill
 
-Days 1 to 5 by merge: 299,976 rows, **0 duplicate keys**.
-
-#### [day2#proof-twice] The proof: every day loaded twice gives the same fingerprint
-
-*Lab 2.2 · step 5*
-
-- once: days 1, 2, 3, 4, 5 → `fa71c591dcabaeb1`
-- twice: days 1 to 5, again 1 to 5, and day 3 a third time → `fa71c591dcabaeb1`
-- result: identical output when a day is re-run
-
-> **Order still matters.** Replaying day 2 after day 5 puts the old values back until day 5 is replayed. Real pipelines compare a delivery version before updating.
-
-#### [day2#reload-or-capture] Ufuq's dispensing table, copied every 15 minutes: three ways to copy it
-
-*A source refreshed often*
-
-| One day, 96 copies | Rows read | Deletes seen | Needs |
-| --- | --- | --- | --- |
-| Full reload each time | 46,272,005 | all | Nothing but read access |
-| Query on an updated-at column | 6,171 | 0 of 129 | A column every writer keeps current |
-| Log-based change data capture | 6,436 events | 129 of 129 | Read access to the database's change log |
-
-One simulated day of a 480,000-line table: 4,416 inserts, 1,891 updates, 129 deletes.
-
-**Contrast:** Rawdah's ward reference table, 1,840 rows copied weekly with about 12 changes, is simply reloaded.
-
-#### [day2#change-log] Apply events in log order, merged on the key, and remember the last one applied
-
-*Reading the change log*
-
-- seq 66: insert line 480047 (copy 3)
-- seq 78: update line 480047 (copy 3)
-- seq 212: delete line 480047 (copy 8)
-
-| After copy 8 | Line 480047 in the copy |
-| --- | --- |
-| Full reload | gone: correct |
-| Updated-at query | still there, as of seq 78: wrong |
-| Change log | gone: correct |
-
-Applied with the merge of Lab 2.2: insert, update or delete by key, skipping any event at or below the sequence already applied, so a replay changes nothing.
-
-#### [day2#check-idempotent] Which load survives Sidra?
-
-*Checkpoint*
-
-**Question:** Sidra's delivery on day 5 corrects results first delivered on day 2. Which load leaves exactly one row per result, holding the corrected value?
-
-- A. Append each day's file
-- B. Merge each day's file on encounter, test and round
-- C. Overwrite each day's partition
-- D. Append, then drop rows that are identical in every column
-
-#### [day2#lab-2-2] Load one day twice
-
-Lab 2.2 · 25 min
-
-Make the daily laboratory load idempotent and prove it by loading one day twice, including a day the producer delivered again with corrections.
-
-[D2_2_idempotent_load.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_2_idempotent_load.ipynb)
-
-- [ ] The append load and its duplicates (5 min)
-- [ ] A table fingerprint (4 min)
-- [ ] Idempotent: overwrite the day's partition (6 min)
-- [ ] Corrections: merge on the business key (6 min)
-- [ ] Load every day twice and compare (4 min)
-- [ ] ✱ Stretch: Keep a load log so a day is skipped when its file has not changed
-
-### Session 3: Tables with history
-
-#### [day2#s3] Tables with history
-
-*Session 3*
-
-- Read an earlier version of a table by version number
-- Rebuild an analysis set exactly from the recorded version
-- Explain what retention and vacuuming do to time travel
-- Diagnose data that was written but is not found, and register it through the table or its catalog
-
-#### [day2#reproduce-question] "Can you reproduce exactly what the board saw in January?"
-
-*The board's question*
-
-- Since then, producers corrected 2% of December discharge dates.
-- Rawdah delivered late December encounters.
-- Today's table gives different December figures.
-
-- **Without history.** You rebuild from backups, if any, and hope nothing else changed.
-
-#### [day2#table-formats] A table format adds a log of commits to files: every commit is a version
-
-*Open table formats*
-
-- **Delta Lake.** A JSON log beside the Parquet files. Used in the labs through delta-rs: no Java needed.
-- **Apache Iceberg.** Snapshots with metadata files; time travel by snapshot id.
-- **DuckLake.** The catalog in a SQL database; snapshots and time travel.
-
-Same ideas in all three: atomic commits, versions, time travel, schema evolution.
+Safe because each partition is replaced whole in one commit, and logged only after it.
 
 #### [day2#written-not-found] A file in the table's folder is not a file in the table
 
-*Written, but not found*
+*Lab 2.2 · step 5*
 
-| Sidra's curated pharmacy table | January |
+| Curated encounters, after the backfill | Files |
 | --- | --- |
-| Parquet files in `month=2026-01/` | 1 |
-| January files in the table's log | 0 |
-| Rows read through the table | 0 |
-| Rows read by a glob over the folder | 9,387 |
+| Parquet files in the folder | 37 |
+| In the current table | 13 |
+| Replaced, waiting for vacuum | 23 |
+| Never in the table's log | 1 |
 
-- job: copied January's file into the folder: "success"
-- study: January: no rows
-- commit: the same rows appended through the writer: version 3
-- study: January: 9,387 rows
+- job: wrote February into `admit_month=2026-02/`: "success"
+- study: February: 0 rows
+- glob: February: 3,300 rows; whole folder: 2,926,856 rows, not 1,223,824
+- fix: rows appended through the table's writer: February visible
 
 #### [day2#register-partitions] Compare what the metadata lists with what the folder holds
 
@@ -859,77 +866,199 @@ Same ideas in all three: atomic commits, versions, time travel, schema evolution
 | A new folder the catalog has no partition for (a Hive-style catalog) | `ALTER TABLE … ADD PARTITION`, or `MSCK REPAIR TABLE` for every new folder |
 | `month=2026-1` beside `month=2026-01` | Fixing the writer's format: a filter on 2026-01 finds none of its rows |
 
-#### [day2#history-log] Four commits, four versions of December
-
-*Lab 2.3 · step 1*
-
-| Version | Operation | What happened |
-| --- | --- | --- |
-| 0 | WRITE | October and November loaded |
-| 1 | WRITE (append) | December arrives; the board's figures are built here |
-| 2 | MERGE | 2% of December discharges corrected |
-| 3 | WRITE (append) | Rawdah's late December encounters |
-
-#### [day2#record-version] Record the version with the analysis, and the fingerprint of what it produced
-
-*Lab 2.3 · step 2*
-
-```json
-// file: analysis run record
-{"analysis": "december_discharges", "table": "curated/encounters",
- "version": 1, "rows": 15, "fingerprint": "2b4a6dfab81fa30c"}
-```
-
-Version read, fingerprint written: the figures are reproducible.
-
-#### [day2#rebuild-identical] Read version 1, rebuild, compare: identical; today: every cell moved
-
-*Lab 2.3 · steps 3 and 4*
-
-```python
-# file: Lab 2.3
-then = analysis_set(pl.read_delta(TABLE, version=1))
-U.fingerprint(then) == RUN["fingerprint"]   # True
-```
-
-**15 of 15** producer and ward cells differ between version 1 and today (full size)
-
-#### [day2#vacuum] Vacuum deletes the files old versions need
-
-*Lab 2.3 · step 5*
-
-- vacuum: retention 0 hours on a copy
-- read v1: `FileNotFoundError`
-
-- Delta's default retention is seven days.
-- Set it to the reproducibility promise, or snapshot each release with its fingerprint.
-- The board and the data owner decide the promise, not the platform alone.
-
-#### [day2#check-history] Reproduce a release
+#### [day2#check-backfill] Resume the backfill
 
 *Checkpoint*
 
-**Question:** A release from last March must be reproduced. The run log names the table but not the version, and the table is vacuumed weekly with seven days' retention. What is true?
+**Question:** A backfill over 13 monthly partitions stopped while it was writing the eighth. Its log lists seven months. Which re-run is both correct and cheapest?
 
-- A. Read the table as of last March's timestamp
-- B. It cannot be rebuilt exactly from the table; only a kept snapshot of the release would prove it
-- C. Rebuild from today's table: corrections only improve it
-- D. Restore the table to March and rerun
+- A. Start again from the first month
+- B. Recompute only the month that failed
+- C. Skip the seven logged months and recompute the other six, each replacing its partition
+- D. Append the recomputed rows of the other six months
 
-#### [day2#lab-2-3] Rebuild last month
+#### [day2#lab-2-2] Late data and a backfill
+
+Lab 2.2 · 25 min
+
+Compare two partition layouts for the study's filter, find which closed months three late deliveries touch, rewrite only those partitions, backfill a fixed job in a way that survives a crash half-way, and register a partition the table never listed.
+
+[D2_2_late_data_backfill.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_2_late_data_backfill.ipynb)
+
+- [ ] Partitions that match the filter (4 min)
+- [ ] Which partitions does a delivery touch? (5 min)
+- [ ] Rewrite only the touched partitions (5 min)
+- [ ] A backfill that survives a crash (7 min)
+- [ ] Written but not registered (4 min)
+- [ ] ✱ Stretch: Partition by day instead of month and count the small files
+
+### Session 3: Change data capture at scale
+
+#### [day2#s3] Change data capture at scale
+
+*Session 3*
+
+- Apply a change stream by log position, dropping events delivered twice and ignoring arrival order
+- Build a history table with validity intervals from the change stream, deletes included, and query it as of a time
+- Reconcile the table derived from the log with a snapshot, find lost events from partition offsets, and recover by a new snapshot
+- Distinguish a table format's versions from a history table, and set retention for reproducibility and for deletion requests
+
+#### [day2#discharge-question] "What was the patient dispensed at discharge?"
+
+*The study's question*
+
+- H3's pharmacy system keeps only the current dispensing lines.
+- A corrected quantity overwrites the old one.
+- A cancelled line disappears.
+
+- **A copy every evening.** Shows the end of each day. Changes between copies, and lines created and cancelled in between, are lost.
+
+#### [day2#reload-or-capture] Copied every 15 minutes, the table is cheaper to follow through its log
+
+*Recall from DS-202*
+
+| One day, 96 copies | Rows read | Deletes seen |
+| --- | --- | --- |
+| Full reload each time | 46,272,005 | all |
+| Query on an updated-at column | 6,171 | 0 of 129 |
+| Log-based change data capture | 6,436 events | 129 of 129 |
+
+One simulated day of a 480,000-line table: 4,416 inserts, 1,891 updates, 129 deletes.
+
+#### [day2#stream-shape] From the database log to a partitioned stream
+
+*Change data capture at scale*
+
+1. **Database log** every committed change, in order
+2. **Connector** turns changes into events
+3. **Topic** 3 partitions, by line
+4. **Consumer** builds the tables
+
+- **Ordered per partition.** One line's events go to one partition, in order; there is no order across partitions.
+- **At least once.** After a restart, some events arrive twice.
+- **Kept for a while.** A consumer away longer than the retention period loses events.
+
+#### [day2#change-event] Each event says where it sits in the log, what changed, and the row after
+
+*Lab 2.3 · the data*
+
+| lsn | op | line_id | atc_code | quantity | commit_ts | partition · offset |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1000311 | c | H3-RX-0200155 | N02BE01 | 30 | 00:16:57 | 1 · 109 |
+| 1000778 | u | H3-RX-0200155 | N02BE01 | 58 | 00:46:00 | 1 · 269 |
+| 1001493 | d | H3-RX-0200155 |  |  | 01:28:58 | 1 · 502 |
+
+- **lsn**, the log sequence number: unique and increasing, in commit order.
+- **op**: c insert, u update, d delete; a delete carries no row.
+
+#### [day2#log-order] Drop repeats by log position, then apply in log order
+
+*Lab 2.3 · steps 1 and 2*
+
+| One day of H3's stream | Events or lines |
+| --- | --- |
+| Events received | 23,717 |
+| Events delivered twice after a restart | 200 |
+| Events that arrived after a newer event of the same line | 44 |
+| Lines wrong if the last event to *arrive* wins | 22 |
+
+In log order, the last event of each line by lsn decides: 211,092 current lines.
+
+#### [day2#deletes] A delete is a cancelled dispensing: keep it, as an end
+
+*The change a timed copy never sees*
+
+**1,706** lines cancelled during the day
+
+- An updated-at query cannot see a row that no longer exists.
+- Kept by mistake, a cancelled line adds a medicine the patient never took.
+- In the history, a delete closes the line's last version and opens nothing.
+
+#### [day2#history-table] A history table: one row per version, valid from and valid to
+
+*Lab 2.3 · step 3*
+
+| line_id | atc_code | quantity | valid_from | valid_to |
+| --- | --- | --- | --- | --- |
+| H3-RX-0200155 | N02BE01 | 30 | 00:16:57 | 00:46:00 |
+| H3-RX-0200155 | N02BE01 | 58 | 00:46:00 | 01:28:58 |
+
+The day gives 221,811 versions of 212,789 lines. The open versions, with no valid_to, are exactly the current table: 211,092 lines.
+
+#### [day2#as-of] An as-of query: what was true at 14:00 on 7 January?
+
+*Lab 2.3 · step 4*
+
+```python
+# file: Lab 2.3
+hist.filter((pl.col("valid_from") <= ts) &
+            (pl.col("valid_to").is_null() | (pl.col("valid_to") > ts)))
+```
+
+| H3's dispensing lines | Lines | Total quantity |
+| --- | --- | --- |
+| At 14:00 | 206,411 | 6,202,052 |
+| At the end of the day | 211,092 | 6,340,222 |
+
+#### [day2#reconcile] Reconcile with a snapshot: the log and the copy disagree
+
+*Lab 2.3 · step 5*
+
+| Evening snapshot against the log's table | Lines |
+| --- | --- |
+| Only in the snapshot | 224 |
+| Only in the table built from the log | 25 |
+| Values differ | 105 |
+
+- partitions 0, 1: offsets with no jump
+- partition 2: offsets 3,228 to 3,710 never received: 483 events
+
+Log positions may skip numbers; offsets in a partition count one by one, so a jump means lost events.
+
+#### [day2#gap-recovery] A gap cannot be patched: take a new snapshot and mark the gap unknown
+
+*After a gap*
+
+1. **1 · Snapshot** copy the table with its log position
+2. **2 · Restart** read the stream from that position
+3. **3 · Mark** history from the gap to the snapshot: unknown
+
+Unknown is not "no change": an as-of query inside the gap must say it cannot answer.
+
+#### [day2#versions-or-history] A table's versions are not a history table
+
+*Two kinds of history*
+
+- **Table versions (time travel).** What *our table* held after each commit. Record the version read and the output's fingerprint, and a release can be reproduced. Vacuum removes them.
+- **History table.** What *the source* held at any moment, as ordinary rows, for as long as retention allows.
+
+Both keep personal data: a deletion request under the Personal Data Protection Law (PDPL) must reach old versions and history rows.
+
+#### [day2#check-cdc] A replayed batch
+
+*Checkpoint*
+
+**Question:** After a restart, 200 events of one partition arrive again, late in the day. The pipeline keeps each line's last-arrived event. What happens?
+
+- A. Nothing: keeping one event per line already removes the repeats
+- B. Lines that changed again after those events go back to older values
+- C. The load fails with a duplicate-key error
+- D. Only the count of events is inflated; the table is right
+
+#### [day2#lab-2-3] History from a change stream
 
 Lab 2.3 · 25 min
 
-Rebuild last month's analysis set from the table snapshot it was built on, prove it is identical, and measure what later corrections changed.
+Clean one day of a pharmacy change stream that arrived from three partitions, derive the current table and a history table with deletes, answer an as-of question, and reconcile with the evening snapshot to find the events that never arrived.
 
-[D2_3_table_snapshots.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_3_table_snapshots.ipynb)
+[D2_3_change_stream_history.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_3_change_stream_history.ipynb)
 
-- [ ] Read the table's history (4 min)
-- [ ] The analysis run record (4 min)
-- [ ] Rebuild from the recorded version (7 min)
-- [ ] Prove it identical, then diff with today (6 min)
-- [ ] What vacuuming would break (4 min)
-- [ ] ✱ Stretch: Restore the table to the recorded version and compare
+- [ ] Duplicates and order (5 min)
+- [ ] The current table from the log (6 min)
+- [ ] A history table from the change stream (7 min)
+- [ ] An as-of query (4 min)
+- [ ] Reconcile with a snapshot and find the gap (3 min)
+- [ ] ✱ Stretch: Count the versions that lasted under a minute and decide who may compact them
 
 ### Session 4: Gates and lineage at scale
 
@@ -963,7 +1092,7 @@ Median creatinine, µmol/L, all producers, from yesterday's run without gates (f
 
 | Partition | Rows | Invalid |
 | --- | --- | --- |
-| RWD, 2025-09 | 600,012 | 100,002 (16.7%) |
+| H1, 2025-09 | 600,012 | 100,002 (16.7%) |
 | other 35 |  | 0 |
 
 #### [day2#quarantine] Publish what passed, quarantine what failed, and say what is missing
@@ -971,7 +1100,7 @@ Median creatinine, µmol/L, all producers, from yesterday's run without gates (f
 *Lab 2.4 · step 2*
 
 1. **35 partitions** published
-2. **RWD 2025-09** quarantined until Rawdah re-sends
+2. **H1 2025-09** quarantined until H1 re-sends
 3. **September figure** 90.2, from 2 producers, flagged
 
 #### [day2#openlineage] A lineage event says which run read what and wrote what
@@ -981,10 +1110,10 @@ Median creatinine, µmol/L, all producers, from yesterday's run without gates (f
 ```json
 // file: artifacts/D2_4/today.jsonl
 {"eventType": "FAIL",
- "job": {"namespace": "rimah", "name": "rimah.labs_gate"},
+ "job": {"namespace": "consortium", "name": "consortium.labs_gate"},
  "run": {"runId": "dba00c8e-...", "facets": {"gate": {"invalid": 100002, "rows": 600012}}},
- "inputs":  [{"name": "raw/labs/producer=RWD/month=2025-09"}],
- "outputs": [{"name": "quarantine/labs/producer=RWD/month=2025-09"}]}
+ "inputs":  [{"name": "raw/labs/producer=H1/month=2025-09"}],
+ "outputs": [{"name": "quarantine/labs/producer=H1/month=2025-09"}]}
 ```
 
 #### [day2#trace-back] Walk the events backwards from the figure to the partition
@@ -992,20 +1121,20 @@ Median creatinine, µmol/L, all producers, from yesterday's run without gates (f
 *Lab 2.4 · step 4*
 
 - start: `analysis/monthly_creatinine`
-- written by: `rimah.monthly_creatinine`: 36 curated partitions
-- written by: `rimah.labs_publish`: 36 raw partitions; September: 3
-- medians: SDR 89.97 · UFQ 90.51 · **RWD 1.02**
-- traced: Rawdah, September: creatinine in mg/dL under a µmol/L label
+- written by: `consortium.monthly_creatinine`: 36 curated partitions
+- written by: `consortium.labs_publish`: 36 raw partitions; September: 3
+- medians: H2 89.97 · H3 90.51 · **H1 1.02**
+- traced: H1, September: creatinine in mg/dL under a µmol/L label
 
 #### [day2#check-gates] One partition fails
 
 *Checkpoint*
 
-**Question:** Rawdah's September laboratory partition fails its gate. The study's monthly report is due today. What does the pipeline do?
+**Question:** H1's September laboratory partition fails its gate. The study's monthly report is due today. What does the pipeline do?
 
-- A. Stop the whole load until Rawdah re-sends
+- A. Stop the whole load until H1 re-sends
 - B. Publish it with a warning in the log
-- C. Publish the 35 partitions that passed, quarantine Rawdah's September, and flag September as two producers
+- C. Publish the 35 partitions that passed, quarantine H1's September, and flag September as two producers
 - D. Divide the partition's values by 88.42 and publish
 
 #### [day2#lab-2-4] Gates and lineage per partition
@@ -1027,8 +1156,8 @@ Run blocking rules per partition of the lake, quarantine what fails, emit lineag
 *Day 2 · wrap-up*
 
 - **Read less.** Partitions, columns and lazy plans: 2.7 GB became 112 MB for the same answer.
-- **Load twice, same table.** Merge on the business key; prove it with a fingerprint.
-- **Versions and gates.** Record the version you read; gate per partition; emit lineage so a figure can be traced.
+- **Late rows and change streams.** Rewrite only touched partitions; backfill with a log; apply change events in log order.
+- **History and gates.** Reconcile history with a snapshot; record the version you read; gate per partition; emit lineage.
 
 #### [day2#next] Day 3: Synthesise and attack
 
@@ -1061,12 +1190,12 @@ Data Science Track · 4 teaching days + capstone day · 4 sessions · 4 labs · 
 
 *Review of Day 2*
 
-**Question:** Sidra corrects 15 creatinine results three days after sending them. Your daily load overwrites the delivery day's partition. What does the curated table hold afterwards?
+**Question:** Hospital group H1's delivery of 3 January holds 3,300 late December encounters and 1,100 January ones. The curated table is partitioned by admission month. Which partitions should the load rewrite?
 
-- A. The corrected values only
-- B. Both the original and the corrected results: 15 duplicate keys
-- C. Only the latest day, everything else overwritten
-- D. An error: the keys collide
+- A. Only a partition for 3 January, the delivery day
+- B. December and January only; the other months keep their fingerprints
+- C. All thirteen months, to be safe
+- D. January only; the December rows wait for the next backfill
 
 ### Session 1: When synthetic data fits
 
@@ -1089,6 +1218,14 @@ Data Science Track · 4 teaching days + capstone day · 4 sessions · 4 labs · 
 | readmitted within 30 days | about 15% of stays |  |
 
 - **Why a holdout.** Generators see only the training patients. The holdout scores utility (Lab 3.3) and is the "never seen" group every attack compares with (Lab 3.4).
+
+#### [day3#synthetic-terms] Synthetic data: new records drawn from a model of the real ones
+
+*Words for today*
+
+- **Fully synthetic.** Every record is generated. No row belongs to a real person, but the model learnt from real people.
+- **Partially synthetic.** Real records with some columns replaced by generated values. Closer to the truth, and closer to the people.
+- **Generator.** The model that learns the distributions and draws the new records. It can memorise, so its output is tested by attack.
 
 #### [day3#what-synthetic-is-for] A model of the data, sampled: good at patterns, bad at individuals
 
@@ -1205,6 +1342,16 @@ For four data requests, decide between synthetic data, a de-identified extract a
 
 Both run on a laptop CPU in seconds. SDV's HMASynthesizer is the stretch, in Colab.
 
+#### [day3#parent-then-children] Draw the parent, then how many children, then each child given its parent
+
+*Two tables, one generator*
+
+1. **1 · Patient** sex, year of birth, conditions
+2. **2 · Count** the number of stays, given the patient
+3. **3 · Stays** each one given the patient and its place in the history
+
+The identifiers are new numbers. The links between them carry the relation.
+
 #### [day3#tree-draw] Drawing one column
 
 *Lab 3.2 · step 3*
@@ -1263,6 +1410,18 @@ Fit two generators to the patient and encounter tables, an independent baseline 
 - Score analytical utility by training on synthetic and testing on real data
 - Compare the study's key estimate on real and synthetic data
 
+#### [day3#utility-ladder] Utility evidence, from weakest to strongest
+
+*Three levels of evidence*
+
+| Level | Measure | Blind to |
+| --- | --- | --- |
+| 1 · Column by column | distance between marginal distributions | every relation |
+| 2 · Pairs of columns | gap between correlation matrices | the analysis |
+| 3 · The analysis itself | train on synthetic, test on a real holdout; the study's estimate | little that matters to this requester |
+
+Report all three. Decide on the third.
+
 #### [day3#fidelity-vs-fitness] Fidelity scores say the baseline is nearly perfect
 
 *Lab 3.3 · step 1*
@@ -1273,7 +1432,7 @@ Fit two generators to the patient and encounter tables, an independent baseline 
 | Conditional trees | 0.010 | 0.013 |
 | Vendor | 0.000 | 0.000 |
 
-Kolmogorov-Smirnov for numbers, total variation distance for categories; 0 is identical.
+Kolmogorov-Smirnov for numbers, total variation distance for categories; 0 is identical. Fidelity asks how alike the columns look, not whether the analysis gives the same answer.
 
 #### [day3#tstr] Train on synthetic, test on the real holdout
 
@@ -1286,6 +1445,8 @@ Kolmogorov-Smirnov for numbers, total variation distance for categories; 0 is id
 | Conditional trees | 0.705 | 0.001 |
 | Vendor | 0.706 | 0.000 |
 
+AUC is the area under the curve of true against false alarms: 0.5 is guessing, 1.0 is perfect. The gap to real is the price of training on synthetic data, for this model.
+
 #### [day3#study-estimate] The study's own number: does heart failure double the risk?
 
 *Lab 3.3 · step 4*
@@ -1297,6 +1458,16 @@ Kolmogorov-Smirnov for numbers, total variation distance for categories; 0 is id
 | Conditional trees | 1.91 | 1.68 to 2.17 |
 
 > **The baseline would publish "no clear effect".** Its interval includes 1.
+
+#### [day3#build-then-conclude] Build on synthetic data; conclude on real data
+
+*How the study uses it*
+
+1. **1 · Build** the university writes and tests its code on the synthetic pair
+2. **2 · Run** the consortium runs the same code on the real tables
+3. **3 · Release** results only, checked before they leave
+
+Generators tend to weaken effects, so the published estimate comes from real data.
 
 #### [day3#check-utility] What proves utility
 
@@ -1338,7 +1509,7 @@ Train the readmission model on each synthetic dataset, test it on real holdout d
 
 *Privacy by attack*
 
-- **Distance to closest record.** For each synthetic record: is the nearest real record a member (training) or a non-member (holdout)? No copying: about 0.5.
+- **Distance to closest record (DCR).** For each synthetic record: is the nearest real record a member (training) or a non-member (holdout)? No copying: about 0.5.
 - **Membership inference.** For each real record: score "was in training" by its distance to the nearest synthetic record. AUC 0.5 is guessing, 1.0 is certainty.
 
 Members are a random 1,849 of the training patients, as many as the holdout.
@@ -1349,6 +1520,8 @@ Members are a random 1,849 of the training patients, as many as the holdout.
 
 - **27%** of members have an exact twin in the trees' patient table
 - **21%** of non-members, never seen by the generator, have one too
+
+So never count matches alone: compare members with non-members.
 
 #### [day3#attack-results] Per table: the trees pass narrowly, the vendor fails outright
 
@@ -1373,6 +1546,15 @@ Thresholds set by the release board before the results: DCR share ≤ 0.55, AUC 
 - **Measured.** 90% of real training encounters have a vendor record within 0.05 in scaled distance. Membership AUC on encounters: 1.00.
 
 > **"Synthetic" names a process, not a property.** Ask for the method, the holdout and the attack results per table, or run them yourself.
+
+#### [day3#two-promises] Measured attacks or a privacy budget: two different promises
+
+*A formal guarantee*
+
+- **Measured attacks (today).** These attacks failed on this file. A stronger attacker, or a rare patient, may still succeed.
+- **A generator trained with differential privacy.** A bound, ε, on what any one patient can change, whatever the attack. Rare cells and relations lose accuracy first.
+
+A synthetic release from such a generator spends budget like any other release. Tomorrow's ledger counts it.
 
 #### [day3#check-attack] Reading an attack
 
@@ -1431,7 +1613,7 @@ Data Science Track · 4 teaching days + capstone day · 4 sessions · 4 labs · 
 *Today*
 
 - **Session 1 · Disclosure risk in longitudinal records**: Encounter sequences act as quasi-identifiers: risk measured with what an adversary knows, compared with the single-table estimate
-- **Session 2 · Privacy budgets over many releases**: A privacy unit, a contribution bound and a ledger that spends one budget over twelve monthly releases
+- **Session 2 · Privacy budgets over many releases**: A privacy unit, a contribution bound, sequential and parallel composition, and a ledger that spends one budget over twelve monthly releases
 - **Session 3 · Analysis without pooling records**: Federated analysis, secure aggregation and clean rooms: what each hides and what the result still reveals
 - **Session 4 · The release decision**: A release decision a data protection officer can sign: method, lawful basis, classification, residual risk, conditions, approver
 
@@ -1471,6 +1653,16 @@ Data Science Track · 4 teaching days + capstone day · 4 sessions · 4 labs · 
 - **Facts.** Sex and year of birth: anyone who knows you.
 - **Stays.** "In hospital in March for his heart, again in July": a token of month and diagnosis group per stay.
 - **The test.** How many patients match the facts and have every known token? One means found.
+
+#### [day4#history-identifies] Every known stay adds a column that few patients share
+
+*Why a history identifies*
+
+- On one table, risk comes from a few columns: sex, year of birth, region.
+- A history adds a token for every stay: its month and its diagnosis group.
+- Many patients share one token. Few share a whole sequence.
+
+- **So measure it.** Count how many patients match what an adversary could know, for one, two and three known stays.
 
 #### [day4#risk-by-known] Two known stays, with sex and birth year, single out 97% of the patients who have them
 
@@ -1528,6 +1720,7 @@ Measure re-identification risk when encounter sequences act as quasi-identifiers
 *Session 2*
 
 - Bound each person's contribution to a monthly statistic
+- Charge releases by sequential composition, or by parallel composition when the groups are disjoint in people
 - Allocate one budget across twelve releases and keep a ledger
 - Plot error against budget and show why re-releases must be charged
 
@@ -1539,7 +1732,7 @@ Measure re-identification risk when encounter sequences act as quasi-identifiers
 - **Contribution bound**: the most one unit changes the statistic.
 - **Laplace scale** = bound ÷ ε; expected absolute error = scale.
 
-- **New today.** Twelve releases, not one. Every release spends budget, and the spends add up: sequential composition.
+- **New today.** Many releases, not one: how their budgets combine (sequential and parallel composition), and a ledger that enforces the total.
 
 #### [day4#contribution] Count readmitted patients, not readmitted stays
 
@@ -1547,6 +1740,28 @@ Measure re-identification risk when encounter sequences act as quasi-identifiers
 
 - **Stays.** One patient had up to **3** readmitted stays in a month: the noise would need to cover 3.
 - **Patients.** Each patient moves each month's count by at most **1**: about 140 to 200 a month in 2025.
+
+The bound is the sensitivity: the noise is scaled to it, so a smaller bound means less noise for the same ε.
+
+#### [day4#sequential] Sequential composition: releases about the same people add up
+
+*Composition · 1*
+
+- **The rule.** If the same patients can be in every release, the budgets add: ε₁ + ε₂ + … + εₖ.
+- **In Lab 4.2.** Twelve monthly counts at ε = 1/12 each cost ε = 1 for the year. A thirteenth release needs more budget.
+
+The rule holds whatever the releases are: counts, means, a model, a synthetic table.
+
+#### [day4#parallel] Parallel composition: disjoint groups of people cost the largest share, not the sum
+
+*Composition · 2*
+
+| One month's counts, each at ε = 1/12 | Who is in them | Total ε |
+| --- | --- | --- |
+| By region of residence, 7 counts | each patient in exactly one | 1/12 |
+| By hospital group, 3 counts | 1,533 of 7,021 patients (22%) seen at two or three groups | 3/12 |
+
+Disjoint means disjoint in people, not in rows. Fix the groups before you look at the data.
 
 #### [day4#ledger] One budget, two allocations, a ledger that refuses
 
@@ -1585,6 +1800,17 @@ refused: everything at once needs ε=1.0000, 0.9167 left
 | true value | 154 |
 
 - **Charged to the ledger.** Twelve nights at ε = 1/12, then refused. Or store the first noisy value and serve it again: that costs nothing.
+
+#### [day4#every-release] Every answer that leaves the data is charged, whatever it is called
+
+*What counts as a release*
+
+- A dashboard that recomputes a past month.
+- A re-run after a bug fix.
+- A synthetic table from a generator trained with differential privacy.
+- One extra question from the ministry.
+
+- **The ledger is the release register.** Who asked, what, ε, the date. If a release is not in it, the guarantee no longer holds.
 
 #### [day4#check-budget] The nightly dashboard
 
@@ -1646,19 +1872,32 @@ Allocate one privacy budget across twelve monthly readmission statistics with a 
 
 *Lab 4.3 · step 4*
 
-- Two masked values arrive; Rawdah's masks are left in the sum.
-- The survivors reveal the masks they shared with Rawdah; the aggregator removes them: 1,369.
+- Two masked values arrive; hospital group H1's masks are left in the sum.
+- The survivors reveal the masks they shared with H1; the aggregator removes them: 1,369.
 
-- **The rule that follows.** Once recovery starts, a late value from Rawdah is refused: its masks are now known, so it could be unmasked alone.
+- **The rule that follows.** Once recovery starts, a late value from H1 is refused: its masks are now known, so it could be unmasked alone.
 
 #### [day4#output-reveals] The total is exact, so subtraction works
 
 *Lab 4.3 · step 5*
 
-- **Two sites collude.** Total 2,023 minus Sidra's 688 and Ufuq's 681: Rawdah's 654, exactly.
-- **A small subgroup.** Obstetric stays followed by readmission: total 17. The other two subtract theirs: Rawdah had 2.
+- **Two sites collude.** Total 2,023 minus H2's 688 and H3's 681: H1's 654, exactly.
+- **A small subgroup.** Obstetric stays followed by readmission: total 17. The other two subtract theirs: H1 had 2.
 
 > **Protect the output too:** minimum sites and people per cell, and noise on the published total (the stretch adds Laplace noise, ε = 0.5).
+
+#### [day4#protect-what] Name what each method protects before you choose it
+
+*Inputs and outputs*
+
+| Method | Inputs, during the computation | The published output |
+| --- | --- | --- |
+| Federated analysis | yes: records stay at the sites | no |
+| Secure aggregation | yes: only the sum is readable | no |
+| Minimum cell sizes | no | partly: not against subtraction |
+| Differential privacy on the total | no | yes, within a budget |
+
+For the consortium's totals: secure aggregation and noise, together.
 
 #### [day4#check-secagg] What the protocol protects
 
@@ -1713,7 +1952,7 @@ Compute the cross-site readmission rate with a simulated secure-aggregation prot
 - **Data Sharing Policy: eight principles.** Data sharing culture, single source of truth, legitimate purpose, authorized access, transparency, collective accountability, data security, ethical data use.
 - **Secondary use: the applicant.** Legitimate purpose, not profit-oriented; the minimum necessary data; to the data source entity; an academic applicant through the institution with written approval; the request form.
 
-And the PDPL: health data is sensitive; pseudonymised data remains personal data.
+And the Personal Data Protection Law (PDPL): health data is sensitive; pseudonymised data remains personal data.
 
 #### [day4#checklist] Five requirements fail before any question of method
 

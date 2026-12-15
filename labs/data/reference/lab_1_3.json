@@ -1,37 +1,71 @@
 {
+ "attack": {
+  "field_level_distinct_filters": 60,
+  "names_revealed": 3743,
+  "record_level_distinct_filters": 7034,
+  "record_level_largest_group": 3,
+  "records": 5000,
+  "share_revealed": 0.749,
+  "share_revealed_top10_names": 0.972
+ },
  "match": [
   {
-   "correct": 225,
-   "linked_pairs": 225,
-   "method": "keyed hash, raw identifier",
+   "correct": 1939,
+   "linked_pairs": 1939,
+   "method": "exact keyed hash of the identifier",
    "precision": 1.0,
-   "recall": 0.1152,
-   "true_pairs": 1953
+   "recall": 0.9928
+  },
+  {
+   "correct": 1953,
+   "linked_pairs": 1953,
+   "method": "Bloom filter, Dice >= 0.85",
+   "precision": 1.0,
+   "recall": 1.0
+  }
+ ],
+ "thresholds": [
+  {
+   "correct": 1953,
+   "linked_pairs": 3104,
+   "precision": 0.6292,
+   "recall": 1.0,
+   "threshold": 0.7
+  },
+  {
+   "correct": 1953,
+   "linked_pairs": 2000,
+   "precision": 0.9765,
+   "recall": 1.0,
+   "threshold": 0.75
+  },
+  {
+   "correct": 1953,
+   "linked_pairs": 1953,
+   "precision": 1.0,
+   "recall": 1.0,
+   "threshold": 0.8
+  },
+  {
+   "correct": 1953,
+   "linked_pairs": 1953,
+   "precision": 1.0,
+   "recall": 1.0,
+   "threshold": 0.85
+  },
+  {
+   "correct": 1950,
+   "linked_pairs": 1950,
+   "precision": 1.0,
+   "recall": 0.9985,
+   "threshold": 0.9
   },
   {
    "correct": 1939,
    "linked_pairs": 1939,
-   "method": "keyed hash, normalised",
    "precision": 1.0,
    "recall": 0.9928,
-   "true_pairs": 1953
-  },
-  {
-   "correct": 1953,
-   "linked_pairs": 1977,
-   "method": "key A or key B",
-   "precision": 0.9879,
-   "recall": 1.0,
-   "true_pairs": 1953
+   "threshold": 1.0
   }
- ],
- "norm": {
-  "1012 345 678": "1012345678",
-  "101234567": null,
-  "1012345678": "1012345678",
-  "AL FULANI-A": "alfulania",
-  "Al-Fulani-A": "alfulania",
-  "SA-1012345678": "1012345678",
-  "١٠١٢٣٤٥٦٧٨": "1012345678"
- }
+ ]
 }

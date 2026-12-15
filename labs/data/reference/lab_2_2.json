@@ -1,0 +1,109 @@
+{
+ "plans": {
+  "by admission month": {
+   "files_opened": 1,
+   "rows_read": 999
+  },
+  "by ward": {
+   "files_opened": 5,
+   "rows_read": 11988
+  }
+ },
+ "rewritten": {
+  "2026-01-01": [
+   "2026-01"
+  ],
+  "2026-01-02": [
+   "2026-01"
+  ],
+  "2026-01-03": [
+   "2025-12",
+   "2026-01"
+  ],
+  "2026-01-04": [
+   "2026-01"
+  ],
+  "2026-01-05": [
+   "2025-11",
+   "2026-01"
+  ],
+  "2026-01-06": [
+   "2025-12",
+   "2026-01"
+  ]
+ },
+ "touched": [
+  {
+   "admit_month": "2026-01",
+   "day": "2026-01-01",
+   "max_days_late": 0,
+   "new": 60,
+   "replaces": 0,
+   "rows": 60
+  },
+  {
+   "admit_month": "2026-01",
+   "day": "2026-01-02",
+   "max_days_late": 1,
+   "new": 60,
+   "replaces": 0,
+   "rows": 60
+  },
+  {
+   "admit_month": "2025-12",
+   "day": "2026-01-03",
+   "max_days_late": 33,
+   "new": 33,
+   "replaces": 0,
+   "rows": 33
+  },
+  {
+   "admit_month": "2026-01",
+   "day": "2026-01-03",
+   "max_days_late": 1,
+   "new": 60,
+   "replaces": 0,
+   "rows": 60
+  },
+  {
+   "admit_month": "2026-01",
+   "day": "2026-01-04",
+   "max_days_late": 1,
+   "new": 60,
+   "replaces": 0,
+   "rows": 60
+  },
+  {
+   "admit_month": "2025-11",
+   "day": "2026-01-05",
+   "max_days_late": 64,
+   "new": 7,
+   "replaces": 0,
+   "rows": 7
+  },
+  {
+   "admit_month": "2026-01",
+   "day": "2026-01-05",
+   "max_days_late": 1,
+   "new": 60,
+   "replaces": 0,
+   "rows": 60
+  },
+  {
+   "admit_month": "2025-12",
+   "day": "2026-01-06",
+   "max_days_late": 35,
+   "new": 0,
+   "replaces": 5,
+   "rows": 5
+  },
+  {
+   "admit_month": "2026-01",
+   "day": "2026-01-06",
+   "max_days_late": 1,
+   "new": 60,
+   "replaces": 0,
+   "rows": 60
+  }
+ ]
+}

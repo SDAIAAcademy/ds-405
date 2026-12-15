@@ -1,7 +1,7 @@
 ---
 course: "Data Preparation at Scale: Contracts, Synthetic Data and Privacy"
 code: "DS-405"
-version: "2027.2.0"
+version: "2027.3.0"
 deck: "day4"
 day: 4
 language: "en"
@@ -28,7 +28,7 @@ Data Science Track · 4 teaching days + capstone day · 4 sessions · 4 labs · 
 *Today*
 
 - **Session 1 · Disclosure risk in longitudinal records**: Encounter sequences act as quasi-identifiers: risk measured with what an adversary knows, compared with the single-table estimate
-- **Session 2 · Privacy budgets over many releases**: A privacy unit, a contribution bound and a ledger that spends one budget over twelve monthly releases
+- **Session 2 · Privacy budgets over many releases**: A privacy unit, a contribution bound, sequential and parallel composition, and a ledger that spends one budget over twelve monthly releases
 - **Session 3 · Analysis without pooling records**: Federated analysis, secure aggregation and clean rooms: what each hides and what the result still reveals
 - **Session 4 · The release decision**: A release decision a data protection officer can sign: method, lawful basis, classification, residual risk, conditions, approver
 
@@ -68,6 +68,16 @@ Data Science Track · 4 teaching days + capstone day · 4 sessions · 4 labs · 
 - **Facts.** Sex and year of birth: anyone who knows you.
 - **Stays.** "In hospital in March for his heart, again in July": a token of month and diagnosis group per stay.
 - **The test.** How many patients match the facts and have every known token? One means found.
+
+#### [day4#history-identifies] Every known stay adds a column that few patients share
+
+*Why a history identifies*
+
+- On one table, risk comes from a few columns: sex, year of birth, region.
+- A history adds a token for every stay: its month and its diagnosis group.
+- Many patients share one token. Few share a whole sequence.
+
+- **So measure it.** Count how many patients match what an adversary could know, for one, two and three known stays.
 
 #### [day4#risk-by-known] Two known stays, with sex and birth year, single out 97% of the patients who have them
 
@@ -125,6 +135,7 @@ Measure re-identification risk when encounter sequences act as quasi-identifiers
 *Session 2*
 
 - Bound each person's contribution to a monthly statistic
+- Charge releases by sequential composition, or by parallel composition when the groups are disjoint in people
 - Allocate one budget across twelve releases and keep a ledger
 - Plot error against budget and show why re-releases must be charged
 
@@ -136,7 +147,7 @@ Measure re-identification risk when encounter sequences act as quasi-identifiers
 - **Contribution bound**: the most one unit changes the statistic.
 - **Laplace scale** = bound ÷ ε; expected absolute error = scale.
 
-- **New today.** Twelve releases, not one. Every release spends budget, and the spends add up: sequential composition.
+- **New today.** Many releases, not one: how their budgets combine (sequential and parallel composition), and a ledger that enforces the total.
 
 #### [day4#contribution] Count readmitted patients, not readmitted stays
 
@@ -144,6 +155,28 @@ Measure re-identification risk when encounter sequences act as quasi-identifiers
 
 - **Stays.** One patient had up to **3** readmitted stays in a month: the noise would need to cover 3.
 - **Patients.** Each patient moves each month's count by at most **1**: about 140 to 200 a month in 2025.
+
+The bound is the sensitivity: the noise is scaled to it, so a smaller bound means less noise for the same ε.
+
+#### [day4#sequential] Sequential composition: releases about the same people add up
+
+*Composition · 1*
+
+- **The rule.** If the same patients can be in every release, the budgets add: ε₁ + ε₂ + … + εₖ.
+- **In Lab 4.2.** Twelve monthly counts at ε = 1/12 each cost ε = 1 for the year. A thirteenth release needs more budget.
+
+The rule holds whatever the releases are: counts, means, a model, a synthetic table.
+
+#### [day4#parallel] Parallel composition: disjoint groups of people cost the largest share, not the sum
+
+*Composition · 2*
+
+| One month's counts, each at ε = 1/12 | Who is in them | Total ε |
+| --- | --- | --- |
+| By region of residence, 7 counts | each patient in exactly one | 1/12 |
+| By hospital group, 3 counts | 1,533 of 7,021 patients (22%) seen at two or three groups | 3/12 |
+
+Disjoint means disjoint in people, not in rows. Fix the groups before you look at the data.
 
 #### [day4#ledger] One budget, two allocations, a ledger that refuses
 
@@ -182,6 +215,17 @@ refused: everything at once needs ε=1.0000, 0.9167 left
 | true value | 154 |
 
 - **Charged to the ledger.** Twelve nights at ε = 1/12, then refused. Or store the first noisy value and serve it again: that costs nothing.
+
+#### [day4#every-release] Every answer that leaves the data is charged, whatever it is called
+
+*What counts as a release*
+
+- A dashboard that recomputes a past month.
+- A re-run after a bug fix.
+- A synthetic table from a generator trained with differential privacy.
+- One extra question from the ministry.
+
+- **The ledger is the release register.** Who asked, what, ε, the date. If a release is not in it, the guarantee no longer holds.
 
 #### [day4#check-budget] The nightly dashboard
 
@@ -243,19 +287,32 @@ Allocate one privacy budget across twelve monthly readmission statistics with a 
 
 *Lab 4.3 · step 4*
 
-- Two masked values arrive; Rawdah's masks are left in the sum.
-- The survivors reveal the masks they shared with Rawdah; the aggregator removes them: 1,369.
+- Two masked values arrive; hospital group H1's masks are left in the sum.
+- The survivors reveal the masks they shared with H1; the aggregator removes them: 1,369.
 
-- **The rule that follows.** Once recovery starts, a late value from Rawdah is refused: its masks are now known, so it could be unmasked alone.
+- **The rule that follows.** Once recovery starts, a late value from H1 is refused: its masks are now known, so it could be unmasked alone.
 
 #### [day4#output-reveals] The total is exact, so subtraction works
 
 *Lab 4.3 · step 5*
 
-- **Two sites collude.** Total 2,023 minus Sidra's 688 and Ufuq's 681: Rawdah's 654, exactly.
-- **A small subgroup.** Obstetric stays followed by readmission: total 17. The other two subtract theirs: Rawdah had 2.
+- **Two sites collude.** Total 2,023 minus H2's 688 and H3's 681: H1's 654, exactly.
+- **A small subgroup.** Obstetric stays followed by readmission: total 17. The other two subtract theirs: H1 had 2.
 
 > **Protect the output too:** minimum sites and people per cell, and noise on the published total (the stretch adds Laplace noise, ε = 0.5).
+
+#### [day4#protect-what] Name what each method protects before you choose it
+
+*Inputs and outputs*
+
+| Method | Inputs, during the computation | The published output |
+| --- | --- | --- |
+| Federated analysis | yes: records stay at the sites | no |
+| Secure aggregation | yes: only the sum is readable | no |
+| Minimum cell sizes | no | partly: not against subtraction |
+| Differential privacy on the total | no | yes, within a budget |
+
+For the consortium's totals: secure aggregation and noise, together.
 
 #### [day4#check-secagg] What the protocol protects
 
@@ -310,7 +367,7 @@ Compute the cross-site readmission rate with a simulated secure-aggregation prot
 - **Data Sharing Policy: eight principles.** Data sharing culture, single source of truth, legitimate purpose, authorized access, transparency, collective accountability, data security, ethical data use.
 - **Secondary use: the applicant.** Legitimate purpose, not profit-oriented; the minimum necessary data; to the data source entity; an academic applicant through the institution with written approval; the request form.
 
-And the PDPL: health data is sensitive; pseudonymised data remains personal data.
+And the Personal Data Protection Law (PDPL): health data is sensitive; pseudonymised data remains personal data.
 
 #### [day4#checklist] Five requirements fail before any question of method
 

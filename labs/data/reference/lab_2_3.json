@@ -1,3 +1,20 @@
 {
- "rebuilt_fingerprint": "1cc9e9a315ea7dba"
+ "as_of": {
+  "lines_at_14h": 2407,
+  "lines_now": 2696,
+  "quantity_at_14h": 73563,
+  "quantity_now": 83246
+ },
+ "gaps": [
+  [
+   2,
+   189,
+   214
+  ]
+ ],
+ "reconciliation": {
+  "only_in_log_table": 1,
+  "only_in_snapshot": 8,
+  "values_differ": 8
+ }
 }

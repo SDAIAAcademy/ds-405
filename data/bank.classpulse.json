@@ -6,11 +6,11 @@
     "los": [
       {
         "code": "LO1",
-        "description": "Design shared data contracts, a pseudonymous linkage key and a breaking-change policy for a feed with several producers, given three producers whose extracts disagree on schema, codes and units"
+        "description": "Design shared data contracts, a privacy-preserving linkage and a breaking-change policy for a feed with several producers, given three producers whose extracts disagree on schema, codes and units"
       },
       {
         "code": "LO2",
-        "description": "Implement an incremental, idempotent preparation pipeline over partitioned columnar tables with quality gates, given 30 million synthetic rows on a laptop"
+        "description": "Implement an incremental, idempotent preparation pipeline over partitioned columnar tables that handles late data, backfills and change streams behind quality gates, given 30 million synthetic rows on a laptop"
       },
       {
         "code": "LO3",
@@ -18,7 +18,7 @@
       },
       {
         "code": "LO4",
-        "description": "Compute differentially private statistics under a budget shared across repeated releases, given twelve monthly statistics"
+        "description": "Compute differentially private statistics under one budget shared across repeated releases, charging each release by sequential or parallel composition, given twelve monthly statistics"
       },
       {
         "code": "LO5",
@@ -37,7 +37,7 @@
       "prompt": "All three producers' weight columns pass \"a number between 1 and 500\". What do you do before pooling them?",
       "options": [
         "Pool them: the rule passed for every producer",
-        "Divide Rawdah's values by 2.2 in the study notebook",
+        "Divide H1's values by 2.2 in the study notebook",
         "Compare the distributions by producer and confirm the unit with each producer",
         "Drop weight from the study"
       ],
@@ -63,18 +63,18 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000,
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000,
       "slide": 11
     },
     {
       "id": "check-contract-q1",
       "type": "single",
-      "prompt": "Ufuq confirms its creatinine is in mg/dL. Where should the factor 88.42 be written?",
+      "prompt": "H3 confirms its creatinine is in mg/dL. Where should the factor 88.42 be written?",
       "options": [
-        "In the contract, as a unit clause for Ufuq's creatinine",
+        "In the contract, as a unit clause for H3's creatinine",
         "In the preparation pipeline's cleaning step",
-        "In Ufuq's hospital system, by changing its unit",
+        "In H3's hospital system, by changing its unit",
         "In the study's analysis notebook, with a comment"
       ],
       "key": {
@@ -99,23 +99,23 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000,
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000,
       "slide": 21
     },
     {
-      "id": "check-hash-q1",
+      "id": "check-linkage-q1",
       "type": "single",
-      "prompt": "Ufuq offers to send SHA-256 of each national identifier instead of the identifier. What do you answer?",
+      "prompt": "On a new quarter, true pairs score at least 0.86 and look-alike strangers at most 0.82. Which Dice threshold do you set?",
       "options": [
-        "Accept: hashed data is anonymous",
-        "Accept if they remove spaces first",
-        "Ask for the plain identifier and hash it centrally",
-        "Ask for a keyed hash of the normalised identifier, with a project key the consortium does not hold"
+        "0.75, so that no true pair is missed",
+        "1.00, so that only identical filters link",
+        "0.84, between the highest stranger and the lowest true pair",
+        "0.80, the value that worked last quarter"
       ],
       "key": {
         "indices": [
-          3
+          2
         ]
       },
       "lo": [
@@ -125,29 +125,29 @@
       "scored": true,
       "timer": 30,
       "displayMode": "full",
-      "explanation": "A plain hash of a ten-digit identifier is reversed in hours on one core. A secret key held elsewhere makes the pseudonym impossible to recompute for the consortium.",
+      "explanation": "The threshold belongs in the gap of this quarter's scores, from 0.82 to 0.86. Last quarter's 0.80 now links strangers; 1.00 drops every typing error.",
       "misconceptions": [
-        "Treats a reversible hash as anonymisation",
-        "Improves only the format while the space stays small enough to enumerate",
-        "Moves the identifier, not the risk: the consortium would then hold identities",
-        ""
+        "Keeps every true pair but also links the look-alike strangers above 0.75",
+        "Falls back to exact matching and loses every pair with a typing error",
+        "",
+        "Copies last quarter's value, which now links the strangers who score up to 0.82"
       ],
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000,
-      "slide": 30
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000,
+      "slide": 34
     },
     {
       "id": "check-breaking-q1",
       "type": "single",
-      "prompt": "Rawdah plans to rename weight_lb to weight and send kilograms. Its engineer calls it a minor clean-up. How do you classify it?",
+      "prompt": "H1 plans to rename weight_lb to weight and send kilograms. Its engineer calls it a minor clean-up. How do you classify it?",
       "options": [
         "Minor: one column, same data",
         "Breaking: a rename and a unit change; major version, notice and a parallel run",
         "Additive: the new unit is better",
-        "Whatever Rawdah decides: it owns the data"
+        "Whatever H1 decides: it owns the data"
       ],
       "key": {
         "indices": [
@@ -171,16 +171,16 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000,
-      "slide": 39
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000,
+      "slide": 43
     },
     {
       "id": "review-day1-q1",
       "type": "single",
-      "prompt": "Rawdah tells you that from next month its weight column will hold kilograms, under the same name. What do you do first?",
+      "prompt": "Hospital group H1 tells you that from next month its weight column will hold kilograms, under the same name. What do you do first?",
       "options": [
-        "Classify it under the policy as a breaking unit change: new major version, notice, a parallel run",
+        "Classify it as a breaking unit change: new major version, notice, a parallel run",
         "Thank them and remove the unit clause from the contract the same day",
         "Add an if-statement on the date in the study's pipeline",
         "Nothing: the range rule will catch any problem"
@@ -197,7 +197,7 @@
       "scored": true,
       "timer": 30,
       "displayMode": "full",
-      "explanation": "Same name, new unit is the change no schema diff shows. The policy treats it as breaking so that every consumer moves together.",
+      "explanation": "No schema diff shows a new unit under the same name; breaking means every consumer moves together.",
       "misconceptions": [
         "",
         "Assumes a change towards the standard unit cannot hurt, when every consumer that converts pounds now divides kilograms",
@@ -207,19 +207,19 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000,
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000,
       "slide": 3
     },
     {
       "id": "check-lazy-q1",
       "type": "single",
-      "prompt": "Your lazy query on the lake is fast but its peak memory is the same as the eager script's. Which change most likely helps?",
+      "prompt": "Your lazy query is fast, but its peak memory equals the eager script's. Which change most likely helps?",
       "options": [
-        "Rewrite the lake as one unpartitioned Parquet file, so fewer files are opened",
+        "Rewrite the lake as one unpartitioned Parquet file",
         "Run it on more CPU cores",
         "Collect the labs table first, then filter it",
-        "Read the plan: put the month and test filters on the scan and select only needed columns"
+        "Read the plan: put the month and test filters on the scan, and select only needed columns"
       ],
       "key": {
         "indices": [
@@ -233,7 +233,7 @@
       "scored": true,
       "timer": 30,
       "displayMode": "full",
-      "explanation": "Memory follows what is read. If the plan shows a full projection or no selection on the scan, the query reads everything; pushing filters and columns down is what saves memory.",
+      "explanation": "Memory follows what is read: filters and columns pushed onto the scan are what save it.",
       "misconceptions": [
         "Removes the partitions that let the scan skip whole files, so even more is read",
         "Adds threads to a problem of bytes read",
@@ -243,23 +243,23 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000,
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000,
       "slide": 11
     },
     {
-      "id": "check-idempotent-q1",
+      "id": "check-backfill-q1",
       "type": "single",
-      "prompt": "Sidra's delivery on day 5 corrects results first delivered on day 2. Which load leaves exactly one row per result, holding the corrected value?",
+      "prompt": "A backfill over 13 monthly partitions stopped while it was writing the eighth. Its log lists seven months. Which re-run is both correct and cheapest?",
       "options": [
-        "Append each day's file",
-        "Merge each day's file on encounter, test and round",
-        "Overwrite each day's partition",
-        "Append, then drop rows that are identical in every column"
+        "Start again from the first month",
+        "Recompute only the month that failed",
+        "Skip the seven logged months and recompute the other six, each replacing its partition",
+        "Append the recomputed rows of the other six months"
       ],
       "key": {
         "indices": [
-          1
+          2
         ]
       },
       "lo": [
@@ -269,29 +269,29 @@
       "scored": true,
       "timer": 30,
       "displayMode": "full",
-      "explanation": "Only matching on the business key finds the earlier row a correction refers to, wherever it was loaded.",
+      "explanation": "Each logged month was committed whole before its log line; the eighth never was, so replacing it is safe.",
       "misconceptions": [
-        "Repeats every row each time the day is loaded",
+        "Correct, but recomputes seven months that are already right",
+        "Misses the five months after the one that failed",
         "",
-        "Replaces day 5's partition but leaves the originals in day 2's",
-        "Removes duplicates by every column, so the corrected and original rows both stay"
+        "Leaves the old rows of those months beside the recomputed ones"
       ],
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000,
-      "slide": 22
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000,
+      "slide": 26
     },
     {
-      "id": "check-history-q1",
+      "id": "check-cdc-q1",
       "type": "single",
-      "prompt": "A release from last March must be reproduced. The run log names the table but not the version, and the table is vacuumed weekly with seven days' retention. What is true?",
+      "prompt": "After a restart, 200 events of one partition arrive again, late in the day. The pipeline keeps each line's last-arrived event. What happens?",
       "options": [
-        "Read the table as of last March's timestamp",
-        "It cannot be rebuilt exactly from the table; only a kept snapshot of the release would prove it",
-        "Rebuild from today's table: corrections only improve it",
-        "Restore the table to March and rerun"
+        "Nothing: keeping one event per line already removes the repeats",
+        "Lines that changed again after those events go back to older values",
+        "The load fails with a duplicate-key error",
+        "Only the count of events is inflated; the table is right"
       ],
       "key": {
         "indices": [
@@ -305,28 +305,28 @@
       "scored": true,
       "timer": 30,
       "displayMode": "full",
-      "explanation": "Time travel needs both the log entry and the data files; vacuum removed the files. Record versions and keep release snapshots.",
+      "explanation": "The repeats are old events that arrive late. Drop repeats by lsn and apply in log order.",
       "misconceptions": [
-        "Assumes time travel works without the files the old version needs",
+        "Keeping one event per line removes repeats but keeps the wrong one",
         "",
-        "Today's data includes every correction since March",
-        "Restoring needs the same files that vacuum removed"
+        "Nothing in this pipeline checks keys, so nothing fails",
+        "Ignores that the repeats replace newer values in the table"
       ],
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000,
-      "slide": 33
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000,
+      "slide": 40
     },
     {
       "id": "check-gates-q1",
       "type": "single",
-      "prompt": "Rawdah's September laboratory partition fails its gate. The study's monthly report is due today. What does the pipeline do?",
+      "prompt": "H1's September laboratory partition fails its gate. The study's monthly report is due today. What does the pipeline do?",
       "options": [
-        "Stop the whole load until Rawdah re-sends",
+        "Stop the whole load until H1 re-sends",
         "Publish it with a warning in the log",
-        "Publish the 35 partitions that passed, quarantine Rawdah's September, and flag September as two producers",
+        "Publish the 35 partitions that passed, quarantine H1's September, and flag September as two producers",
         "Divide the partition's values by 88.42 and publish"
       ],
       "key": {
@@ -341,7 +341,7 @@
       "scored": true,
       "timer": 30,
       "displayMode": "full",
-      "explanation": "Gating per partition keeps a bad delivery from blocking good ones, and the flag keeps the figure honest about what it contains.",
+      "explanation": "Gating per partition keeps one bad delivery from blocking good ones; the flag says what the figure holds.",
       "misconceptions": [
         "Stops good data from two producers and eleven months because of one partition",
         "Publishes known bad values into the study",
@@ -351,19 +351,19 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000,
-      "slide": 41
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000,
+      "slide": 48
     },
     {
       "id": "review-day2-q1",
       "type": "single",
-      "prompt": "Sidra corrects 15 creatinine results three days after sending them. Your daily load overwrites the delivery day's partition. What does the curated table hold afterwards?",
+      "prompt": "Hospital group H1's delivery of 3 January holds 3,300 late December encounters and 1,100 January ones. The curated table is partitioned by admission month. Which partitions should the load rewrite?",
       "options": [
-        "The corrected values only",
-        "Both the original and the corrected results: 15 duplicate keys",
-        "Only the latest day, everything else overwritten",
-        "An error: the keys collide"
+        "Only a partition for 3 January, the delivery day",
+        "December and January only; the other months keep their fingerprints",
+        "All thirteen months, to be safe",
+        "January only; the December rows wait for the next backfill"
       ],
       "key": {
         "indices": [
@@ -377,18 +377,18 @@
       "scored": true,
       "timer": 30,
       "displayMode": "full",
-      "explanation": "Partition overwrite makes a re-run safe but files the correction under the day it arrived. Only a merge on the business key replaces what it corrects: Lab 2.2 counted 15 duplicate keys before the merge and 0 after.",
+      "explanation": "The table follows the admission month, so a delivery touches the months its rows belong to. Rewrite those whole, and prove that the rest did not change.",
       "misconceptions": [
-        "Assumes overwrite by day reaches rows that belong to an earlier day",
+        "Confuses the day a row arrived with the month it belongs to",
         "",
-        "Confuses a predicate overwrite with a full table rewrite",
-        "Expects the table to enforce a key it was never given"
+        "Correct, but rewrites eleven months for nothing and reopens all of them",
+        "Leaves late rows out of a month the study filters on"
       ],
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000,
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000,
       "slide": 3
     },
     {
@@ -423,9 +423,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000,
-      "slide": 11
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000,
+      "slide": 12
     },
     {
       "id": "check-relation-q1",
@@ -459,9 +459,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000,
-      "slide": 18
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000,
+      "slide": 20
     },
     {
       "id": "check-utility-q1",
@@ -495,9 +495,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000,
-      "slide": 24
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000,
+      "slide": 28
     },
     {
       "id": "check-attack-q1",
@@ -531,9 +531,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000,
-      "slide": 31
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000,
+      "slide": 36
     },
     {
       "id": "review-day3-q1",
@@ -567,8 +567,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000,
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000,
       "slide": 3
     },
     {
@@ -603,9 +603,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000,
-      "slide": 9
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000,
+      "slide": 10
     },
     {
       "id": "check-budget-q1",
@@ -639,9 +639,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000,
-      "slide": 17
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000,
+      "slide": 21
     },
     {
       "id": "check-secagg-q1",
@@ -675,9 +675,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000,
-      "slide": 24
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000,
+      "slide": 29
     },
     {
       "id": "check-decision-q1",
@@ -711,19 +711,19 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000,
-      "slide": 31
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000,
+      "slide": 36
     },
     {
       "id": "q-d1-units-ratio",
       "type": "single",
-      "prompt": "Sidra's creatinine median is 89.9 and Ufuq's is 1.00. Both columns are numeric and complete. What is the most likely explanation, and what follows?",
+      "prompt": "Hospital group H2's creatinine median is 89.9 and hospital group H3's is 1.00. Both columns are numeric and complete. What is the most likely explanation, and what follows?",
       "options": [
-        "Ufuq's patients have healthier kidneys; pool the values as they are",
-        "Ufuq reports mg/dL; confirm with Ufuq and write the factor 88.42 into the contract",
-        "One of the columns is corrupt; drop creatinine from the study",
-        "The medians differ by chance; compare means instead"
+        "H3's patients have healthier kidneys; pool the values as they are and note the difference",
+        "H3 reports mg/dL; confirm it with the producer and put the factor 88.42 in the contract",
+        "One of the columns is corrupt; drop creatinine from the study until it is fixed",
+        "The medians differ by chance in small samples; compare the means instead"
       ],
       "key": {
         "indices": [
@@ -747,18 +747,18 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
     },
     {
       "id": "q-d1-dx-join",
       "type": "single",
-      "prompt": "Rawdah's diagnosis codes look like i50.9 and Ufuq's like I509. A colleague joins all three extracts to a diagnosis lookup on the raw code. What happens?",
+      "prompt": "The diagnosis lookup holds codes such as I50.9, the shape hospital group H2 sends. H1's codes look like i50.9 and H3's like I509. A colleague inner-joins all three extracts to the lookup on the raw code in DuckDB, which compares text exactly, without normalising it. What happens?",
       "options": [
-        "The join fails with an error, so the problem is found at once",
-        "Only codes in the lookup's exact format match, so most Ufuq and Rawdah rows drop out silently",
-        "The database ignores case and dots, so all rows match",
-        "Every row matches, some to the wrong diagnosis"
+        "The join fails with an error, so the problem is found at once and fixed before any analysis",
+        "H2's rows match; every H1 row and most H3 rows drop out without any error",
+        "The database ignores case and dots when it compares text, so all rows match",
+        "Every row matches, but some of them to the wrong diagnosis"
       ],
       "key": {
         "indices": [
@@ -772,7 +772,7 @@
       "scored": true,
       "timer": 30,
       "displayMode": "full",
-      "explanation": "An inner join on codes that were not normalised drops what does not match exactly, without any error; the contract's format rule prevents it.",
+      "explanation": "An inner join keeps exact matches only and raises no error: a lower-case code never matches, and a code without its dot matches only when it had no dot to lose. The contract's format rule prevents it. A expects an error from a silent mismatch, C assumes the join normalises text, and D confuses missed matches with wrong ones.",
       "misconceptions": [
         "Expects a silent mismatch to raise an error",
         "",
@@ -782,15 +782,15 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
     },
     {
       "id": "q-d1-freshness",
       "type": "single",
-      "prompt": "Ufuq's latest delivery passes every column rule, but its newest admission is nine days before the delivery date. The contract allows two. What should the gate do?",
+      "prompt": "Hospital group H3's latest delivery passes every column rule, but its newest admission is nine days before the delivery date. The contract allows two. What should the gate do?",
       "options": [
-        "Block the delivery and ask Ufuq to send a complete extract again",
+        "Block the delivery and ask H3 to send a complete extract again",
         "Accept it: every row is valid",
         "Accept it and fill the missing days with the average of earlier days",
         "Accept it and note the gap in the study's limitations"
@@ -817,17 +817,17 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
     },
     {
       "id": "q-d1-what-in-contract",
       "type": "single",
       "prompt": "Which clause belongs in the shared contract rather than in one consumer's pipeline code?",
       "options": [
-        "The colour scheme of the study's dashboard",
-        "The study's model settings",
-        "Ufuq's mapping of discharge codes 1 to 4 onto HOME, TRANSFER, DIED and LAMA",
+        "The colour scheme of the study's dashboard, so every consumer shows the same figures alike",
+        "The study's model settings, such as the readmission window and the features",
+        "A producer's map of discharge codes 1 to 4 onto HOME, TRANSFER, DIED, LAMA",
         "The name of the notebook that reads the feed"
       ],
       "key": {
@@ -852,18 +852,18 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
     },
     {
       "id": "q-d1-key-custody",
       "type": "single",
-      "prompt": "Producers will send HMAC-SHA-256 of the normalised national identifier. Who should hold the key?",
+      "prompt": "The producers will encode their patients into Bloom filters with a keyed hash. Who should hold the project key?",
       "options": [
-        "The consortium's analysts, so they can check matches",
-        "Nobody: generate it once and delete it",
-        "Each producer its own key",
-        "A linkage unit outside the analysis team, which gives the producers one key for this project"
+        "The consortium's analysts, so they can check the matches the linkage unit reports",
+        "Nobody: generate it once for the first delivery, use it, and delete it at once",
+        "Each producer holds its own key, so no single party can decode all the filters",
+        "The producers, who share one key for this project; the linkage unit never receives it"
       ],
       "key": {
         "indices": [
@@ -877,28 +877,28 @@
       "scored": true,
       "timer": 30,
       "displayMode": "full",
-      "explanation": "The producers need one shared key to produce matching pseudonyms; keeping it away from the analysts keeps the pseudonyms irreversible for them, and a key per project prevents joins across projects.",
+      "explanation": "All producers must encode with the same key, or equal patients give different filters. The linkage unit must not have it: with the key it could encode candidate identifiers itself and test them against the filters.",
       "misconceptions": [
-        "Gives the people who see the data the means to re-identify it",
-        "Producers need the same key to compute matching pseudonyms",
-        "Different keys give different pseudonyms, so nothing links",
+        "Gives the analysts the means to reverse the encodings",
+        "Leaves no way to encode the next delivery the same way",
+        "Makes the same patient's filters differ between producers",
         ""
       ],
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
     },
     {
       "id": "q-d1-linkage-report",
       "type": "single",
-      "prompt": "Adding a second linkage key on name, birth date and sex raised recall from 0.993 to 1.000 and lowered precision from 1.000 to 0.988. What should you report?",
+      "prompt": "Raising the Dice threshold from 0.75 to 0.90 raised precision from 0.977 to 1.000 and lowered recall from 1.000 to 0.998. What should you report?",
       "options": [
-        "Only the recall: the study needs every readmission",
-        "Both numbers with counts: 14 pairs recovered, 24 strangers merged, and a proposed rule to filter them",
-        "Only precision: wrong links are unacceptable",
-        "Neither: the truth file is synthetic, so the numbers mean nothing"
+        "Only the recall of 0.998, because the study needs every readmission and a lost pair hides one",
+        "Both, with counts: 3 true pairs lost, 47 strangers no longer merged",
+        "Only the precision of 1.000, because wrong links are unacceptable in a clinical study",
+        "Neither: the 1,953 true pairs are synthetic, so the numbers mean nothing for the live run"
       ],
       "key": {
         "indices": [
@@ -912,7 +912,7 @@
       "scored": true,
       "timer": 30,
       "displayMode": "full",
-      "explanation": "Linkage makes two errors that bias the study in different directions; the decision needs both, as counts as well as rates.",
+      "explanation": "Precision and recall trade against each other; the study needs both, with counts it can weigh: of 1,953 true pairs, 3 are lost, and 47 merged strangers are removed.",
       "misconceptions": [
         "Hides the merged histories the second key created",
         "",
@@ -922,18 +922,18 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
     },
     {
       "id": "q-d1-hidden-unit",
       "type": "single",
-      "prompt": "Ufuq replaces column Creatinine_mgdl by Creatinine, whose median is 89.3 where the old one was 1.00. How does the policy classify it?",
+      "prompt": "Hospital group H3 replaces column Creatinine_mgdl by Creatinine, whose median is 89.3 where the old one was 1.00. How does the policy classify it?",
       "options": [
-        "Additive: a new column appeared",
+        "Additive: a new column appeared and the old one can be read as before",
         "No change: the same measurement under a clearer name",
         "Breaking: a renamed column and a unit change; a new major version",
-        "Breaking only if the data protection officer objects"
+        "Breaking only if the data protection officer objects to the new column"
       ],
       "key": {
         "indices": [
@@ -957,18 +957,18 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
     },
     {
       "id": "q-d1-new-code",
       "type": "single",
-      "prompt": "Why is a new value in a closed code set (Ufuq's discharge code 5) treated as breaking?",
+      "prompt": "Why is a new value in a closed code set (hospital group H3's discharge code 5) treated as breaking?",
       "options": [
         "The study's mapping does not know it, so those rows become null or drop out",
-        "Any change to a producer's system is breaking",
-        "New codes always mean worse data quality",
-        "It is not: new values are always additive"
+        "Any change to a producer's system is breaking under the consortium's policy",
+        "New codes always mean worse data quality, which the contract must block",
+        "It is not: new values are always additive, whatever kind of code set holds them"
       ],
       "key": {
         "indices": [
@@ -992,18 +992,18 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
     },
     {
       "id": "q-d2-pushdown",
       "type": "single",
       "prompt": "A lazy query over the partitioned lake filters on month = '2025-09' and test_code = 'CREAT' and selects two columns. What does the plan let the scan skip?",
       "options": [
-        "Nothing: lazy only delays the same work",
-        "Only the columns it does not select",
-        "Every partition file whose month is not 2025-09, and every column the query does not need",
-        "Every row group, because the test filter is applied after loading"
+        "Nothing: lazy only delays the same work until the result is collected",
+        "Only the columns it does not select; every partition is still opened",
+        "Every file outside month=2025-09, and every column that neither the filter nor the select needs",
+        "Every row group, because the test filter is only applied after loading"
       ],
       "key": {
         "indices": [
@@ -1017,7 +1017,7 @@
       "scored": true,
       "timer": 30,
       "displayMode": "full",
-      "explanation": "Hive partition values prune whole files and projection pushdown reads only the needed columns; the plan shows both on the scan.",
+      "explanation": "Hive partition values prune whole files, and projection pushdown reads only the columns the filter and the select need; the plan shows both on the scan. A confuses deferring work with reducing it, B forgets pruning by folder name, and D assumes the filter runs after loading.",
       "misconceptions": [
         "Confuses deferring work with reducing it",
         "Forgets partition pruning by the folder names",
@@ -1027,17 +1027,17 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
     },
     {
       "id": "q-d2-memory",
       "type": "single",
       "prompt": "On 30 million rows an eager script peaks at 2.7 GB and the streaming lazy query at 112 MB, with the same result. What explains most of the difference?",
       "options": [
-        "The lazy query reads only the needed partitions and columns and aggregates batch by batch",
-        "Polars compresses data in memory better than pandas",
-        "The eager script has a bug that copies the data",
+        "It reads only the needed partitions and columns, and aggregates batch by batch",
+        "Polars compresses data in memory far better than pandas does for every column type",
+        "The eager script has a bug that copies the whole table twice in memory",
         "The streaming engine uses the disk instead of memory for everything"
       ],
       "key": {
@@ -1062,8 +1062,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
     },
     {
       "id": "q-d2-append-retry",
@@ -1097,18 +1097,18 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
     },
     {
       "id": "q-d2-proof",
       "type": "single",
       "prompt": "Which test proves that a daily load is idempotent?",
       "options": [
-        "The load finishes without errors twice in a row",
-        "Row counts after one load and after two loads are within 1%",
-        "The table has no null values after the second load",
-        "A fingerprint of the table after loading every day once equals the fingerprint after loading every day twice"
+        "The load finishes twice in a row without errors, and the second run reports nothing new",
+        "Row counts after one load and after two loads of every day agree within 1% of each other",
+        "The table has no null values after the second load of the same day",
+        "Its fingerprint after loading each day once equals that after loading each day twice"
       ],
       "key": {
         "indices": [
@@ -1132,13 +1132,13 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
     },
     {
       "id": "q-d2-capture-or-reload",
       "type": "single",
-      "prompt": "Rawdah's admissions table holds 300,000 rows and is copied to the consortium every 10 minutes. About 40 rows change between copies, cancelled admissions are deleted from the source, and the database's change log can be read. How should the copy be kept current?",
+      "prompt": "Hospital group H1's admissions table holds 300,000 rows and is copied to the consortium every 10 minutes. About 40 rows change between copies, cancelled admissions are deleted from the source, and the database's change log can be read. A full read of the table slows the hospital's live system for about two minutes. How should the copy be kept current?",
       "options": [
         "Reload the whole table every 10 minutes to hold the latest state",
         "Query rows whose updated-at time is newer than the last copy",
@@ -1167,18 +1167,18 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
     },
     {
       "id": "q-d2-time-travel",
       "type": "single",
       "prompt": "The December figures sent to the board were built from the curated table. Since then, corrections were merged. The run log recorded version 1. How do you reproduce the board's figures?",
       "options": [
-        "Rebuild from today's table and subtract the corrections",
-        "Read the table at version 1, rebuild the analysis and compare its fingerprint with the recorded one",
-        "Restore last month's backup of the whole lake",
-        "Re-run the analysis today: the figures are close enough"
+        "Rebuild from today's table and subtract each of the corrections merged since December",
+        "Read the table at version 1, rerun the analysis and match the recorded fingerprint",
+        "Restore last month's backup of the whole lake and rerun the analysis on it",
+        "Re-run the analysis today, since the figures will be close enough for the board"
       ],
       "key": {
         "indices": [
@@ -1202,8 +1202,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
     },
     {
       "id": "q-d2-vacuum",
@@ -1237,13 +1237,13 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
     },
     {
       "id": "q-d2-written-not-found",
       "type": "single",
-      "prompt": "A transfer job reports that it wrote March into the folder month=2026-03/ of Ufuq's curated pharmacy table, a Delta table. Queries through the table return no March rows, yet a glob over the folder reads them. What is the most likely cause?",
+      "prompt": "A transfer job reports that it wrote March into the folder month=2026-03/ of hospital group H3's curated pharmacy table, a Delta table. Queries through the table return no March rows, yet a glob over the folder reads them. What is the most likely cause?",
       "options": [
         "The table's log does not list the file, so it is not in this table",
         "The Parquet file is damaged, so table readers skip it without an error",
@@ -1272,16 +1272,16 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
     },
     {
       "id": "q-d2-per-partition",
       "type": "single",
       "prompt": "One of 36 laboratory partitions fails its range gate with 16.7% invalid results. Why gate per partition rather than per load?",
       "options": [
-        "Partitions are faster to check than the whole table",
-        "A per-load gate cannot compute shares",
+        "Partitions are faster to check than the whole table, so the gate costs less",
+        "A per-load gate cannot compute shares such as the 16.7% of invalid results",
         "One bad delivery is quarantined while the other partitions are published",
         "Per-partition gates need no rules in the contract"
       ],
@@ -1307,18 +1307,18 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
     },
     {
       "id": "q-d2-lineage",
       "type": "single",
       "prompt": "A monthly figure dips in September. With OpenLineage run events for every job, how do you find the cause?",
       "options": [
-        "Read the pipeline code line by line",
-        "Walk the events backwards from the figure's dataset to the runs that wrote it and the partitions they read, then inspect September's partitions",
-        "Ask each producer whether they changed anything",
-        "Re-run the whole pipeline and see if the dip remains"
+        "Read every job's pipeline code line by line, from the producers' feeds to the figure",
+        "Walk the run events back from the figure to the partitions it read in September",
+        "Ask each producer whether they changed anything in their September deliveries",
+        "Re-run the whole pipeline from scratch and see whether the dip remains"
       ],
       "key": {
         "indices": [
@@ -1342,18 +1342,18 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
     },
     {
       "id": "q-d3-rare-group",
       "type": "single",
       "prompt": "A pharmacovigilance team needs the actual records of patients in a rare group (obstetric stays with chronic kidney disease). Which option fits?",
       "options": [
-        "A synthetic file of the whole study",
+        "A synthetic file of the whole study, from which the team selects the group",
         "A de-identified extract of that group under an agreement, with minimum columns",
-        "Monthly counts from a query service",
-        "A synthetic file restricted to that group"
+        "Monthly counts of the group from a query service, with every small cell protected",
+        "A synthetic file restricted to that group, generated from its real records"
       ],
       "key": {
         "indices": [
@@ -1377,18 +1377,18 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
     },
     {
       "id": "q-d3-small-counts",
       "type": "single",
       "prompt": "In a synthetic file, cells with fewer than 10 real encounters are off by 153% on average and cells with 50 or more by 10%. What follows for a request for exact small counts?",
       "options": [
-        "Use the synthetic file but round the counts",
-        "Generate a larger synthetic file to reduce the error",
-        "Use the synthetic file: 10% is acceptable",
-        "Answer from the real data through a query service, protecting small counts before publication"
+        "Use the synthetic file but round its counts to the nearest five",
+        "Generate a larger synthetic file, so that the error of small cells shrinks",
+        "Use the synthetic file, because an average error of 10% is acceptable",
+        "Answer from the real data through a query service, protecting the small counts"
       ],
       "key": {
         "indices": [
@@ -1412,18 +1412,18 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
     },
     {
       "id": "q-d3-university-plan",
       "type": "single",
       "prompt": "A university wants patient-level rows to develop a readmission model. Which plan states its residual risk honestly?",
       "options": [
-        "Send a synthetic file: synthetic data carries no risk",
-        "Send the pseudonymised table: no names are in it",
-        "A synthetic file for development, released only after per-table attacks pass, with the final model fitted on real data by the consortium",
-        "Refuse: no option is safe"
+        "Send a synthetic file, because no risk remains once the rows are generated from a model",
+        "Send the pseudonymised table, because no risk remains once names and national identifiers are removed",
+        "Synthetic rows for development, because per-table attacks passed, with the remaining risk stated; the consortium fits the final model",
+        "Refuse the request, because the remaining risk of any patient-level option is too high"
       ],
       "key": {
         "indices": [
@@ -1437,7 +1437,7 @@
       "scored": true,
       "timer": 30,
       "displayMode": "full",
-      "explanation": "The synthetic file serves development; its privacy is shown by attacks and its utility by the gap to the real model, which is why the final fit stays on real data.",
+      "explanation": "The synthetic file serves development and the plan says what risk remains: its privacy is shown by attacks and its utility by the gap to the real model, which is why the final fit stays on real data. A takes the word synthetic as a guarantee, B forgets that pseudonymised data stays personal data, and D ignores a risk that can be measured and controlled.",
       "misconceptions": [
         "Takes the word synthetic as a privacy guarantee",
         "Forgets that pseudonymised data stays personal data",
@@ -1447,8 +1447,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
     },
     {
       "id": "q-d3-relation",
@@ -1456,8 +1456,8 @@
       "prompt": "Encounters are generated with one model and patients with another, and each encounter gets a random patient. What is lost?",
       "options": [
         "How the number and kind of stays depend on the patient",
-        "Referential integrity between the two tables",
-        "The distribution of each encounter column",
+        "Referential integrity between the two tables, so stays point to missing patients",
+        "The distribution of each encounter column, such as length of stay",
         "Nothing, if both models are good"
       ],
       "key": {
@@ -1482,8 +1482,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
     },
     {
       "id": "q-d3-leaf",
@@ -1517,18 +1517,18 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
     },
     {
       "id": "q-d3-tstr",
       "type": "single",
       "prompt": "A generator matches every column's distribution within 2%. Trained on its data, the readmission model scores AUC 0.665 on the real holdout; trained on real data, 0.706. What do you report?",
       "options": [
-        "Utility is high: the marginals match",
+        "Utility is high, because the marginals match within 2% for every column",
         "The file loses relationships the model relies on: a gap of 0.041 to the real model",
-        "The test is wrong: AUC should be measured on the synthetic data",
-        "Utility cannot be measured without the generator's code"
+        "The test is wrong: AUC should be measured on the synthetic data, not the real holdout",
+        "Utility cannot be measured without the generator's code and its settings"
       ],
       "key": {
         "indices": [
@@ -1552,18 +1552,18 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
     },
     {
       "id": "q-d3-estimate",
       "type": "single",
       "prompt": "On real data the readmission risk ratio for heart failure is 2.07 (1.84 to 2.33). On a synthetic file it is 1.16 (0.96 to 1.41). What does this mean for the study?",
       "options": [
-        "The synthetic file is fine: both show heart failure raises risk",
-        "The synthetic file is more private, so its estimate is better",
+        "The synthetic file is fine, because both estimates show that heart failure raises the risk",
+        "The synthetic file is more private, so its estimate is the better one to report",
         "A study run on it would report no clear effect: the file is not fit for this analysis",
-        "Average the two estimates"
+        "Average the two estimates and report the result with the wider interval"
       ],
       "key": {
         "indices": [
@@ -1587,17 +1587,17 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
     },
     {
       "id": "q-d3-vendor",
       "type": "single",
       "prompt": "A vendor's synthetic file gives a membership-inference AUC of 1.00 on encounters and 0.90 on patients. What do you tell the release board?",
       "options": [
-        "The file copies its training records: it fails, whatever it is called",
-        "The attack is broken: a synthetic file cannot score 1.00",
-        "It passes on average across tables",
+        "The file copies its training records: it fails, even though it is labelled synthetic",
+        "The attack is broken, because a synthetic file cannot score an AUC of 1.00",
+        "It passes on average across the two tables, at an AUC of 0.95",
         "Exact twins in coarse tables explain it; accept the file"
       ],
       "key": {
@@ -1622,18 +1622,18 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
     },
     {
       "id": "q-d3-holdout",
       "type": "single",
       "prompt": "Why compare synthetic records with a holdout the generator never saw, rather than count exact matches with the training data?",
       "options": [
-        "Exact matches are too slow to compute",
-        "The holdout is larger, so the test is more precise",
-        "Exact matches are always zero in good synthetic data",
-        "Chance matches happen for anyone; only members being closer than non-members shows memorisation"
+        "Exact matches with the training data are too slow to compute on a large table",
+        "The holdout is larger than the training data, so the test is more precise",
+        "Exact matches are always zero in good synthetic data, so counting them tells you nothing",
+        "Chance matches happen; copying shows only when members lie closer than non-members"
       ],
       "key": {
         "indices": [
@@ -1657,17 +1657,17 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
     },
     {
       "id": "q-d4-sequences",
       "type": "single",
       "prompt": "An extract shows 4% of patients unique on sex, year of birth and region. With two known stays (month and diagnosis group) added, 97% of the patients who have two stays are unique. Which number describes the extract's risk?",
       "options": [
-        "4%: the stays are not identifiers",
+        "4%, because stays are not identifiers and only the patient columns can single someone out",
         "97%, for an adversary who knows two stays: the sequence of stays is a quasi-identifier",
-        "The average of the two",
+        "The average of the two figures, weighted by the number of patients in each",
         "Neither: pseudonymised data cannot be re-identified"
       ],
       "key": {
@@ -1692,18 +1692,18 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
     },
     {
       "id": "q-d4-truncation",
       "type": "single",
       "prompt": "Truncating each patient's history to two stays dropped 24% of stays and raised uniqueness at two known stays from 21% to 47%. Why did the risk rise?",
       "options": [
-        "Truncation adds new information to each record",
-        "The adversary knows more after truncation",
-        "Other patients' later stays were the crowd that matched a person's known stays; removing them left fewer candidates",
-        "It did not: the measurement must be wrong"
+        "Truncation adds new information to each record, such as the order of the stays",
+        "The adversary knows more after truncation, because fewer stays are left to guess between",
+        "Others' stays were the crowd that hid each person; removing them left fewer look-alikes",
+        "It did not rise: the measurement must be wrong, since data was removed"
       ],
       "key": {
         "indices": [
@@ -1727,18 +1727,18 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
     },
     {
       "id": "q-d4-bound",
       "type": "single",
-      "prompt": "Monthly counts of readmitted stays are to be released with Laplace noise. One patient can have three readmitted stays in a month. What should be done first?",
+      "prompt": "Monthly counts of readmitted stays are to be released with Laplace noise. One patient can have up to three readmitted stays in a month. What should be done first?",
       "options": [
-        "Bound each patient's contribution, for example by counting readmitted patients, and calibrate the noise to that bound",
-        "Use the same noise as for a count where each person adds one",
-        "Remove patients with more than one stay",
-        "Add noise only to months with such patients"
+        "Bound each patient's contribution, by counting patients or capping stays at three, and scale the noise to it",
+        "Use the same noise as for a count where each person adds one, since such stays are rare",
+        "Remove the patients with more than one readmitted stay from the monthly count",
+        "Add noise only to the months in which such patients appear, and none elsewhere"
       ],
       "key": {
         "indices": [
@@ -1752,7 +1752,7 @@
       "scored": true,
       "timer": 30,
       "displayMode": "full",
-      "explanation": "The noise scale is the contribution bound divided by ε; a statistic in which each patient moves each count by at most 1 keeps the guarantee for patients.",
+      "explanation": "The noise scale is the contribution bound divided by ε: counting patients bounds it at 1, capping stays at three bounds it at 3 and needs three times the noise. B ignores that one patient moves the count by up to three, C changes the population instead of bounding the contribution, and D reveals which months contain such patients.",
       "misconceptions": [
         "",
         "Ignores that a person can move the count by more than one",
@@ -1762,18 +1762,18 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
     },
     {
       "id": "q-d4-error",
       "type": "single",
-      "prompt": "A yearly budget of ε = 1 is split over twelve monthly counts with Laplace noise. What is the expected absolute error of one month, and how do you halve it?",
+      "prompt": "A yearly budget of ε = 1 is split equally over twelve monthly counts. Each count has sensitivity 1, since one patient changes it by at most 1, and is released with Laplace noise. What is the expected absolute error of one month, and how do you halve it?",
       "options": [
-        "1 patient; halve it by rounding",
+        "1 patient, since ε is 1; halve it by rounding each count to the nearest five",
         "12 patients; halve it by adding a second noisy release and averaging, at no charge",
-        "12 patients; halve it by publishing only the months with large counts",
-        "12 patients; halve it with twice the budget per month, or with half as many releases"
+        "12 patients; halve it by publishing only the months whose counts are large",
+        "12 patients; halve it with twice the ε per month, a yearly ε of 2, or six releases instead of twelve"
       ],
       "key": {
         "indices": [
@@ -1787,7 +1787,7 @@
       "scored": true,
       "timer": 30,
       "displayMode": "full",
-      "explanation": "With bound 1 and ε = 1/12 per month the Laplace scale, and the expected absolute error, is 12; halving it needs twice the ε per release.",
+      "explanation": "With sensitivity 1 and ε = 1/12 per month, the Laplace scale, which is also the expected absolute error, is 1 / (1/12) = 12; halving it needs twice the ε per release. A confuses ε with the noise scale, B forgets that every release spends budget, and C makes the choice of months itself a disclosure.",
       "misconceptions": [
         "Confuses ε with the noise scale",
         "Thinks averaged re-releases are free",
@@ -1797,18 +1797,18 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
     },
     {
       "id": "q-d4-rerelease",
       "type": "single",
       "prompt": "A dashboard recomputes last month's count every night with fresh noise, but the ledger records only the first release. What is wrong?",
       "options": [
-        "Nothing: each copy has the same ε",
-        "Each copy is a release; averaging them recovers the true count, so the real spend grows nightly",
-        "The counts will drift upwards",
-        "The ledger will refuse after twelve nights"
+        "Nothing is wrong: each copy has the same ε, so together they cost no more than the first",
+        "Each copy is a release: averaging them recovers the count, so the spend grows nightly",
+        "The counts will drift upwards over the month as the fresh noise accumulates",
+        "The ledger will refuse after twelve nights, once the yearly budget is reached"
       ],
       "key": {
         "indices": [
@@ -1832,18 +1832,18 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
     },
     {
       "id": "q-d4-subtraction",
       "type": "single",
-      "prompt": "Three hospital groups pool a readmission count by secure aggregation and publish the exact total. Sidra and Ufuq compare notes. What can they learn?",
+      "prompt": "Three hospital groups, H1, H2 and H3, pool a readmission count by secure aggregation and publish the exact total. H2 and H3 compare notes. What can they learn?",
       "options": [
-        "Nothing: secure aggregation hides every input",
-        "Only an approximate value for Rawdah",
-        "Rawdah's exact count: the total minus their own",
-        "Each patient's record at Rawdah"
+        "Nothing, because secure aggregation hides every site's input",
+        "Only an approximate range for H1's count",
+        "H1's exact count: the total minus their own",
+        "Each patient's record at H1"
       ],
       "key": {
         "indices": [
@@ -1867,8 +1867,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
     },
     {
       "id": "q-d4-dropout",
@@ -1902,18 +1902,18 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
     },
     {
       "id": "q-d4-decision",
       "type": "single",
-      "prompt": "A professor emails a request for all record-level columns, for a thesis, with institutional approval 'to follow'. The synthetic pair passes every attack. What does the release board decide?",
+      "prompt": "A professor emails a request for all record-level columns, for a thesis, with institutional approval 'to follow'. The two synthetic tables pass every attack. What does the release board decide?",
       "options": [
-        "Approve the synthetic pair now: it is safe",
-        "Send a de-identified extract, which needs no approval",
-        "Reject the request permanently",
-        "Conditional approval: resubmission through the institution with written approval, on the form, with the minimum necessary data"
+        "Approve the two synthetic tables now, because they pass every attack the board set",
+        "Send a de-identified extract instead, which needs no ethics approval for a student's thesis",
+        "Reject the request permanently, since the email came outside the usual form",
+        "Conditional: a resubmission through the institution, with written approval and the minimum data"
       ],
       "key": {
         "indices": [
@@ -1937,18 +1937,18 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
     },
     {
       "id": "q-d4-residual",
       "type": "single",
       "prompt": "Which line belongs in a release decision record as a residual risk?",
       "options": [
-        "'Data will be handled responsibly'",
-        "'Membership AUC 0.55 on patients and 0.51 on encounters, under the board's threshold of 0.60; the file remains derived from personal data'",
-        "'Synthetic data carries no risk'",
-        "'The risk is low'"
+        "'Data will be handled responsibly by every user, under the consortium's policies'",
+        "'Membership AUC 0.55 and 0.51, under the threshold of 0.60; the file is derived from personal data'",
+        "'Synthetic data carries no risk, because no row in it belongs to a real patient'",
+        "'The risk is low, as the generator was tested by the vendor before delivery'"
       ],
       "key": {
         "indices": [
@@ -1972,8 +1972,710 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797272885000,
-      "updatedAt": 1797272885000
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
+    },
+    {
+      "id": "q-d1-birth-calendar",
+      "type": "single",
+      "prompt": "Before mapping, you profile the birth-date column of the three producers' patient extracts (hospital groups H1, H2 and H3). The profile gives these lines.\nH2: text in the form YYYY-MM-DD; years 1931 to 2025;\nH3: text in the form DD/MM/YYYY; years 1931 to 2025;\nH1: text in the form YYYY-MM-DD; years 1349 to 1447;\nAll three: complete, and every value parses as a date.\nWhat should the disagreement register record for this column?",
+      "options": [
+        "A format disagreement at H3 only, because H1's values all parse as dates without any error",
+        "A quality defect at H1, because birth years before 1900 are impossible; its rows are rejected",
+        "No disagreement, because every column is complete and every value parses as a valid date",
+        "A format disagreement at H3 and a calendar disagreement at H1, both resolved by contract rules"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "H1's years 1349 to 1447 are Hijri years: 1447 began in mid-2025 and 1349 corresponds to about 1930, the same span as the others' 1931 to 2025. H3 writes the day first. Both are disagreements that the contract resolves with a stated conversion, confirmed with each producer.",
+      "misconceptions": [
+        "Takes a clean parse as proof that the values mean the same thing",
+        "Reads another calendar as bad data instead of asking the producer",
+        "Confuses completeness and parsing with agreement in meaning",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
+    },
+    {
+      "id": "q-d1-unmapped-code",
+      "type": "single",
+      "prompt": "The shared encounter contract maps each producer's ward codes to the consortium's code list. One blocking rule says that unmapped codes may make up at most 1% of an extract's rows. Hospital group H1's January extract has 1,240 encounters, and 31 of them carry the ward code ICU-P, which is not in H1's map. What should the contract run report, and what happens next?",
+      "options": [
+        "Fail: 2.5% of rows are unmapped, above the 1% limit; block the extract and ask H1 about ICU-P",
+        "Pass: 31 rows is a small number, so the run continues and the pipeline writes a warning to its log",
+        "Fail: the pipeline maps ICU-P to the adult intensive care code itself and then runs the contract again",
+        "Pass: the 31 rows are dropped as invalid, and the other 1,209 encounters are loaded as usual"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "31 / 1,240 = 2.5%, above the 1% limit, so the blocking rule stops the extract. The meaning of a new code is the producer's to state; once H1 confirms it, the map is extended through a contract change.",
+      "misconceptions": [
+        "",
+        "Judges the rule by the count of rows instead of the stated rate",
+        "Guesses a code's meaning in one consumer's pipeline instead of asking the producer",
+        "Drops rows silently, which removes those patients from the study"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
+    },
+    {
+      "id": "q-d1-dice-choice",
+      "type": "single",
+      "prompt": "The linkage unit tests its Bloom-filter encodings on a synthetic set with known truth. The test gives these lines.\nTrue pairs: lowest Dice score 0.79;\nDifferent people: highest Dice score 0.81; 99% score below 0.70;\nCandidate pairs scoring above 0.80: 2,410;\nCandidate pairs scoring above 0.82: 2,370.\nThe study would rather lose a true pair than merge two people. Which threshold should the linkage unit use?",
+      "options": [
+        "0.70, because 99% of the pairs of different people score below this value in the test",
+        "0.79, the lowest score of a true pair, so that no true pair in the test is lost",
+        "0.80, halfway between the two groups, accepting a few errors of each kind in the test",
+        "0.82, just above the highest score of different people, accepting a few lost true pairs"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Only above 0.81 does no tested pair of different people remain, so 0.82 merges nobody in the test. It gives up the 2,410 - 2,370 = 40 candidate pairs scoring between 0.80 and 0.82, some of them true pairs, which the study accepts. 0.79 and 0.80 would merge tested strangers.",
+      "misconceptions": [
+        "Uses a percentile, so the 1% of different people above 0.70 are merged",
+        "Maximises recall when the study asked for precision first",
+        "Splits the difference instead of applying the stated preference",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
+    },
+    {
+      "id": "q-d1-harden-encoding",
+      "type": "multi",
+      "prompt": "A producer proposes one Bloom filter per field, name and birth date separately, under the shared project key. Which TWO changes make a frequency attack on these encodings harder? (Choose TWO.)",
+      "options": [
+        "Encode all fields of a record into one record-level filter before it is sent",
+        "Keep one filter per field but replace the project key with a longer 512-bit key",
+        "Salt each name's encoding with the record's birth year, so equal names differ across years",
+        "Send the filters to the linkage unit in a random order instead of in record order"
+      ],
+      "key": {
+        "indices": [
+          0,
+          2
+        ]
+      },
+      "lo": [
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A frequency attack counts how often each filter repeats and lines the counts up with public name frequencies. A record-level filter and a salt from another field both make equal names give different filters; a longer key or a new order leaves every repeat in place.",
+      "misconceptions": [
+        "",
+        "Expects a longer key to hide frequencies, though equal names still give equal filters under any key",
+        "",
+        "Thinks row order matters, though the attack only counts how often each filter repeats"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
+    },
+    {
+      "id": "q-d1-version-notice",
+      "type": "single",
+      "prompt": "Hospital group H3 notifies the consortium of changes to its encounter extract, now under contract version 1.4.0. From next month, the column los_days becomes los_hours and holds hours, a new optional column triage_level is added, and the closed code list for discharge status gains the value 7. Four consumers read the extract, including the readmission study. The consortium's policy says: a breaking change needs a new major version, 60 days' notice and a 30-day parallel run; an additive change needs a minor version and 14 days' notice. H3 proposes version 1.5.0 with 14 days' notice, to save the SAR 18,000 that a parallel run costs. What should the data board decide?",
+      "options": [
+        "Accept 1.5.0 with 14 days' notice, because no column is removed and every old value stays valid for consumers",
+        "Require 2.0.0 and 60 days' notice, and skip the parallel run to save the SAR 18,000",
+        "Require 2.0.0, 60 days' notice and a parallel run, as the unit change and the new code are breaking",
+        "Accept 1.5.0 with 14 days' notice if H3 also keeps sending los_days during those 14 days"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Two changes are breaking: hours instead of days (a unit and name change) and a new value in a closed code list; only triage_level is additive. One breaking change makes the release major: 2.0.0, 60 days' notice and 30 days of both versions. The SAR 18,000 does not change the class.",
+      "misconceptions": [
+        "Counts only removals as breaking, missing the unit change and the new value in a closed code list",
+        "Drops the step that protects consumers to save money, against the policy",
+        "",
+        "Keeps the old column briefly but ignores the new closed-list value and the notice period"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
+    },
+    {
+      "id": "q-d2-faster-different",
+      "type": "single",
+      "prompt": "You rewrite the eager cleaning script for the laboratory table as a lazy query over the partitioned lake. On the same input, the eager script takes 41 seconds, peaks at 6.2 GB of memory and returns 14,212 rows. The lazy query takes 1.3 seconds, peaks at 0.3 GB and returns 14,198 rows. What should you conclude?",
+      "options": [
+        "Adopt the lazy query: it is 31 times faster, and 14 rows out of 14,212 is only 0.1%",
+        "Keep the eager script, because lazy plans are known to drop rows whenever their filters are pushed down early",
+        "Do not adopt it yet: find the 14 missing rows, since a faster query must give the same result",
+        "Adopt the lazy query and record the 0.1% difference as a known tolerance in the run log"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "41 / 1.3 is about 31 times faster, but 14,212 - 14,198 = 14 rows differ, so one step changed meaning, for example a filter moved before a deduplication. A rewrite is accepted only when the results are identical; then the speed counts.",
+      "misconceptions": [
+        "Trades correctness for speed because the difference looks small",
+        "Blames the method instead of finding the step that differs",
+        "",
+        "Turns an unexplained difference into an accepted tolerance"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
+    },
+    {
+      "id": "q-d2-partition-column",
+      "type": "single",
+      "prompt": "The curated laboratory table holds about 1.8 million rows a month. Most of the study's queries ask for one result month. Which partition layout serves those queries best?",
+      "options": [
+        "By result month, so a query for one month reads only that month's 1.8 million rows",
+        "By producer, because each producer's deliveries arrive and are checked separately",
+        "By result day, because smaller partitions always let a reader skip more of the data it does not need",
+        "By test code, because each query reads only a few of the laboratory tests"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A reader skips a folder only when the filter names its column. By month, a one-month query reads about 1.8 million rows; by producer or by test code it reads every month; by day it reads the same rows from about 30 times as many small files.",
+      "misconceptions": [
+        "",
+        "Partitions by how data arrives, not by how it is read",
+        "Assumes finer is always better, ignoring the cost of many small files",
+        "Partitions on a column that the usual filter does not name"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
+    },
+    {
+      "id": "q-d2-late-restate",
+      "type": "single",
+      "prompt": "The encounter table is partitioned by admission month; figures up to January 2026 are released. The touched-partitions report for hospital group H2's delivery of 4 March 2026 reads:\nAdmission month 2026-02: 3,950 rows, all new encounters;\nAdmission month 2026-01: 120 rows, all replacing encounters already in the table;\nAdmission month 2025-12: 30 rows, all new encounters;\nOther months: no rows.\nWhich partitions should the load rewrite, and which released figures need a restatement?",
+      "options": [
+        "Rewrite February only, the month of the delivery, and restate nothing that was released",
+        "Rewrite February, January and December, and restate December only, where new encounters arrived",
+        "Rewrite all thirteen months to be safe, and restate every figure released since 2025",
+        "Rewrite February, January and December, and restate January and December, already released"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The delivery touches three months: 3,950 + 120 + 30 = 4,100 rows. February is not yet released; January (120 replaced values) and December (30 new encounters) are, so both figures may change and are restated with the old value, the new value and the reason.",
+      "misconceptions": [
+        "Files late rows by the day they arrived, not by the month they belong to",
+        "Thinks only new rows change figures, though replaced values change them too",
+        "Rewrites and reopens months that the delivery never touched",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
+    },
+    {
+      "id": "q-d2-cdc-last-event",
+      "type": "single",
+      "prompt": "These change events for one dispensing line arrived from the stream in this order; the last two came again after a consumer restart.\nArrival 1: lsn 5,120; op c; quantity 20;\nArrival 2: lsn 5,388; op u; quantity 30;\nArrival 3: lsn 5,402; op d;\nArrival 4: lsn 5,120; op c; quantity 20;\nArrival 5: lsn 5,388; op u; quantity 30.\nHere lsn is the log sequence number, and c, u and d mean insert, update and delete. What should the current table hold for this line?",
+      "options": [
+        "No row, because the delete at lsn 5,402 is the last change in log order",
+        "One row with quantity 30, because the last event to arrive was an update",
+        "One row with quantity 20, because duplicates are dropped and the first insert wins",
+        "Two rows, with quantities 20 and 30, because the two replayed events count as new arrivals"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Drop repeats by lsn (5,120 and 5,388 arrived twice), then sort by lsn: insert 5,120, update 5,388, delete 5,402. The last change is the delete, so the line is gone; the history keeps two closed versions, quantity 20 and then 30.",
+      "misconceptions": [
+        "",
+        "Applies events in arrival order, so the replay undoes the delete",
+        "Keeps the first event instead of the last one in log order",
+        "Treats repeated events as new changes instead of dropping them by lsn"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
+    },
+    {
+      "id": "q-d2-offset-gap",
+      "type": "single",
+      "prompt": "The consortium builds hospital group H3's dispensing history from a change stream with three partitions. The topic keeps events for 3 days. The consumer of partition 1 stalled for 4 days on one malformed event, while partitions 0 and 2 kept up. Afterwards, the evening reconciliation compares the table built from the log with a snapshot of the source: 211,400 lines agree, and 380 differ or are missing. Partition 1's offsets jump from 88,410 to 88,955; partitions 0 and 2 have no jump. The study's epidemiologist needs the medicines at discharge for every patient. What is the most likely cause, and what should the team do?",
+      "options": [
+        "The snapshot was taken late; ignore the 380 lines, since 0.2% is within the usual tolerance for copies",
+        "Events expired before they were read; take a new snapshot, restart from it, and mark that stretch unknown",
+        "The consumer read events out of order; replay partition 1 from offset 88,410 and rebuild the history",
+        "Events expired before they were read; copy the 380 lines from the snapshot and record those lines as unchanged in the history"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "88,955 - 88,410 - 1 = 544 events of partition 1 were never received: the 4-day stall outlasted the 3-day retention, so they cannot be replayed. A new snapshot fixes the current values; the history of those lines between the gap and the snapshot is unknown, and as-of answers for that stretch must say so. 380 / 211,780 is about 0.2%.",
+      "misconceptions": [
+        "Accepts a known loss as noise because the share looks small",
+        "",
+        "Replays events that the topic no longer holds after 3 days",
+        "Repairs today's values but records the lost changes as no change"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
+    },
+    {
+      "id": "q-d2-distribution-gate",
+      "type": "single",
+      "prompt": "A gate blocks a laboratory partition when its median creatinine differs from the same producer's median of the last six months by more than 25%. For March, hospital group H1's partition has a median of 1.02 against 88 µmol/L before; H2's has 95 against 88; H3's has 84 against 90. What should the pipeline do with March?",
+      "options": [
+        "Block all of March, because one producer failed the gate and the month is incomplete",
+        "Block H1's and H2's partitions, because both medians moved by more than 5%",
+        "Block H1's partition only, and publish March from H2 and H3 with the March figure flagged",
+        "Publish all three partitions, because every median is a valid positive number of the right type"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "H1: 1.02 / 88 is about 1%, a change of 99%: blocked, and the ratio points to mg/dL. H2: 95 / 88 = 1.08, a change of 8%; H3: 84 / 90 = 0.93, 7%: both pass. Gating per partition publishes March from two producers, flagged until H1 re-sends.",
+      "misconceptions": [
+        "Stops good partitions with the bad one, instead of gating each partition",
+        "Applies a threshold that the gate does not have",
+        "",
+        "Trusts type checks where the unit changed"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
+    },
+    {
+      "id": "q-d3-small-ward",
+      "type": "single",
+      "prompt": "The quality team of one hospital group asks the consortium for monthly readmission counts for a small ward, about 6 readmissions a month, to check against its own records. The team already holds its own patients' records, needs exact numbers, and works inside the consortium. The ward's stays are already in the consortium's curated tables, refreshed monthly. The options are a synthetic copy of the ward's stays, a de-identified extract of the stays, a query service run by the consortium, and counts with Laplace noise at epsilon 0.1, whose expected error is 10 patients. Which option fits the request best?",
+      "options": [
+        "A synthetic copy of the ward's stays, because no row in it belongs to a real patient",
+        "A de-identified extract of the ward's stays, so the team can count the readmissions itself each month",
+        "Counts with Laplace noise at epsilon 0.1, because they carry a formal privacy guarantee",
+        "The query service, returning exact monthly counts to a team that already holds these records"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Small cells are where synthetic data and noise fail: an expected error of 10 on a count of 6 is larger than the count. The team is internal, already holds these patients' records and needs exact counts, so a query service with access control answers it without moving records.",
+      "misconceptions": [
+        "Expects synthetic data to give exact small counts, which it is worst at",
+        "Moves record-level data when the request needs only counts",
+        "Adds noise of about 10 to a count of about 6, which defeats the check",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
+    },
+    {
+      "id": "q-d3-child-relation",
+      "type": "single",
+      "prompt": "Two generators were fitted to a patient table and its stays table. The checks give these lines.\nReal: 3,000 patients; 6,900 stays; 0 patients without a stay; mean stays 3.1 with diabetes and 2.0 without;\nGenerator A: 3,000 patients; 6,900 stays; 301 patients without a stay; mean stays 2.3 with diabetes and 2.3 without;\nGenerator B: 3,000 patients; 6,740 stays; 0 patients without a stay; mean stays 2.9 with diabetes and 2.0 without;\nBoth generators: no stay without a patient.\nWhich conclusion is best supported?",
+      "options": [
+        "Generator B kept the parent-child relation; Generator A gave stays to patients at random",
+        "Generator A is better, because its total of stays matches the real 6,900 exactly",
+        "Both are equivalent, because neither has a stay that points to a missing patient",
+        "Neither can be judged until a membership-inference test has been run on both of the synthetic tables"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Real patients with diabetes have 3.1 / 2.0 = 1.55 times as many stays. B keeps 2.9 / 2.0 = 1.45 and gives every patient a stay. A has a ratio of 1.0 and 301 patients with none, what 6,900 stays spread at random over 3,000 patients give: 3,000 x e^(-2.3) = 301. Integrity holds in both, so it cannot separate them; a matching total says nothing about the relation, and a privacy test does not measure utility.",
+      "misconceptions": [
+        "",
+        "Reads a matching total as a kept relation",
+        "Takes referential integrity for the relation itself",
+        "Mixes the privacy test with the utility check"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
+    },
+    {
+      "id": "q-d3-utility-pick",
+      "type": "single",
+      "prompt": "The study needs a readmission model and a risk ratio for diabetes. On the real holdout:\nReal data: AUC 0.712; risk ratio 1.95, 95% interval 1.70 to 2.24;\nGenerator P: AUC 0.709; risk ratio 1.31, interval 1.10 to 1.56; mean marginal distance 0.012;\nGenerator Q: AUC 0.701; risk ratio 1.88, interval 1.62 to 2.18; mean marginal distance 0.015.\nAUC is the area under the curve. Which generator, if either, supports both of the study's needs?",
+      "options": [
+        "Generator P, because its AUC gap of 0.003 to the real data is the smaller of the two",
+        "Generator Q: an AUC gap of 0.011, and a risk ratio of 1.88 inside the real interval",
+        "Neither, because both AUC values are below the real 0.712 and so lose information",
+        "Both equally, because their mean marginal distances are under 0.02 and almost the same"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "P's AUC gap is 0.712 - 0.709 = 0.003, but its risk ratio of 1.31, with an interval of 1.10 to 1.56, misses the real 1.95: the study would understate the risk. Q's gap is 0.712 - 0.701 = 0.011 and its 1.88 lies within 1.70 to 2.24. Only Q supports both needs.",
+      "misconceptions": [
+        "Judges utility by the model score alone and misses the study's own estimate",
+        "",
+        "Expects a zero gap, though a small gap is the normal price of synthetic data",
+        "Uses column-by-column fidelity as evidence for the analysis"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
+    },
+    {
+      "id": "q-d3-attack-actions",
+      "type": "multi",
+      "prompt": "The release board fixed its thresholds before testing: a DCR share of at most 0.55 and a membership AUC of at most 0.60. DCR is the distance to the closest record. The synthetic patient table gives a DCR share of 0.51 and an AUC of 0.53; the synthetic encounter table gives 0.66 and 0.81. Which TWO actions follow? (Choose TWO.)",
+      "options": [
+        "Record that the release fails, because one table exceeds both of the board's thresholds",
+        "Raise the AUC threshold to 0.85, so that both tables pass the board's test",
+        "Change the encounter generator, for example by raising its minimum leaf size, and run both attacks again",
+        "Average the two tables' AUCs and compare the mean of 0.67 with the threshold"
+      ],
+      "key": {
+        "indices": [
+          0,
+          2
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The encounter table fails both tests: 0.66 > 0.55 and 0.81 > 0.60. A release passes only if every table passes, because the tables link through the identifier. The fix is a generator that copies less, tested again; (0.53 + 0.81) / 2 = 0.67 measures nothing an attacker uses.",
+      "misconceptions": [
+        "",
+        "Moves a threshold after seeing the results",
+        "",
+        "Averages away the table that leaks, which hides the weakest table"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
+    },
+    {
+      "id": "q-d4-coarsen-pass",
+      "type": "single",
+      "prompt": "The board's limit for a longitudinal extract is that at most 25% of patients are unique on what a relative could know: sex, year of birth and two stays. As is, 2,418 of the 2,600 patients with two or more stays are unique. Coarsening to decade of birth and quarter of stay brings this to 520 of 2,600. Truncating to two stays per patient would also drop 1,100 of 6,000 stays. Which release meets the limit at the lowest cost to the study?",
+      "options": [
+        "The extract as is, because the single-table check finds only 3% of patients unique",
+        "The coarsened extract, with 20% unique and every stay kept for the readmission analysis",
+        "The coarsened and truncated extract, because removing stays always lowers the risk further",
+        "No extract at all, because 93% of patients with two stays are unique before coarsening"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "As is, 2,418 / 2,600 = 93% are unique, far above 25%. Coarsened, 520 / 2,600 = 20%, under the limit with every stay kept. Truncation would remove 1,100 / 6,000 = 18% of stays, the repeat stays the study needs, for no gain the board requires.",
+      "misconceptions": [
+        "Reports the single-table figure for a longitudinal extract",
+        "",
+        "Assumes truncation always lowers risk, and pays with the repeat stays where readmissions are",
+        "Judges the release before measuring the effect of coarsening"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
+    },
+    {
+      "id": "q-d4-composition-year",
+      "type": "single",
+      "prompt": "Each month the consortium publishes readmitted patients by region of residence (7 counts) and by hospital group (3 counts). Each count uses epsilon 0.02, where epsilon is the privacy-loss budget. Every patient lives in one region, but 22% of patients are seen at two or three groups. How much budget does a year of these releases spend?",
+      "options": [
+        "0.24: one count's cost of 0.02 per month, for twelve months",
+        "0.48: 0.02 for the regions and 0.02 for the groups, each month",
+        "0.96: 0.02 for the regions and 0.06 for the groups, each month",
+        "2.40: ten counts at 0.02 each, every month, for twelve months"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Regions are disjoint in people: parallel composition, 0.02 a month. Groups overlap, so their three counts add: 3 x 0.02 = 0.06. The two sets of counts describe the same people, so they add too: 0.08 a month, and 0.08 x 12 = 0.96 a year.",
+      "misconceptions": [
+        "Treats all ten counts as one partition that is disjoint in people",
+        "Uses parallel composition for groups that share 22% of their patients",
+        "",
+        "Charges every count in sequence, ignoring that the regions are disjoint in people"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
+    },
+    {
+      "id": "q-d4-ledger-left",
+      "type": "single",
+      "prompt": "The release ledger for 2026 shows these lines.\nBudget for the year: epsilon 1.00;\nMonthly counts, January to June: 6 releases at epsilon 0.08;\nMarch recounted after a bug fix: 1 release at epsilon 0.08;\nSynthetic tables from a differentially private generator: 2 releases at epsilon 0.10.\nThe ministry asks for the July to December counts at epsilon 0.08 each. What should the ledger do?",
+      "options": [
+        "Approve all six: the monthly counts so far spent 0.48, so 0.52 remains for the 0.48 asked",
+        "Approve all six: the March recount replaced the first count, so it spent no budget",
+        "Approve all six: the synthetic tables are not counts, so they are outside this ledger",
+        "Refuse as asked: 0.24 remains, so the six counts fit only at 0.04 each, with twice the error"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Spent: 6 x 0.08 + 0.08 + 2 x 0.10 = 0.48 + 0.08 + 0.20 = 0.76, so 0.24 remains. Six counts at 0.08 need 0.48. At 0.24 / 6 = 0.04 each they fit, and the Laplace error doubles, because it scales with 1 / epsilon.",
+      "misconceptions": [
+        "Leaves the recount and the synthetic tables out of the spend",
+        "Thinks a recomputation that replaces a release costs nothing",
+        "Thinks the type of output decides whether it is charged",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
+    },
+    {
+      "id": "q-d4-subtract-total",
+      "type": "single",
+      "prompt": "Three hospital groups, H1, H2 and H3, compute a pooled count by secure aggregation: readmissions after a rare procedure. The protocol works, and no site sees another site's value. The total is 9. H2 knows that its own count is 4, and H3 knows that its own is 3. What should the consortium add before the total is published?",
+      "options": [
+        "A second run of the protocol with new masks, so the total cannot be traced to any site",
+        "A minimum number of sites and patients per cell, and noise on the published total",
+        "Encryption of the published total, so only the three groups can read the result",
+        "Publication as a rate instead of a count, so the numbers of patients are not shown"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "9 - 4 - 3 = 2: two sites that pool what they know learn H1's count exactly. Secure aggregation hides inputs during the computation, not what the output reveals. A minimum cell size and noise on the total protect the output.",
+      "misconceptions": [
+        "Protects the inputs again, though the problem is the output",
+        "",
+        "Gives the result to exactly the parties who can subtract",
+        "A rate with known denominators allows the same subtraction"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
+    },
+    {
+      "id": "q-d4-university-decision",
+      "type": "single",
+      "prompt": "The university requests the synthetic patient and stay tables to build a readmission model. The measured results: membership AUC 0.57 on patients and 0.52 on stays, under the board's threshold of 0.60; the model's AUC gap to real data 0.004; the study's risk ratio inside the real interval. The request names its purpose but has no ethics approval yet. The university wants the files within two weeks and offers to sign any agreement. The data protection officer advises, and the consortium director approves releases. Which decision should the record state?",
+      "options": [
+        "Approve on conditions: ethics approval, an agreement on users, purpose and term, no onward sharing, deletion",
+        "Approve now without conditions, because every measured attack is under the board's threshold of 0.60",
+        "Refuse, because any table generated from personal data must be handled like the personal data itself",
+        "Defer until both membership AUCs fall to 0.50, the value at which an attack is guessing"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO6"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Utility holds (a gap of 0.004 and a ratio inside the interval) and the residual risk is measured: 0.57 and 0.52, under 0.60. The missing ethics approval makes the decision conditional, with an agreement on users, purpose and term, no onward sharing and confirmed deletion; the director approves on the officer's advice.",
+      "misconceptions": [
+        "",
+        "Takes passing attacks as the whole decision, forgetting the lawful basis and the residual risk",
+        "Ignores the measured risk and the conditions that make a release acceptable",
+        "Sets a threshold that no generator meets, after the results are known"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797340919000,
+      "updatedAt": 1797340919000
     }
   ]
 }

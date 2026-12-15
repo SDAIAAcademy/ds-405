@@ -1,7 +1,7 @@
 ---
 course: "Data Preparation at Scale: Contracts, Synthetic Data and Privacy"
 code: "DS-405"
-version: "2027.2.0"
+version: "2027.3.0"
 deck: "day3"
 day: 3
 language: "en"
@@ -36,12 +36,12 @@ Data Science Track · 4 teaching days + capstone day · 4 sessions · 4 labs · 
 
 *Review of Day 2*
 
-**Question:** Sidra corrects 15 creatinine results three days after sending them. Your daily load overwrites the delivery day's partition. What does the curated table hold afterwards?
+**Question:** Hospital group H1's delivery of 3 January holds 3,300 late December encounters and 1,100 January ones. The curated table is partitioned by admission month. Which partitions should the load rewrite?
 
-- A. The corrected values only
-- B. Both the original and the corrected results: 15 duplicate keys
-- C. Only the latest day, everything else overwritten
-- D. An error: the keys collide
+- A. Only a partition for 3 January, the delivery day
+- B. December and January only; the other months keep their fingerprints
+- C. All thirteen months, to be safe
+- D. January only; the December rows wait for the next backfill
 
 ### Session 1: When synthetic data fits
 
@@ -64,6 +64,14 @@ Data Science Track · 4 teaching days + capstone day · 4 sessions · 4 labs · 
 | readmitted within 30 days | about 15% of stays |  |
 
 - **Why a holdout.** Generators see only the training patients. The holdout scores utility (Lab 3.3) and is the "never seen" group every attack compares with (Lab 3.4).
+
+#### [day3#synthetic-terms] Synthetic data: new records drawn from a model of the real ones
+
+*Words for today*
+
+- **Fully synthetic.** Every record is generated. No row belongs to a real person, but the model learnt from real people.
+- **Partially synthetic.** Real records with some columns replaced by generated values. Closer to the truth, and closer to the people.
+- **Generator.** The model that learns the distributions and draws the new records. It can memorise, so its output is tested by attack.
 
 #### [day3#what-synthetic-is-for] A model of the data, sampled: good at patterns, bad at individuals
 
@@ -180,6 +188,16 @@ For four data requests, decide between synthetic data, a de-identified extract a
 
 Both run on a laptop CPU in seconds. SDV's HMASynthesizer is the stretch, in Colab.
 
+#### [day3#parent-then-children] Draw the parent, then how many children, then each child given its parent
+
+*Two tables, one generator*
+
+1. **1 · Patient** sex, year of birth, conditions
+2. **2 · Count** the number of stays, given the patient
+3. **3 · Stays** each one given the patient and its place in the history
+
+The identifiers are new numbers. The links between them carry the relation.
+
 #### [day3#tree-draw] Drawing one column
 
 *Lab 3.2 · step 3*
@@ -238,6 +256,18 @@ Fit two generators to the patient and encounter tables, an independent baseline 
 - Score analytical utility by training on synthetic and testing on real data
 - Compare the study's key estimate on real and synthetic data
 
+#### [day3#utility-ladder] Utility evidence, from weakest to strongest
+
+*Three levels of evidence*
+
+| Level | Measure | Blind to |
+| --- | --- | --- |
+| 1 · Column by column | distance between marginal distributions | every relation |
+| 2 · Pairs of columns | gap between correlation matrices | the analysis |
+| 3 · The analysis itself | train on synthetic, test on a real holdout; the study's estimate | little that matters to this requester |
+
+Report all three. Decide on the third.
+
 #### [day3#fidelity-vs-fitness] Fidelity scores say the baseline is nearly perfect
 
 *Lab 3.3 · step 1*
@@ -248,7 +278,7 @@ Fit two generators to the patient and encounter tables, an independent baseline 
 | Conditional trees | 0.010 | 0.013 |
 | Vendor | 0.000 | 0.000 |
 
-Kolmogorov-Smirnov for numbers, total variation distance for categories; 0 is identical.
+Kolmogorov-Smirnov for numbers, total variation distance for categories; 0 is identical. Fidelity asks how alike the columns look, not whether the analysis gives the same answer.
 
 #### [day3#tstr] Train on synthetic, test on the real holdout
 
@@ -261,6 +291,8 @@ Kolmogorov-Smirnov for numbers, total variation distance for categories; 0 is id
 | Conditional trees | 0.705 | 0.001 |
 | Vendor | 0.706 | 0.000 |
 
+AUC is the area under the curve of true against false alarms: 0.5 is guessing, 1.0 is perfect. The gap to real is the price of training on synthetic data, for this model.
+
 #### [day3#study-estimate] The study's own number: does heart failure double the risk?
 
 *Lab 3.3 · step 4*
@@ -272,6 +304,16 @@ Kolmogorov-Smirnov for numbers, total variation distance for categories; 0 is id
 | Conditional trees | 1.91 | 1.68 to 2.17 |
 
 > **The baseline would publish "no clear effect".** Its interval includes 1.
+
+#### [day3#build-then-conclude] Build on synthetic data; conclude on real data
+
+*How the study uses it*
+
+1. **1 · Build** the university writes and tests its code on the synthetic pair
+2. **2 · Run** the consortium runs the same code on the real tables
+3. **3 · Release** results only, checked before they leave
+
+Generators tend to weaken effects, so the published estimate comes from real data.
 
 #### [day3#check-utility] What proves utility
 
@@ -313,7 +355,7 @@ Train the readmission model on each synthetic dataset, test it on real holdout d
 
 *Privacy by attack*
 
-- **Distance to closest record.** For each synthetic record: is the nearest real record a member (training) or a non-member (holdout)? No copying: about 0.5.
+- **Distance to closest record (DCR).** For each synthetic record: is the nearest real record a member (training) or a non-member (holdout)? No copying: about 0.5.
 - **Membership inference.** For each real record: score "was in training" by its distance to the nearest synthetic record. AUC 0.5 is guessing, 1.0 is certainty.
 
 Members are a random 1,849 of the training patients, as many as the holdout.
@@ -324,6 +366,8 @@ Members are a random 1,849 of the training patients, as many as the holdout.
 
 - **27%** of members have an exact twin in the trees' patient table
 - **21%** of non-members, never seen by the generator, have one too
+
+So never count matches alone: compare members with non-members.
 
 #### [day3#attack-results] Per table: the trees pass narrowly, the vendor fails outright
 
@@ -348,6 +392,15 @@ Thresholds set by the release board before the results: DCR share ≤ 0.55, AUC 
 - **Measured.** 90% of real training encounters have a vendor record within 0.05 in scaled distance. Membership AUC on encounters: 1.00.
 
 > **"Synthetic" names a process, not a property.** Ask for the method, the holdout and the attack results per table, or run them yourself.
+
+#### [day3#two-promises] Measured attacks or a privacy budget: two different promises
+
+*A formal guarantee*
+
+- **Measured attacks (today).** These attacks failed on this file. A stronger attacker, or a rare patient, may still succeed.
+- **A generator trained with differential privacy.** A bound, ε, on what any one patient can change, whatever the attack. Rare cells and relations lose accuracy first.
+
+A synthetic release from such a generator spends budget like any other release. Tomorrow's ledger counts it.
 
 #### [day3#check-attack] Reading an attack
 

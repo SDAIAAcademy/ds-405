@@ -1,7 +1,7 @@
 ---
 course: "Data Preparation at Scale: Contracts, Synthetic Data and Privacy"
 code: "DS-405"
-version: "2027.2.0"
+version: "2027.3.0"
 language: "en"
 view: "trainee"
 source: "https://sdaiaacademy.github.io/ds-405/index.html"
@@ -15,7 +15,7 @@ Data Science Track · 4 teaching days + capstone day · 26 hours · Level 400
 
 Contract and link several data producers, prepare 30 million rows idempotently on a laptop, and release health data only after measuring its utility and its risk
 
-Participants run data preparation for the fictional Rimah Health Data Consortium: three hospital groups send encounter, laboratory and pharmacy extracts (about 30 million synthetic rows) for a readmission study, and a university partner wants a copy. They contract and link the producers, rebuild preparation as an incremental pipeline over partitioned columnar tables, generate and attack synthetic versions, compare privacy-enhancing methods for four requests, and write a release decision a privacy officer could sign. Single-table contracts come from DS-311; de-identification and basic differential privacy from DS-309.
+Participants run data preparation for a fictional health data consortium (the case organisation): three hospital groups send encounter, laboratory and pharmacy extracts (about 30 million synthetic rows) for a readmission study, and a university partner wants a copy. They contract the producers and link their patients without sharing identifiers, rebuild preparation as an incremental pipeline over partitioned columnar tables with late data, backfills and change data capture, generate and attack synthetic versions, spend one privacy budget across many releases, compare privacy-enhancing methods for four requests, and write a release decision a privacy officer could sign. Single-table contracts and gated pipelines come from DS-311; de-identification and differential privacy for counts from DS-309; idempotent loads from DS-202.
 
 **Who it is for:** Specialists. Data scientists who have completed the level 300 core and practicum, or can show equivalent work: an analysis they led from question to recommendation and defended.
 
@@ -23,7 +23,7 @@ Participants run data preparation for the fictional Rimah Health Data Consortium
 
 ## The case study
 
-**Rimah Health Data Consortium.** Rimah Health Data Consortium is a fictional consortium of three hospital groups (Sidra Hospitals, Ufuq Medical Group and Rawdah Hospitals) that send encounter, laboratory and pharmacy extracts for a 30-day readmission study, while a university partner asks for a copy. Participants contract and link the three producers, rebuild preparation as an incremental pipeline over partitioned columnar tables, generate and attack synthetic patient and encounter tables, spend a privacy budget over twelve monthly releases, pool a rate without pooling records, and write the release decision for the university. All data is synthetic, generated with a fixed seed, with planted identifiers and planted problems.
+**A health data consortium of three hospital groups.** The case organisation is a fictional health data consortium of three hospital groups (H1, H2 and H3) that send encounter, laboratory and pharmacy extracts for a 30-day readmission study, while a university partner asks for a copy. Participants contract and link the three producers, rebuild preparation as an incremental pipeline over partitioned columnar tables, generate and attack synthetic patient and encounter tables, spend a privacy budget over twelve monthly releases, pool a rate without pooling records, and write the release decision for the university. All data is synthetic, generated with a fixed seed, with planted identifiers and planted problems.
 
 ## The course
 
@@ -41,11 +41,12 @@ Slides: https://sdaiaacademy.github.io/ds-405/slides/day1.md
   - Express code maps and unit conversions as contract clauses
   - Run the contract against every producer and read which clause failed
   - [Lab 1.2: One contract for three producers (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_2_shared_contract.ipynb)
-- **Session 3: Linking patients across producers**
-  - Explain why a plain hash of a national identifier is not a pseudonym
-  - Compute a keyed-hash linkage key at each producer after normalisation
-  - Measure precision and recall of the linkage against a known truth
-  - [Lab 1.3: A keyed linkage identifier (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_3_keyed_linkage.ipynb)
+- **Session 3: Privacy-preserving linkage across producers**
+  - Separate the linkage unit from the content, so that no single party holds both identities and health data
+  - Encode identifiers into keyed Bloom filters at each producer and link them by Dice similarity at a chosen threshold
+  - Measure precision and recall of the linkage against a known truth, and compare them with an exact keyed hash
+  - Show how a frequency attack reverses single-field encodings, and name the design choices that harden them
+  - [Lab 1.3: Linkage without sharing identifiers (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D1_3_privacy_linkage.ipynb)
 - **Session 4: Versions and breaking changes**
   - Classify schema and meaning changes as breaking or additive
   - Write a breaking-change policy with notice periods and approvers
@@ -61,18 +62,18 @@ Slides: https://sdaiaacademy.github.io/ds-405/slides/day2.md
   - Rewrite an eager cleaning script as a lazy query
   - Measure wall time and peak memory of both on the same data
   - [Lab 2.1: From eager to lazy (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_1_lazy_columnar.ipynb)
-- **Session 2: Incremental and idempotent loads**
-  - Show that an append load is not idempotent
-  - Make a daily load idempotent by partition overwrite or merge
-  - Prove idempotence by loading one day twice and comparing table hashes
-  - Choose log-based change data capture or a full reload for a source, from how often it is copied, how much changes and whether rows are deleted
-  - [Lab 2.2: Load one day twice (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_2_idempotent_load.ipynb)
-- **Session 3: Tables with history**
-  - Read an earlier version of a table by version number
-  - Rebuild an analysis set exactly from the recorded version
-  - Explain what retention and vacuuming do to time travel
+- **Session 2: Partitions, late data and backfills**
+  - Choose partition columns from the filters the queries use, and measure what a wrong choice reads
+  - Find the partitions a late delivery touches and rewrite only those, proving the others unchanged
+  - Run a backfill one partition at a time with a log, so that a re-run resumes and gives the same table
   - Diagnose data that was written but is not found, and register it through the table or its catalog
-  - [Lab 2.3: Rebuild last month (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_3_table_snapshots.ipynb)
+  - [Lab 2.2: Late data and a backfill (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_2_late_data_backfill.ipynb)
+- **Session 3: Change data capture at scale**
+  - Apply a change stream by log position, dropping events delivered twice and ignoring arrival order
+  - Build a history table with validity intervals from the change stream, deletes included, and query it as of a time
+  - Reconcile the table derived from the log with a snapshot, find lost events from partition offsets, and recover by a new snapshot
+  - Distinguish a table format's versions from a history table, and set retention for reproducibility and for deletion requests
+  - [Lab 2.3: History from a change stream (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D2_3_change_stream_history.ipynb)
 - **Session 4: Gates and lineage at scale**
   - Run blocking rules per partition and quarantine the failures
   - Emit OpenLineage run events for every job run
@@ -115,6 +116,7 @@ Slides: https://sdaiaacademy.github.io/ds-405/slides/day4.md
   - [Lab 4.1: Sequences as quasi-identifiers (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D4_1_longitudinal_risk.ipynb)
 - **Session 2: Privacy budgets over many releases**
   - Bound each person's contribution to a monthly statistic
+  - Charge releases by sequential composition, or by parallel composition when the groups are disjoint in people
   - Allocate one budget across twelve releases and keep a ledger
   - Plot error against budget and show why re-releases must be charged
   - [Lab 4.2: Twelve months, one budget (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ds-405/blob/main/labs/D4_2_budget_ledger.ipynb)
@@ -149,10 +151,10 @@ A release package for one of three data requests (contracts, pipeline, protected
 
 ## Outcomes
 
-- **LO1** Design shared data contracts, a pseudonymous linkage key and a breaking-change policy for a feed with several producers, given three producers whose extracts disagree on schema, codes and units (Performance) Evidence: contracts checked against all three producers, a linkage match rate measured against the planted truth, and a one-page policy
-- **LO2** Implement an incremental, idempotent preparation pipeline over partitioned columnar tables with quality gates, given 30 million synthetic rows on a laptop (Applied) Evidence: identical output when a day is re-run, with time and memory measured
+- **LO1** Design shared data contracts, a privacy-preserving linkage and a breaking-change policy for a feed with several producers, given three producers whose extracts disagree on schema, codes and units (Performance) Evidence: contracts checked against all three producers, linkage precision and recall measured against the planted truth, and a one-page policy
+- **LO2** Implement an incremental, idempotent preparation pipeline over partitioned columnar tables that handles late data, backfills and change streams behind quality gates, given 30 million synthetic rows on a laptop (Applied) Evidence: identical output when a day or a backfill is re-run, a history table reconciled with a snapshot, with time and memory measured
 - **LO3** Evaluate a synthetic dataset for fidelity, analytical utility and disclosure risk, given two generators fitted to related patient and encounter tables (Performance) Evidence: a report with train-on-synthetic, test-on-real scores and attack results
-- **LO4** Compute differentially private statistics under a budget shared across repeated releases, given twelve monthly statistics (Applied) Evidence: a budget ledger and a plot of error against budget
+- **LO4** Compute differentially private statistics under one budget shared across repeated releases, charging each release by sequential or parallel composition, given twelve monthly statistics (Applied) Evidence: a budget ledger and a plot of error against budget
 - **LO5** Select a privacy-enhancing method for each data request by comparing protection, utility and cost, given four requests, from an internal analyst to an external university (Performance) Evidence: a decision table stating the residual risk of each option
 - **LO6** Decide whether to release a dataset and on what conditions, and defend the decision, given the university request and the measured results (Performance) Evidence: a release decision record defended live
 
@@ -168,8 +170,8 @@ A release package for one of three data requests (contracts, pipeline, protected
 ## Prerequisites
 
 - DS-309 Responsible Data Science: Privacy, Fairness and Documentation
+- DS-311 Data Quality, Labelling and Pipelines for Analysis
 - Writes SQL with window functions and cleans data with a data-frame library
-- Has written a data contract and blocking quality rules for one table (DS-311 or equivalent)
 - Setup: a laptop CPU with uv, or Google Colab. No model and no API key is needed. Run 00_setup_check before Day 1; see labs/README.md.
 
 ## Sources
@@ -191,10 +193,13 @@ A release package for one of three data requests (contracts, pipeline, protected
 - [Apache Spark SQL: REPAIR TABLE](https://spark.apache.org/docs/latest/sql-ref-syntax-ddl-repair-table.html)
 - [Apache Spark SQL: ALTER TABLE (ADD PARTITION)](https://spark.apache.org/docs/latest/sql-ref-syntax-ddl-alter-table.html)
 - [Debezium: log-based change data capture features](https://debezium.io/documentation/reference/stable/features.html)
+- [Debezium PostgreSQL connector: change events, delete events and tombstones](https://debezium.io/documentation/reference/stable/connectors/postgresql.html)
+- [Apache Kafka documentation: design (consumer position, message delivery semantics)](https://kafka.apache.org/44/design/design/)
 
 ### Linkage, synthetic data and privacy
 
 - [Schnell, Bachteler, Reiher: Privacy-preserving record linkage using Bloom filters (2009)](https://bmcmedinformdecismak.biomedcentral.com/articles/10.1186/1472-6947-9-41)
+- [Christen, Ranbaduge, Schnell: Linking Sensitive Data (Springer 2020)](https://doi.org/10.1007/978-3-030-59706-1)
 - [Stadler, Oprisanu, Troncoso: Synthetic Data, Anonymisation Groundhog Day (USENIX Security 2022)](https://www.usenix.org/conference/usenixsecurity22/presentation/stadler)
 - [Nowok, Raab, Dibben: synthpop, bespoke creation of synthetic data in R (J. Stat. Softw. 2016)](https://www.jstatsoft.org/article/view/v074i11)
 - [Synthetic Data Vault: HMASynthesizer](https://docs.sdv.dev/sdv/multi-table-data/modeling/synthesizers/hmasynthesizer)
@@ -219,4 +224,4 @@ A release package for one of three data requests (contracts, pipeline, protected
 
 SDAIA Academy · Data Science Track · Data Preparation at Scale: Contracts, Synthetic Data and Privacy
 
-Course version 2027.2.0 · engine 1.0.4 · built 2026-12-14 · commit 48d18d7
+Course version 2027.3.0 · engine 1.0.4 · built 2026-12-15 · commit 4e164d8
