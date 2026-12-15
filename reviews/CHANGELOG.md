@@ -14,6 +14,8 @@ Alignment with the Data Science track: this course now owns privacy-preserving l
 - Changed: prerequisites add DS-311 (and keep DS-309); outcomes LO1, LO2 and LO4 name the new linkage, late-data, change-capture and composition work. Three sources added (Debezium PostgreSQL connector, Apache Kafka design, Christen, Ranbaduge and Schnell 2020).
 - Added: 20 exam-style practice questions, one per session plus one more for day 1 session 3, day 2 sessions 2 and 3, and day 4 session 2. `q-d1-key-custody` and `q-d1-linkage-report` follow the new linkage session; `q-d2-written-not-found` moves to session 2 and `q-d2-capture-or-reload` to session 3. Option lengths of the older questions are evened out, so the key is no longer the longest option in most of them.
 - Changed: the case has no invented or real names. The case organisation is "a health data consortium of three hospital groups" (short form "the consortium"); the three producers are hospital groups H1, H2 and H3, which are also their codes in the data (file names `h1_encounters.csv` to `h3_encounters.csv`, `h3_v2_sample.csv`, `cdc/h3_dispensing/`); the study's regions are R1 to R7. The lab modules are now `consortium.py` and `consortium_lake.py`, the settings `DS405_QUICK` and `DS405_LAKE`, and two slide ids `consortium-case` and `h3-v2-decision`. Every random draw and every figure is unchanged; the Day 2 lake is version 4, so an older lake is written again.
+- Review: day 2 slide text cut to 2,595 words; the detail moved to the notes.
+- Review: thirteen practice questions state the formats, sensitivity, join type or cost their key depends on; `q-d3-child-relation` now gives the 301 patients without a stay that random parents produce.
 
 ## 2027.2.0 (2026-11-24)
 
