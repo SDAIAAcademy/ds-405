@@ -10,12 +10,12 @@
   <div class="quiz" data-type="single" data-lo="LO1">
     <p class="lead">Hospital group H1 tells you that from next month its weight column will hold kilograms, under the same name. What do you do first?</p>
     <div class="opts">
-      <div class="opt" data-ok>Classify it under the policy as a breaking unit change: new major version, notice, a parallel run</div>
+      <div class="opt" data-ok>Classify it as a breaking unit change: new major version, notice, a parallel run</div>
       <div class="opt" data-why="Assumes a change towards the standard unit cannot hurt, when every consumer that converts pounds now divides kilograms">Thank them and remove the unit clause from the contract the same day</div>
       <div class="opt" data-why="Moves the fix into one consumer's code where the other consumers never see it">Add an if-statement on the date in the study's pipeline</div>
       <div class="opt" data-why="Trusts a range rule that pounds and kilograms both pass">Nothing: the range rule will catch any problem</div>
     </div>
-    <div class="callout tip why"><b>Why.</b> Same name, new unit is the change no schema diff shows. The policy treats it as breaking so that every consumer moves together.</div>
+    <div class="callout tip why"><b>Why.</b> No schema diff shows a new unit under the same name; breaking means every consumer moves together.</div>
   </div>
   <aside class="notes"><p>Answer: A. Two minutes. If the room hesitates, show the hidden-change slide from Day 1 again.</p></aside>
 </section>
@@ -47,7 +47,7 @@ labs/producer=H1/month=2025-12/part-0.parquet</code></pre>
   <h2>A query that needs three columns should read three columns</h2>
   <div class="cols cols-2">
     <div class="card c-coral flat"><h4>A row file (CSV)</h4><p class="small mb0">Every row is read whole to find three fields in it. Types are guessed on every read.</p></div>
-    <div class="card c-teal flat"><h4>A column file (Parquet)</h4><p class="small mb0">Each column is stored apart, typed and compressed, with statistics per block, so a reader skips columns and blocks it does not need.</p></div>
+    <div class="card c-teal flat"><h4>A column file (Parquet)</h4><p class="small mb0">Columns stored apart, typed and compressed, with statistics per block: a reader skips what it does not need.</p></div>
   </div>
   <p class="small mt">Partitions add a third skip: whole files, by the values in the folder names.</p>
   <aside class="notes"><p>Ask the room what the three skips are: columns (projection), blocks inside a file (statistics), files (partitions). The lab measures what they are worth on this lake.</p></aside>
@@ -113,16 +113,16 @@ labs/producer=H1/month=2025-12/part-0.parquet</code></pre>
   <div class="kicker">Checkpoint</div>
   <h2>Where the filter goes</h2>
   <div class="quiz" data-type="single" data-lo="LO2">
-    <p class="lead">Your lazy query on the lake is fast but its peak memory is the same as the eager script's. Which change most likely helps?</p>
+    <p class="lead">Your lazy query is fast, but its peak memory equals the eager script's. Which change most likely helps?</p>
     <div class="opts">
-      <div class="opt" data-why="Removes the partitions that let the scan skip whole files, so even more is read">Rewrite the lake as one unpartitioned Parquet file, so fewer files are opened</div>
+      <div class="opt" data-why="Removes the partitions that let the scan skip whole files, so even more is read">Rewrite the lake as one unpartitioned Parquet file</div>
       <div class="opt" data-why="Adds threads to a problem of bytes read">Run it on more CPU cores</div>
       <div class="opt" data-why="Caches the very data that should never have been loaded">Collect the labs table first, then filter it</div>
-      <div class="opt" data-ok>Read the plan: put the month and test filters on the scan and select only needed columns</div>
+      <div class="opt" data-ok>Read the plan: put the month and test filters on the scan, and select only needed columns</div>
     </div>
-    <div class="callout tip why"><b>Why.</b> Memory follows what is read. If the plan shows a full projection or no selection on the scan, the query reads everything; pushing filters and columns down is what saves memory.</div>
+    <div class="callout tip why"><b>Why.</b> Memory follows what is read: filters and columns pushed onto the scan are what save it.</div>
   </div>
-  <aside class="notes"><p>Answer: D. C is the eager script in disguise: collect() before filter() loads all 21.6 million laboratory rows.</p></aside>
+  <aside class="notes"><p>If the plan shows a full projection or no selection on the scan, the query reads everything. Answer: D. C is the eager script in disguise: collect() before filter() loads all 21.6 million laboratory rows.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-2-1" data-auto="lab" data-lab="2.1">
@@ -140,7 +140,7 @@ labs/producer=H1/month=2025-12/part-0.parquet</code></pre>
     <div class="card c-amber"><h4>5 January</h4><p class="small mb0">H3 sends 700 November encounters, up to 65 days late.</p></div>
     <div class="card c-purple"><h4>6 January</h4><p class="small mb0">H2 corrects the discharge dates of 170 December encounters.</p></div>
   </div>
-  <p class="small mt">December was released to the board on 2 January. Which parts of a 1.2 million row table must change, and how do you change only those?</p>
+  <p class="small mt">December was released on 2 January. Which parts of 1.2 million rows must change, and only those?</p>
   <aside class="notes"><p>All three are planted in data/lake/landing/encounters, one folder per delivery day. Each day also brings about 3,300 on-time January rows. Late rows are normal in health data: coding finishes after discharge, and a hospital group catches up after a system change. DS-311 dealt with a whole delivery that arrives late; here the delivery is on time, and some of its rows belong to closed months.</p></aside>
 </section>
 
@@ -153,7 +153,7 @@ labs/producer=H1/month=2025-12/part-0.parquet</code></pre>
     <tr><td>Overwrite the delivery's partition</td><td>same table</td><td>sits beside the original</td></tr>
     <tr class="hl"><td>Merge on the business key</td><td>same table</td><td>replaces the original</td></tr>
   </table>
-  <p class="small mt-s">The proof is the same as before: load every day twice and compare fingerprints. At scale the new question is <b>which partitions</b> a load rewrites.</p>
+  <p class="small mt-s">The proof is as before: load every day twice and compare fingerprints. New at scale: <b>which partitions</b> a load rewrites.</p>
   <aside class="notes"><p>One slide only: participants did this in DS-202 on a small table. Idempotent means that running a load twice leaves the table exactly as running it once. Lab 2.2 step 3 checks it again, partition by partition.</p></aside>
 </section>
 
@@ -165,7 +165,7 @@ labs/producer=H1/month=2025-12/part-0.parquet</code></pre>
     <tr><td>Table partitioned by ward</td><td class="num">5</td><td class="num">1,200,024</td></tr>
     <tr class="hl"><td>Table partitioned by admission month</td><td class="num">1</td><td class="num">100,002</td></tr>
   </table>
-  <p class="small mt-s">A reader skips a folder only when the filter names the folder's column. Ask the users how they filter before you choose.</p>
+  <p class="small mt-s">A reader skips a folder only when the filter names its column: ask users how they filter first.</p>
   <aside class="notes"><p>Full-size numbers. The ward layout reads the whole year to answer a question about one month, because every ward folder holds December rows. Skipping folders is called partition pruning. Apache Iceberg can partition by a transform of a column, such as the month of a date, so a filter on the date itself prunes; Hive-style folders and Delta Lake need the filter on the partition column.</p></aside>
 </section>
 
@@ -176,7 +176,7 @@ labs/producer=H1/month=2025-12/part-0.parquet</code></pre>
     <div class="stat center"><div class="big">373 files</div><div class="lbl">thirteen months by admission day, about 3,300 rows each</div></div>
     <ul class="bullets small">
       <li>A query over all months took 0.9 s by day and 0.5 s by month.</li>
-      <li>Every file has a fixed cost: open it, read its footer, list it in the metadata.</li>
+      <li>Every file has a fixed cost: open it, read its footer, list it.</li>
       <li>Choose the coarsest partition that still prunes the common filters.</li>
     </ul>
   </div>
@@ -192,9 +192,9 @@ labs/producer=H1/month=2025-12/part-0.parquet</code></pre>
     <div class="step c-navy"><b>Curated table</b>by admission month: <code>admit_month=2025-12/</code> and <code>2026-01/</code></div>
   </div>
   <ul class="bullets small mt">
-    <li>The landing area follows arrival: easy to load, replay and audit.</li>
-    <li>The curated table follows the event: what the study filters on.</li>
-    <li>So one delivery can touch several partitions, and some of them are closed.</li>
+    <li>Landing follows arrival: easy to load, replay and audit.</li>
+    <li>Curated follows the event, which the study filters on.</li>
+    <li>One delivery can touch several partitions, some of them closed.</li>
   </ul>
   <aside class="notes"><p>Streaming systems call the two dates event time and processing time. Keep the delivery day as a column in the curated table: later it tells you which delivery changed a figure.</p></aside>
 </section>
@@ -209,7 +209,7 @@ labs/producer=H1/month=2025-12/part-0.parquet</code></pre>
     <tr class="hl"><td>6 January</td><td>2025-12</td><td class="num">170</td><td class="num">0</td><td class="num">170</td><td class="num">36</td></tr>
     <tr><td>Each day</td><td>2026-01</td><td class="num">3,300</td><td class="num">3,300</td><td class="num">0</td><td class="num">1</td></tr>
   </table>
-  <p class="small mt-s">New rows change counts. Replacing rows change values. Both reopen a month that was released.</p>
+  <p class="small mt-s">New rows change counts, replacing rows change values: both reopen a released month.</p>
   <aside class="notes"><p>Full-size output of step 2, with the six January lines folded into the last row. "Replace" means the encounter is already in the table: H2's corrected discharge dates. The report is cheap: it reads the delivery and one key column of the table. Keep it in the run log; it is the list of figures that may need restating.</p></aside>
 </section>
 
@@ -221,7 +221,7 @@ labs/producer=H1/month=2025-12/part-0.parquet</code></pre>
     rows = rows.sort("delivered_day").unique(KEY, keep="last")   # newest delivery wins
     rows.write_delta(table, mode="overwrite", delta_write_options={
         "predicate": f"admit_month = '{m}'", "partition_by": ["admit_month"]})</code></pre>
-  <p class="small mt-s">After six deliveries, 3 of 13 partitions changed. The other 10 kept the same fingerprint. Applying a delivery again changes nothing.</p>
+  <p class="small mt-s">After six deliveries, 3 of 13 partitions changed and 10 kept their fingerprint. A delivery applied again changes nothing.</p>
   <aside class="notes"><p>Each month is replaced in one atomic commit, so a reader never sees half a month. A merge on the key would also work; the partition rewrite is simpler to prove and to repeat, and it costs one month, not the whole table. Rows after the week: 1,223,824.</p></aside>
 </section>
 
@@ -229,11 +229,11 @@ labs/producer=H1/month=2025-12/part-0.parquet</code></pre>
   <div class="kicker">A rule for late rows</div>
   <h2>Late rows meet released figures: wait, or restate</h2>
   <div class="cols cols-2">
-    <div class="card c-teal"><h4>Wait for a window</h4><p class="small mb0">Release a month only after its rows have had, say, 45 days to arrive. Figures come later and rarely change.</p></div>
-    <div class="card c-coral"><h4>Release, then restate</h4><p class="small mb0">Release on time. Load late rows anyway, and list each changed figure in the next release: old value, new value, reason.</p></div>
+    <div class="card c-teal"><h4>Wait for a window</h4><p class="small mb0">Release a month once its rows have had, say, 45 days to arrive.</p></div>
+    <div class="card c-coral"><h4>Release, then restate</h4><p class="small mb0">Release on time; list each changed figure in the next release: old value, new value, reason.</p></div>
   </div>
-  <p class="small mt-s">Either way, write the rule into the contract. The consortium released December on 2 January, so this week means a restatement.</p>
-  <aside class="notes"><p>The 45 days is an example, not a standard: set the window from the measured delays (step 2 gives the largest per delivery). Never drop late rows silently: if one group's late rows are always missing, the readmission rate is biased. Streaming engines call the same idea a watermark with allowed lateness.</p></aside>
+  <p class="small mt-s">Either way, write the rule into the contract.</p>
+  <aside class="notes"><p>Waiting means figures come later and rarely change; restating means loading late rows anyway. The consortium released December on 2 January, so this week means a restatement. The 45 days is an example, not a standard: set the window from the measured delays (step 2 gives the largest per delivery). Never drop late rows silently: if one group's late rows are always missing, the readmission rate is biased. Streaming engines call the same idea a watermark with allowed lateness.</p></aside>
 </section>
 
 <section class="slide" id="backfill" data-label="Backfill" data-lo="LO2">
@@ -241,9 +241,9 @@ labs/producer=H1/month=2025-12/part-0.parquet</code></pre>
   <h2>A fixed job must run again over every month: a backfill</h2>
   <div class="cols cols-2">
     <ul class="bullets small">
-      <li>The job counted both the admission day and the discharge day. The contract says: the difference.</li>
+      <li>The job counted both the admission and the discharge day; the contract says the difference.</li>
       <li>So every stay in 13 months is one day too long.</li>
-      <li>Recompute one partition at a time, oldest first, and log each one after it is written.</li>
+      <li>Recompute one partition at a time, oldest first, logging each after it is written.</li>
     </ul>
     <div class="stat center"><div class="big">5.463 → 4.463</div><div class="lbl">mean length of stay in days, before and after the backfill</div></div>
   </div>
@@ -259,7 +259,7 @@ labs/producer=H1/month=2025-12/part-0.parquet</code></pre>
     <div class="ev call"><b>run 2</b><span>reads the log, skips 7 months, recomputes 6</span></div>
     <div class="ev final"><b>check</b><span>every month's fingerprint equals an uninterrupted backfill</span></div>
   </div>
-  <p class="small mt-s">Two rules make it safe. Each partition is replaced whole in one commit. The log line is written only after the commit.</p>
+  <p class="small mt-s">Safe because each partition is replaced whole in one commit, and logged only after it.</p>
   <aside class="notes"><p>If the log were written before the commit, a crash between them would skip a month that was never fixed. If a partition were appended instead of replaced, a crash in the middle would leave half a month twice. The log also records the rows and the fingerprint of each month: the evidence for the restatement.</p></aside>
 </section>
 
@@ -307,7 +307,7 @@ labs/producer=H1/month=2025-12/part-0.parquet</code></pre>
       <div class="opt" data-ok>Skip the seven logged months and recompute the other six, each replacing its partition</div>
       <div class="opt" data-why="Leaves the old rows of those months beside the recomputed ones">Append the recomputed rows of the other six months</div>
     </div>
-    <div class="callout tip why"><b>Why.</b> Each logged month was committed whole before its log line. The eighth month was never committed, so replacing it is safe.</div>
+    <div class="callout tip why"><b>Why.</b> Each logged month was committed whole before its log line; the eighth never was, so replacing it is safe.</div>
   </div>
   <aside class="notes"><p>Answer: C. Then ask what changes if the log were written before the commit: the eighth month might be logged and never fixed, and only a fingerprint check would show it.</p></aside>
 </section>
@@ -359,11 +359,11 @@ labs/producer=H1/month=2025-12/part-0.parquet</code></pre>
     <div class="step c-purple"><b>Consumer</b>builds the tables</div>
   </div>
   <div class="cols cols-3 gap-s mt">
-    <div class="card c-teal"><h4>Ordered per partition</h4><p class="small mb0">All events of one line go to one partition, in order. Across partitions there is no order.</p></div>
-    <div class="card c-amber"><h4>At least once</h4><p class="small mb0">After a restart, the consumer reads again from its last saved position. Some events arrive twice.</p></div>
-    <div class="card c-coral"><h4>Kept for a while</h4><p class="small mb0">The topic keeps events for a retention period. A consumer away longer loses them.</p></div>
+    <div class="card c-teal"><h4>Ordered per partition</h4><p class="small mb0">One line's events go to one partition, in order; there is no order across partitions.</p></div>
+    <div class="card c-amber"><h4>At least once</h4><p class="small mb0">After a restart, some events arrive twice.</p></div>
+    <div class="card c-coral"><h4>Kept for a while</h4><p class="small mb0">A consumer away longer than the retention period loses events.</p></div>
   </div>
-  <aside class="notes"><p>The usual open-source chain is Debezium reading the database log into Apache Kafka. The course installs neither; the lab's stream is simulated with the same properties. Kafka's documentation: a topic is divided into totally ordered partitions, and delivery is at least once by default. Each partition numbers its events with an offset, and the consumer saves the offset it has reached.</p></aside>
+  <aside class="notes"><p>After a restart the consumer reads again from its last saved position, which is why some events arrive twice. The usual open-source chain is Debezium reading the database log into Apache Kafka. The course installs neither; the lab's stream is simulated with the same properties. Kafka's documentation: a topic is divided into totally ordered partitions, and delivery is at least once by default. Each partition numbers its events with an offset, and the consumer saves the offset it has reached.</p></aside>
 </section>
 
 <section class="slide" id="change-event" data-label="An event" data-lo="LO2">
@@ -376,8 +376,8 @@ labs/producer=H1/month=2025-12/part-0.parquet</code></pre>
     <tr class="hl"><td class="num">1001493</td><td>d</td><td>H3-RX-0200155</td><td></td><td class="num"></td><td>01:28:58</td><td class="num">1 · 502</td></tr>
   </table>
   <ul class="bullets small mt-s">
-    <li><b>lsn</b>, the log sequence number: unique and increasing, in the order the database committed.</li>
-    <li><b>op</b>: c is an insert, u an update, d a delete. A delete carries no row.</li>
+    <li><b>lsn</b>, the log sequence number: unique and increasing, in commit order.</li>
+    <li><b>op</b>: c insert, u update, d delete; a delete carries no row.</li>
   </ul>
   <aside class="notes"><p>One line from the lab's stream: dispensed, quantity corrected, then cancelled, all on 7 January 2026. Debezium's events use the same operation letters and carry the source's log position (lsn for PostgreSQL). Its PostgreSQL connector follows a delete event with a tombstone, an event with an empty value, so that a compacted topic can drop the key. The lab keeps only the row after the change; real events can also carry the row before.</p></aside>
 </section>
@@ -402,9 +402,9 @@ labs/producer=H1/month=2025-12/part-0.parquet</code></pre>
   <div class="cols cols-2">
     <div class="stat center"><div class="big">1,706</div><div class="lbl">lines cancelled during the day</div></div>
     <ul class="bullets small">
-      <li>A query on an updated-at column cannot see a row that no longer exists.</li>
+      <li>An updated-at query cannot see a row that no longer exists.</li>
       <li>Kept by mistake, a cancelled line adds a medicine the patient never took.</li>
-      <li>In the history, a delete closes the line's last version. It opens nothing.</li>
+      <li>In the history, a delete closes the line's last version and opens nothing.</li>
     </ul>
   </div>
   <aside class="notes"><p>Some sources delete softly, with a flag; then the delete arrives as an update, and the contract must say which flag value means cancelled. The lab's delete events carry no values, so the line identifier must be in every event, or a delete cannot be applied.</p></aside>
@@ -450,7 +450,7 @@ labs/producer=H1/month=2025-12/part-0.parquet</code></pre>
       <div class="ev error"><b>partition 2</b><span>offsets 3,228 to 3,710 never received: 483 events</span></div>
     </div>
   </div>
-  <p class="small mt-s">Log positions give the order, but may skip numbers. Offsets within a partition count one by one, so a jump means lost events.</p>
+  <p class="small mt-s">Log positions may skip numbers; offsets in a partition count one by one, so a jump means lost events.</p>
   <aside class="notes"><p>The consumer was down longer than the topic kept events. Without the snapshot nothing would have failed: the table would simply be wrong for 354 lines. Reconcile counts or fingerprints with the source every day, and alert on consumer lag well before the retention period ends. In PostgreSQL the log position is a byte position, so gaps between log numbers are normal. Offsets can also skip with transactions or compaction; use the platform's own lag and retention measures as well.</p></aside>
 </section>
 
@@ -464,7 +464,7 @@ labs/producer=H1/month=2025-12/part-0.parquet</code></pre>
     <div class="arrow">→</div>
     <div class="step c-coral"><b>3 · Mark</b>history from the gap to the snapshot: unknown</div>
   </div>
-  <p class="small mt">Unknown is not "no change". An as-of query inside the gap must say that it cannot answer.</p>
+  <p class="small mt">Unknown is not "no change": an as-of query inside the gap must say it cannot answer.</p>
   <aside class="notes"><p>Debezium can take such a snapshot while it streams (an incremental snapshot triggered by a signal); check the connector's documentation before relying on it. The snapshot corrects the 354 lines that differed; their history between the gap and the snapshot cannot be recovered from the stream.</p></aside>
 </section>
 
@@ -472,10 +472,10 @@ labs/producer=H1/month=2025-12/part-0.parquet</code></pre>
   <div class="kicker">Two kinds of history</div>
   <h2>A table's versions are not a history table</h2>
   <div class="cols cols-2">
-    <div class="card c-teal"><h4>Table versions (time travel)</h4><p class="small mb0">What <i>our table</i> held after each commit. They reproduce a release if you record the version you read and the fingerprint of what you produced. Vacuum removes them.</p></div>
-    <div class="card c-purple"><h4>History table</h4><p class="small mb0">What <i>the source</i> held at any moment, kept as ordinary rows for as long as the retention rule says.</p></div>
+    <div class="card c-teal"><h4>Table versions (time travel)</h4><p class="small mb0">What <i>our table</i> held after each commit. Record the version read and the output's fingerprint, and a release can be reproduced. Vacuum removes them.</p></div>
+    <div class="card c-purple"><h4>History table</h4><p class="small mb0">What <i>the source</i> held at any moment, as ordinary rows, for as long as retention allows.</p></div>
   </div>
-  <p class="small mt-s">Both keep personal data. A deletion request under the Personal Data Protection Law (PDPL) must reach old versions and old history rows.</p>
+  <p class="small mt-s">Both keep personal data: a deletion request under the Personal Data Protection Law (PDPL) must reach old versions and history rows.</p>
   <aside class="notes"><p>Time travel needs both the log entry and the data files. Vacuum removes the files of old versions; Delta Lake keeps removed files for seven days by default. Set the retention to the reproducibility promise, or keep a snapshot of each release with its fingerprint. The data owner and the privacy officer decide the retention, not the platform alone.</p></aside>
 </section>
 
@@ -483,7 +483,7 @@ labs/producer=H1/month=2025-12/part-0.parquet</code></pre>
   <div class="kicker">Checkpoint</div>
   <h2>A replayed batch</h2>
   <div class="quiz" data-type="single" data-lo="LO2">
-    <p class="lead">After a restart, 200 events of one partition arrive a second time, late in the day. The pipeline keeps, for each line, the event that arrived last. What happens?</p>
+    <p class="lead">After a restart, 200 events of one partition arrive again, late in the day. The pipeline keeps each line's last-arrived event. What happens?</p>
     <div class="opts">
       <div class="opt" data-why="Keeping one event per line removes repeats but keeps the wrong one">Nothing: keeping one event per line already removes the repeats</div>
       <div class="opt" data-ok>Lines that changed again after those events go back to older values</div>
@@ -580,7 +580,7 @@ labs/producer=H1/month=2025-12/part-0.parquet</code></pre>
       <div class="opt" data-ok>Publish the 35 partitions that passed, quarantine H1's September, and flag September as two producers</div>
       <div class="opt" data-why="Repairs a producer's data downstream without the producer confirming the cause">Divide the partition's values by 88.42 and publish</div>
     </div>
-    <div class="callout tip why"><b>Why.</b> Gating per partition keeps a bad delivery from blocking good ones, and the flag keeps the figure honest about what it contains.</div>
+    <div class="callout tip why"><b>Why.</b> Gating per partition keeps one bad delivery from blocking good ones; the flag says what the figure holds.</div>
   </div>
   <aside class="notes"><p>Answer: C. D is tempting because the cause is obvious here: but it must be confirmed by H1, and the fix belongs in a re-sent partition, not a silent patch.</p></aside>
 </section>
@@ -595,7 +595,7 @@ labs/producer=H1/month=2025-12/part-0.parquet</code></pre>
   <h2>Three things to keep</h2>
   <div class="cols cols-3">
     <div class="card c-teal"><h4>Read less</h4><p class="small mb0">Partitions, columns and lazy plans: 2.7 GB became 112 MB for the same answer.</p></div>
-    <div class="card c-coral"><h4>Late rows and change streams</h4><p class="small mb0">Rewrite only the partitions a delivery touches; backfill with a log; apply change events in log order.</p></div>
+    <div class="card c-coral"><h4>Late rows and change streams</h4><p class="small mb0">Rewrite only touched partitions; backfill with a log; apply change events in log order.</p></div>
     <div class="card c-purple"><h4>History and gates</h4><p class="small mb0">Reconcile history with a snapshot; record the version you read; gate per partition; emit lineage.</p></div>
   </div>
   <aside class="notes"><p>Ask each table which of today's three their current pipeline lacks. The capstone's "contracts and pipeline" criterion checks all three.</p></aside>
