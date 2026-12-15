@@ -34,17 +34,17 @@
     {
       "id": "q-d1-dx-join",
       "type": "single",
-      "prompt": "Hospital group H1's diagnosis codes look like i50.9 and hospital group H3's like I509. A colleague joins all three extracts to a diagnosis lookup on the raw code. What happens?",
+      "prompt": "The diagnosis lookup holds codes such as I50.9, the shape hospital group H2 sends. H1's codes look like i50.9 and H3's like I509. A colleague inner-joins all three extracts to the lookup on the raw code, without normalising it. What happens?",
       "options": [
         "The join fails with an error, so the problem is found at once and fixed before any analysis",
-        "Only codes in the lookup's format match; most H3 and H1 rows drop out silently",
+        "H2's rows match; every H1 row and most H3 rows drop out without any error",
         "The database ignores case and dots when it compares text, so all rows match",
         "Every row matches, but some of them to the wrong diagnosis"
       ],
       "correct": [
         1
       ],
-      "explanation": "An inner join on codes that were not normalised drops what does not match exactly, without any error; the contract's format rule prevents it.",
+      "explanation": "An inner join keeps exact matches only and raises no error: a lower-case code never matches, and a code without its dot matches only when it had no dot to lose. The contract's format rule prevents it. A expects an error from a silent mismatch, C assumes the join normalises text, and D confuses missed matches with wrong ones.",
       "misconceptions": [
         "Expects a silent mismatch to raise an error",
         "",
@@ -152,10 +152,10 @@
       "type": "single",
       "prompt": "Raising the Dice threshold from 0.75 to 0.90 raised precision from 0.977 to 1.000 and lowered recall from 1.000 to 0.998. What should you report?",
       "options": [
-        "Only the recall, because the study needs every readmission and a lost pair hides one",
+        "Only the recall of 0.998, because the study needs every readmission and a lost pair hides one",
         "Both, with counts: 3 true pairs lost, 47 strangers no longer merged",
-        "Only the precision, because wrong links are unacceptable in a clinical study",
-        "Neither: the truth file is synthetic, so the numbers mean nothing for the live run"
+        "Only the precision of 1.000, because wrong links are unacceptable in a clinical study",
+        "Neither: the 1,953 true pairs are synthetic, so the numbers mean nothing for the live run"
       ],
       "correct": [
         1
@@ -241,13 +241,13 @@
       "options": [
         "Nothing: lazy only delays the same work until the result is collected",
         "Only the columns it does not select; every partition is still opened",
-        "Every file outside month=2025-09, and every column that the query does not select",
+        "Every file outside month=2025-09, and every column that neither the filter nor the select needs",
         "Every row group, because the test filter is only applied after loading"
       ],
       "correct": [
         2
       ],
-      "explanation": "Hive partition values prune whole files and projection pushdown reads only the needed columns; the plan shows both on the scan.",
+      "explanation": "Hive partition values prune whole files, and projection pushdown reads only the columns the filter and the select need; the plan shows both on the scan. A confuses deferring work with reducing it, B forgets pruning by folder name, and D assumes the filter runs after loading.",
       "misconceptions": [
         "Confuses deferring work with reducing it",
         "Forgets partition pruning by the folder names",
@@ -353,7 +353,7 @@
     {
       "id": "q-d2-capture-or-reload",
       "type": "single",
-      "prompt": "Hospital group H1's admissions table holds 300,000 rows and is copied to the consortium every 10 minutes. About 40 rows change between copies, cancelled admissions are deleted from the source, and the database's change log can be read. How should the copy be kept current?",
+      "prompt": "Hospital group H1's admissions table holds 300,000 rows and is copied to the consortium every 10 minutes. About 40 rows change between copies, cancelled admissions are deleted from the source, and the database's change log can be read. A full read of the table slows the hospital's live system for about two minutes. How should the copy be kept current?",
       "options": [
         "Reload the whole table every 10 minutes to hold the latest state",
         "Query rows whose updated-at time is newer than the last copy",
@@ -589,13 +589,13 @@
       "options": [
         "Send a synthetic file, because synthetic data carries no risk once it is generated from the model",
         "Send the pseudonymised table, because no names or national identifiers remain in any of its rows",
-        "Synthetic rows for development after per-table attacks pass; the consortium fits the final model",
+        "Synthetic rows for development, because per-table attacks passed, with the remaining risk stated; the consortium fits the final model",
         "Refuse the request, because no option for patient-level rows is safe enough"
       ],
       "correct": [
         2
       ],
-      "explanation": "The synthetic file serves development; its privacy is shown by attacks and its utility by the gap to the real model, which is why the final fit stays on real data.",
+      "explanation": "The synthetic file serves development and the plan says what risk remains: its privacy is shown by attacks and its utility by the gap to the real model, which is why the final fit stays on real data. A takes the word synthetic as a guarantee, B forgets that pseudonymised data stays personal data, and D ignores a risk that can be measured and controlled.",
       "misconceptions": [
         "Takes the word synthetic as a privacy guarantee",
         "Forgets that pseudonymised data stays personal data",
@@ -732,7 +732,7 @@
       "type": "single",
       "prompt": "A vendor's synthetic file gives a membership-inference AUC of 1.00 on encounters and 0.90 on patients. What do you tell the release board?",
       "options": [
-        "The file copies its training records: it fails, whatever it is called",
+        "The file copies its training records: it fails, even though it is labelled synthetic",
         "The attack is broken, because a synthetic file cannot score an AUC of 1.00",
         "It passes on average across the two tables, at an AUC of 0.95",
         "Exact twins in coarse tables explain it; accept the file"
@@ -764,7 +764,7 @@
         "Exact matches with the training data are too slow to compute on a large table",
         "The holdout is larger than the training data, so the test is more precise",
         "Exact matches are always zero in good synthetic data, so counting them tells you nothing",
-        "Anyone can match by chance; only members lying closer than non-members shows copying"
+        "Chance matches happen; copying shows only when members lie closer than non-members"
       ],
       "correct": [
         3
@@ -848,7 +848,7 @@
       "type": "single",
       "prompt": "Monthly counts of readmitted stays are to be released with Laplace noise. One patient can have three readmitted stays in a month. What should be done first?",
       "options": [
-        "Count readmitted patients instead, so each adds at most one, and set the noise for that bound",
+        "Bound each patient's contribution, by counting patients or capping stays at three, and scale the noise to it",
         "Use the same noise as for a count where each person adds one, since such stays are rare",
         "Remove the patients with more than one readmitted stay from the monthly count",
         "Add noise only to the months in which such patients appear, and none elsewhere"
@@ -856,7 +856,7 @@
       "correct": [
         0
       ],
-      "explanation": "The noise scale is the contribution bound divided by ε; a statistic in which each patient moves each count by at most 1 keeps the guarantee for patients.",
+      "explanation": "The noise scale is the contribution bound divided by ε: counting patients bounds it at 1, capping stays at three bounds it at 3 and needs three times the noise. B ignores that one patient moves the count by up to three, C changes the population instead of bounding the contribution, and D reveals which months contain such patients.",
       "misconceptions": [
         "",
         "Ignores that a person can move the count by more than one",
@@ -875,7 +875,7 @@
     {
       "id": "q-d4-error",
       "type": "single",
-      "prompt": "A yearly budget of ε = 1 is split over twelve monthly counts with Laplace noise. What is the expected absolute error of one month, and how do you halve it?",
+      "prompt": "A yearly budget of ε = 1 is split equally over twelve monthly counts. Each count has sensitivity 1, since one patient changes it by at most 1, and is released with Laplace noise. What is the expected absolute error of one month, and how do you halve it?",
       "options": [
         "1 patient, since ε is 1; halve it by rounding each count to the nearest five",
         "12 patients; halve it by adding a second noisy release and averaging, at no charge",
@@ -885,7 +885,7 @@
       "correct": [
         3
       ],
-      "explanation": "With bound 1 and ε = 1/12 per month the Laplace scale, and the expected absolute error, is 12; halving it needs twice the ε per release.",
+      "explanation": "With sensitivity 1 and ε = 1/12 per month, the Laplace scale, which is also the expected absolute error, is 1 / (1/12) = 12; halving it needs twice the ε per release. A confuses ε with the noise scale, B forgets that every release spends budget, and C makes the choice of months itself a disclosure.",
       "misconceptions": [
         "Confuses ε with the noise scale",
         "Thinks averaged re-releases are free",
@@ -991,9 +991,9 @@
     {
       "id": "q-d4-decision",
       "type": "single",
-      "prompt": "A professor emails a request for all record-level columns, for a thesis, with institutional approval 'to follow'. The synthetic pair passes every attack. What does the release board decide?",
+      "prompt": "A professor emails a request for all record-level columns, for a thesis, with institutional approval 'to follow'. The two synthetic tables pass every attack. What does the release board decide?",
       "options": [
-        "Approve the synthetic pair now, because it passes every attack the board set",
+        "Approve the two synthetic tables now, because they pass every attack the board set",
         "Send a de-identified extract instead, which needs no ethics approval for a student's thesis",
         "Reject the request permanently, since the email came outside the usual form",
         "Conditional: a resubmission through the institution, with written approval and the minimum data"
@@ -1166,7 +1166,7 @@
     {
       "id": "q-d1-version-notice",
       "type": "single",
-      "prompt": "Hospital group H3 notifies the consortium of changes to its encounter extract, now under contract version 1.4.0. From next month, the column los_days becomes los_hours and holds hours, a new optional column triage_level is added, and the closed code list for discharge status gains the value 7. Four consumers read the extract, including the readmission study. The consortium's policy says: a breaking change needs a new major version, 60 days' notice and a 30-day parallel run; an additive change needs a minor version and 14 days' notice. H3 proposes version 1.5.0 with 14 days' notice, to save SAR 18,000 of double running. What should the data board decide?",
+      "prompt": "Hospital group H3 notifies the consortium of changes to its encounter extract, now under contract version 1.4.0. From next month, the column los_days becomes los_hours and holds hours, a new optional column triage_level is added, and the closed code list for discharge status gains the value 7. Four consumers read the extract, including the readmission study. The consortium's policy says: a breaking change needs a new major version, 60 days' notice and a 30-day parallel run; an additive change needs a minor version and 14 days' notice. H3 proposes version 1.5.0 with 14 days' notice, to save the SAR 18,000 that a parallel run costs. What should the data board decide?",
       "options": [
         "Accept 1.5.0 with 14 days' notice, because no column is removed and every old value stays valid for consumers",
         "Require 2.0.0 and 60 days' notice, and skip the parallel run to save the SAR 18,000",
@@ -1398,7 +1398,7 @@
     {
       "id": "q-d3-child-relation",
       "type": "single",
-      "prompt": "Two generators were fitted to a patient table and its stays table. The checks give these lines.\nReal: 3,000 patients; 6,900 stays; 0 patients without a stay; mean stays 3.1 with diabetes and 2.0 without;\nGenerator A: 3,000 patients; 6,900 stays; 412 patients without a stay; mean stays 2.3 with diabetes and 2.3 without;\nGenerator B: 3,000 patients; 6,840 stays; 0 patients without a stay; mean stays 2.9 with diabetes and 2.0 without;\nBoth generators: no stay without a patient.\nWhich conclusion is best supported?",
+      "prompt": "Two generators were fitted to a patient table and its stays table. The checks give these lines.\nReal: 3,000 patients; 6,900 stays; 0 patients without a stay; mean stays 3.1 with diabetes and 2.0 without;\nGenerator A: 3,000 patients; 6,900 stays; 301 patients without a stay; mean stays 2.3 with diabetes and 2.3 without;\nGenerator B: 3,000 patients; 6,840 stays; 0 patients without a stay; mean stays 2.9 with diabetes and 2.0 without;\nBoth generators: no stay without a patient.\nWhich conclusion is best supported?",
       "options": [
         "Generator B kept the parent-child relation; Generator A gave stays to patients at random",
         "Generator A is better, because its total of stays matches the real 6,900 exactly",
@@ -1408,7 +1408,7 @@
       "correct": [
         0
       ],
-      "explanation": "Real patients with diabetes have 3.1 / 2.0 = 1.55 times as many stays. B keeps 2.9 / 2.0 = 1.45 and gives every patient a stay; A has a ratio of 1.0 and 412 patients with none, the mark of random parents. Integrity holds in both, so it cannot separate them.",
+      "explanation": "Real patients with diabetes have 3.1 / 2.0 = 1.55 times as many stays. B keeps 2.9 / 2.0 = 1.45 and gives every patient a stay. A has a ratio of 1.0 and 301 patients with none, what 6,900 stays spread at random over 3,000 patients give: 3,000 x e^(-2.3) = 301. Integrity holds in both, so it cannot separate them; a matching total says nothing about the relation, and a privacy test does not measure utility.",
       "misconceptions": [
         "",
         "Reads a matching total as a kept relation",
@@ -1460,7 +1460,7 @@
       "options": [
         "Record that the release fails, because one table exceeds both of the board's thresholds",
         "Raise the AUC threshold to 0.85, so that both tables pass the board's test",
-        "Change the encounter generator, for example to larger leaves, and run both attacks again",
+        "Change the encounter generator, for example by raising its minimum leaf size, and run both attacks again",
         "Average the two tables' AUCs and compare the mean of 0.67 with the threshold"
       ],
       "correct": [
