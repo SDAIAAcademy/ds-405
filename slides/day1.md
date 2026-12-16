@@ -42,6 +42,8 @@ Data Science Track · 4 teaching days + capstone day · 4 sessions · 4 labs · 
 - Classify each disagreement as schema, code, unit or identifier
 - Write a disagreement register that a contract can resolve
 
+Course map: Day 1 of 4, session 1 of 4
+
 #### [day1#consortium-case] A health data consortium pools three hospital groups for one readmission study
 
 *The case this week*
@@ -160,6 +162,8 @@ Profile the encounter extracts of hospital groups H1, H2 and H3 side by side and
 - Write a data contract in ODCS v3.2.0 for an entity with several producers
 - Express code maps and unit conversions as contract clauses
 - Run the contract against every producer and read which clause failed
+
+Course map: Day 1 of 4, session 2 of 4
 
 #### [day1#contract-promises] A contract promises meaning, not only columns
 
@@ -290,6 +294,8 @@ Write the shared encounter contract in ODCS with code mappings, unit rules, qual
 - Encode identifiers into keyed Bloom filters at each producer and link them by Dice similarity at a chosen threshold
 - Measure precision and recall of the linkage against a known truth, and compare them with an exact keyed hash
 - Show how a frequency attack reverses single-field encodings, and name the design choices that harden them
+
+Course map: Day 1 of 4, session 3 of 4
 
 #### [day1#why-link] A readmission is often at another hospital group
 
@@ -445,6 +451,8 @@ Measure the exact keyed hash, encode each producer's patients into Bloom filters
 - Classify schema and meaning changes as breaking or additive
 - Write a breaking-change policy with notice periods and approvers
 - Test the policy on a seeded producer change and decide the new version
+
+Course map: Day 1 of 4, session 4 of 4
 
 #### [day1#contracts-change] A producer's upgrade is your incident unless the change was agreed
 

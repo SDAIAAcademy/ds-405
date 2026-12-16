@@ -53,6 +53,8 @@ Data Science Track · 4 teaching days + capstone day · 4 sessions · 4 labs · 
 - Compare synthetic data, a de-identified extract and a query service for a request
 - Record the residual risk of each option in a decision table
 
+Course map: Day 3 of 4, session 1 of 4
+
 #### [day3#study-tables] Two related tables, split before anyone generates anything
 
 *The data today*
@@ -168,6 +170,8 @@ For four data requests, decide between synthetic data, a de-identified extract a
 - Fit a baseline generator and a conditional-tree generator to two related tables
 - Check referential integrity and child counts of the synthetic tables
 
+Course map: Day 3 of 4, session 2 of 4
+
 #### [day3#relation-lost] Generate the tables separately and the relation is gone
 
 *Lab 3.2 · step 1*
@@ -255,6 +259,8 @@ Fit two generators to the patient and encounter tables, an independent baseline 
 - Compute marginal and pairwise fidelity of a synthetic table
 - Score analytical utility by training on synthetic and testing on real data
 - Compare the study's key estimate on real and synthetic data
+
+Course map: Day 3 of 4, session 3 of 4
 
 #### [day3#utility-ladder] Utility evidence, from weakest to strongest
 
@@ -350,6 +356,8 @@ Train the readmission model on each synthetic dataset, test it on real holdout d
 - Compute distance-to-closest-record against a holdout baseline
 - Run a membership-inference test and read its AUC
 - Attack each synthetic table and the linked patient histories
+
+Course map: Day 3 of 4, session 4 of 4
 
 #### [day3#attacks] Two attacks, both against a group the generator never saw
 

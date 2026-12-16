@@ -58,6 +58,8 @@ Data Science Track · 4 teaching days + capstone day · 4 sessions · 4 labs · 
 - Classify each disagreement as schema, code, unit or identifier
 - Write a disagreement register that a contract can resolve
 
+Course map: Day 1 of 4, session 1 of 4
+
 #### [day1#consortium-case] A health data consortium pools three hospital groups for one readmission study
 
 *The case this week*
@@ -176,6 +178,8 @@ Profile the encounter extracts of hospital groups H1, H2 and H3 side by side and
 - Write a data contract in ODCS v3.2.0 for an entity with several producers
 - Express code maps and unit conversions as contract clauses
 - Run the contract against every producer and read which clause failed
+
+Course map: Day 1 of 4, session 2 of 4
 
 #### [day1#contract-promises] A contract promises meaning, not only columns
 
@@ -306,6 +310,8 @@ Write the shared encounter contract in ODCS with code mappings, unit rules, qual
 - Encode identifiers into keyed Bloom filters at each producer and link them by Dice similarity at a chosen threshold
 - Measure precision and recall of the linkage against a known truth, and compare them with an exact keyed hash
 - Show how a frequency attack reverses single-field encodings, and name the design choices that harden them
+
+Course map: Day 1 of 4, session 3 of 4
 
 #### [day1#why-link] A readmission is often at another hospital group
 
@@ -462,6 +468,8 @@ Measure the exact keyed hash, encode each producer's patients into Bloom filters
 - Write a breaking-change policy with notice periods and approvers
 - Test the policy on a seeded producer change and decide the new version
 
+Course map: Day 1 of 4, session 4 of 4
+
 #### [day1#contracts-change] A producer's upgrade is your incident unless the change was agreed
 
 *Contracts change*
@@ -615,6 +623,8 @@ Data Science Track · 4 teaching days + capstone day · 4 sessions · 4 labs · 
 - Rewrite an eager cleaning script as a lazy query
 - Measure wall time and peak memory of both on the same data
 
+Course map: Day 2 of 4, session 1 of 4
+
 #### [day2#the-lake] Thirty million rows in 88 MB of partitioned Parquet
 
 *The data today*
@@ -727,6 +737,8 @@ Rewrite an eager cleaning script as a lazy query over the partitioned lake and c
 - Find the partitions a late delivery touches and rewrite only those, proving the others unchanged
 - Run a backfill one partition at a time with a log, so that a re-run resumes and gives the same table
 - Diagnose data that was written but is not found, and register it through the table or its catalog
+
+Course map: Day 2 of 4, session 2 of 4
 
 #### [day2#late-rows] Rows for closed months keep arriving
 
@@ -903,6 +915,8 @@ Compare two partition layouts for the study's filter, find which closed months t
 - Reconcile the table derived from the log with a snapshot, find lost events from partition offsets, and recover by a new snapshot
 - Distinguish a table format's versions from a history table, and set retention for reproducibility and for deletion requests
 
+Course map: Day 2 of 4, session 3 of 4
+
 #### [day2#discharge-question] "What was the patient dispensed at discharge?"
 
 *The study's question*
@@ -1070,6 +1084,8 @@ Clean one day of a pharmacy change stream that arrived from three partitions, de
 - Emit OpenLineage run events for every job run
 - Trace a defect in an output to its producer and partition
 
+Course map: Day 2 of 4, session 4 of 4
+
 #### [day2#dip] Median creatinine fell by a quarter in September, and nobody knows why
 
 *Yesterday's figure*
@@ -1207,6 +1223,8 @@ Data Science Track · 4 teaching days + capstone day · 4 sessions · 4 labs · 
 - Compare synthetic data, a de-identified extract and a query service for a request
 - Record the residual risk of each option in a decision table
 
+Course map: Day 3 of 4, session 1 of 4
+
 #### [day3#study-tables] Two related tables, split before anyone generates anything
 
 *The data today*
@@ -1322,6 +1340,8 @@ For four data requests, decide between synthetic data, a de-identified extract a
 - Fit a baseline generator and a conditional-tree generator to two related tables
 - Check referential integrity and child counts of the synthetic tables
 
+Course map: Day 3 of 4, session 2 of 4
+
 #### [day3#relation-lost] Generate the tables separately and the relation is gone
 
 *Lab 3.2 · step 1*
@@ -1409,6 +1429,8 @@ Fit two generators to the patient and encounter tables, an independent baseline 
 - Compute marginal and pairwise fidelity of a synthetic table
 - Score analytical utility by training on synthetic and testing on real data
 - Compare the study's key estimate on real and synthetic data
+
+Course map: Day 3 of 4, session 3 of 4
 
 #### [day3#utility-ladder] Utility evidence, from weakest to strongest
 
@@ -1504,6 +1526,8 @@ Train the readmission model on each synthetic dataset, test it on real holdout d
 - Compute distance-to-closest-record against a holdout baseline
 - Run a membership-inference test and read its AUC
 - Attack each synthetic table and the linked patient histories
+
+Course map: Day 3 of 4, session 4 of 4
 
 #### [day3#attacks] Two attacks, both against a group the generator never saw
 
@@ -1638,6 +1662,8 @@ Data Science Track · 4 teaching days + capstone day · 4 sessions · 4 labs · 
 - Compare longitudinal risk with the single-table estimate
 - Reduce the risk by coarsening and truncation and measure the cost
 
+Course map: Day 4 of 4, session 1 of 4
+
 #### [day4#single-table] On one table, 4% of patients are unique
 
 *The usual estimate*
@@ -1723,6 +1749,8 @@ Measure re-identification risk when encounter sequences act as quasi-identifiers
 - Charge releases by sequential composition, or by parallel composition when the groups are disjoint in people
 - Allocate one budget across twelve releases and keep a ledger
 - Plot error against budget and show why re-releases must be charged
+
+Course map: Day 4 of 4, session 2 of 4
 
 #### [day4#dp-recap] Noise calibrated to how much one person can change the answer
 
@@ -1848,6 +1876,8 @@ Allocate one privacy budget across twelve monthly readmission statistics with a 
 - Compute a pooled rate with a simulated secure-aggregation protocol
 - Identify what the pooled output still discloses
 
+Course map: Day 4 of 4, session 3 of 4
+
 #### [day4#no-pooling] Analysis where the records stay
 
 *Three ways*
@@ -1934,6 +1964,8 @@ Compute the cross-site readmission rate with a simulated secure-aggregation prot
 - Test a data request against the sharing policy and the secondary-use rules
 - Write a release decision with method, residual risk, conditions and approver
 - Defend the decision against the strongest objection
+
+Course map: Day 4 of 4, session 4 of 4
 
 #### [day4#the-request] The university's request, as it arrived
 

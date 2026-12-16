@@ -53,6 +53,8 @@ Data Science Track · 4 teaching days + capstone day · 4 sessions · 4 labs · 
 - Rewrite an eager cleaning script as a lazy query
 - Measure wall time and peak memory of both on the same data
 
+Course map: Day 2 of 4, session 1 of 4
+
 #### [day2#the-lake] Thirty million rows in 88 MB of partitioned Parquet
 
 *The data today*
@@ -165,6 +167,8 @@ Rewrite an eager cleaning script as a lazy query over the partitioned lake and c
 - Find the partitions a late delivery touches and rewrite only those, proving the others unchanged
 - Run a backfill one partition at a time with a log, so that a re-run resumes and gives the same table
 - Diagnose data that was written but is not found, and register it through the table or its catalog
+
+Course map: Day 2 of 4, session 2 of 4
 
 #### [day2#late-rows] Rows for closed months keep arriving
 
@@ -341,6 +345,8 @@ Compare two partition layouts for the study's filter, find which closed months t
 - Reconcile the table derived from the log with a snapshot, find lost events from partition offsets, and recover by a new snapshot
 - Distinguish a table format's versions from a history table, and set retention for reproducibility and for deletion requests
 
+Course map: Day 2 of 4, session 3 of 4
+
 #### [day2#discharge-question] "What was the patient dispensed at discharge?"
 
 *The study's question*
@@ -507,6 +513,8 @@ Clean one day of a pharmacy change stream that arrived from three partitions, de
 - Run blocking rules per partition and quarantine the failures
 - Emit OpenLineage run events for every job run
 - Trace a defect in an output to its producer and partition
+
+Course map: Day 2 of 4, session 4 of 4
 
 #### [day2#dip] Median creatinine fell by a quarter in September, and nobody knows why
 

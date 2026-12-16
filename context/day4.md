@@ -53,6 +53,8 @@ Data Science Track · 4 teaching days + capstone day · 4 sessions · 4 labs · 
 - Compare longitudinal risk with the single-table estimate
 - Reduce the risk by coarsening and truncation and measure the cost
 
+Course map: Day 4 of 4, session 1 of 4
+
 #### [day4#single-table] On one table, 4% of patients are unique
 
 *The usual estimate*
@@ -138,6 +140,8 @@ Measure re-identification risk when encounter sequences act as quasi-identifiers
 - Charge releases by sequential composition, or by parallel composition when the groups are disjoint in people
 - Allocate one budget across twelve releases and keep a ledger
 - Plot error against budget and show why re-releases must be charged
+
+Course map: Day 4 of 4, session 2 of 4
 
 #### [day4#dp-recap] Noise calibrated to how much one person can change the answer
 
@@ -263,6 +267,8 @@ Allocate one privacy budget across twelve monthly readmission statistics with a 
 - Compute a pooled rate with a simulated secure-aggregation protocol
 - Identify what the pooled output still discloses
 
+Course map: Day 4 of 4, session 3 of 4
+
 #### [day4#no-pooling] Analysis where the records stay
 
 *Three ways*
@@ -349,6 +355,8 @@ Compute the cross-site readmission rate with a simulated secure-aggregation prot
 - Test a data request against the sharing policy and the secondary-use rules
 - Write a release decision with method, residual risk, conditions and approver
 - Defend the decision against the strongest objection
+
+Course map: Day 4 of 4, session 4 of 4
 
 #### [day4#the-request] The university's request, as it arrived
 

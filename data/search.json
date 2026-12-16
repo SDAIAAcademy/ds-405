@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "engine": "1.0.5",
+  "engine": "1.1.1",
   "build": {
     "at": "2026-12-15T13:21:59Z",
     "version": "2027.3.0",
@@ -33,7 +33,7 @@
       "n": 3,
       "session": 1,
       "title": "Preparation breaks where producers disagree",
-      "text": "Session 1 Preparation breaks where producers disagree Profile several extracts of the same entity side by side Classify each disagreement as schema, code, unit or identifier Write a disagreement register that a contract can resolve 01",
+      "text": "Session 1 Preparation breaks where producers disagree Profile several extracts of the same entity side by side Classify each disagreement as schema, code, unit or identifier Write a disagreement register that a contract can resolve 01 Day 1 Contract the producers You are here Day 2 Prepare at scale Day 3 Synthesise and attack Day 4 Protect and decide Capstone",
       "href": "../slides/day1.html#s1"
     },
     {
@@ -123,7 +123,7 @@
       "n": 13,
       "session": 2,
       "title": "One contract, three producers",
-      "text": "Session 2 One contract, three producers Write a data contract in ODCS v3.2.0 for an entity with several producers Express code maps and unit conversions as contract clauses Run the contract against every producer and read which clause failed 02",
+      "text": "Session 2 One contract, three producers Write a data contract in ODCS v3.2.0 for an entity with several producers Express code maps and unit conversions as contract clauses Run the contract against every producer and read which clause failed 02 Day 1 Contract the producers You are here Day 2 Prepare at scale Day 3 Synthesise and attack Day 4 Protect and decide Capstone",
       "href": "../slides/day1.html#s2"
     },
     {
@@ -213,7 +213,7 @@
       "n": 23,
       "session": 3,
       "title": "Privacy-preserving linkage across producers",
-      "text": "Session 3 Privacy-preserving linkage across producers Separate the linkage unit from the content, so that no single party holds both identities and health data Encode identifiers into keyed Bloom filters at each producer and link them by Dice similarity at a chosen threshold Measure precision and recall of the linkage against a known truth, and compare them with an exact keyed hash Show how a frequency attack reverses single-field encodings, and name the design choices that harden them 03",
+      "text": "Session 3 Privacy-preserving linkage across producers Separate the linkage unit from the content, so that no single party holds both identities and health data Encode identifiers into keyed Bloom filters at each producer and link them by Dice similarity at a chosen threshold Measure precision and recall of the linkage against a known truth, and compare them with an exact keyed hash Show how a frequency attack reverses single-field encodings, and name the design choices that harden them 03 Day 1 Contract the producers You are here Day 2 Prepare at scale Day 3 Synthesise and attack Day 4 Protect and decide Capstone",
       "href": "../slides/day1.html#s3"
     },
     {
@@ -330,7 +330,7 @@
       "n": 36,
       "session": 4,
       "title": "Versions and breaking changes",
-      "text": "Session 4 Versions and breaking changes Classify schema and meaning changes as breaking or additive Write a breaking-change policy with notice periods and approvers Test the policy on a seeded producer change and decide the new version 04",
+      "text": "Session 4 Versions and breaking changes Classify schema and meaning changes as breaking or additive Write a breaking-change policy with notice periods and approvers Test the policy on a seeded producer change and decide the new version 04 Day 1 Contract the producers You are here Day 2 Prepare at scale Day 3 Synthesise and attack Day 4 Protect and decide Capstone",
       "href": "../slides/day1.html#s4"
     },
     {
@@ -456,7 +456,7 @@
       "n": 4,
       "session": 1,
       "title": "Columnar files and lazy execution",
-      "text": "Session 1 Columnar files and lazy execution Explain projection and predicate pushdown into partitioned Parquet Rewrite an eager cleaning script as a lazy query Measure wall time and peak memory of both on the same data 01",
+      "text": "Session 1 Columnar files and lazy execution Explain projection and predicate pushdown into partitioned Parquet Rewrite an eager cleaning script as a lazy query Measure wall time and peak memory of both on the same data 01 Day 1 Contract the producers Day 2 Prepare at scale You are here Day 3 Synthesise and attack Day 4 Protect and decide Capstone",
       "href": "../slides/day2.html#s1"
     },
     {
@@ -537,7 +537,7 @@
       "n": 13,
       "session": 2,
       "title": "Partitions, late data and backfills",
-      "text": "Session 2 Partitions, late data and backfills Choose partition columns from the filters the queries use, and measure what a wrong choice reads Find the partitions a late delivery touches and rewrite only those, proving the others unchanged Run a backfill one partition at a time with a log, so that a re-run resumes and gives the same table Diagnose data that was written but is not found, and register it through the table or its catalog 02",
+      "text": "Session 2 Partitions, late data and backfills Choose partition columns from the filters the queries use, and measure what a wrong choice reads Find the partitions a late delivery touches and rewrite only those, proving the others unchanged Run a backfill one partition at a time with a log, so that a re-run resumes and gives the same table Diagnose data that was written but is not found, and register it through the table or its catalog 02 Day 1 Contract the producers Day 2 Prepare at scale You are here Day 3 Synthesise and attack Day 4 Protect and decide Capstone",
       "href": "../slides/day2.html#s2"
     },
     {
@@ -672,7 +672,7 @@
       "n": 28,
       "session": 3,
       "title": "Change data capture at scale",
-      "text": "Session 3 Change data capture at scale Apply a change stream by log position, dropping events delivered twice and ignoring arrival order Build a history table with validity intervals from the change stream, deletes included, and query it as of a time Reconcile the table derived from the log with a snapshot, find lost events from partition offsets, and recover by a new snapshot Distinguish a table format's versions from a history table, and set retention for reproducibility and for deletion requests 03",
+      "text": "Session 3 Change data capture at scale Apply a change stream by log position, dropping events delivered twice and ignoring arrival order Build a history table with validity intervals from the change stream, deletes included, and query it as of a time Reconcile the table derived from the log with a snapshot, find lost events from partition offsets, and recover by a new snapshot Distinguish a table format's versions from a history table, and set retention for reproducibility and for deletion requests 03 Day 1 Contract the producers Day 2 Prepare at scale You are here Day 3 Synthesise and attack Day 4 Protect and decide Capstone",
       "href": "../slides/day2.html#s3"
     },
     {
@@ -798,7 +798,7 @@
       "n": 42,
       "session": 4,
       "title": "Gates and lineage at scale",
-      "text": "Session 4 Gates and lineage at scale Run blocking rules per partition and quarantine the failures Emit OpenLineage run events for every job run Trace a defect in an output to its producer and partition 04",
+      "text": "Session 4 Gates and lineage at scale Run blocking rules per partition and quarantine the failures Emit OpenLineage run events for every job run Trace a defect in an output to its producer and partition 04 Day 1 Contract the producers Day 2 Prepare at scale You are here Day 3 Synthesise and attack Day 4 Protect and decide Capstone",
       "href": "../slides/day2.html#s4"
     },
     {
@@ -915,7 +915,7 @@
       "n": 4,
       "session": 1,
       "title": "When synthetic data fits",
-      "text": "Session 1 When synthetic data fits State what synthetic data can and cannot support Compare synthetic data, a de-identified extract and a query service for a request Record the residual risk of each option in a decision table 01",
+      "text": "Session 1 When synthetic data fits State what synthetic data can and cannot support Compare synthetic data, a de-identified extract and a query service for a request Record the residual risk of each option in a decision table 01 Day 1 Contract the producers Day 2 Prepare at scale Day 3 Synthesise and attack You are here Day 4 Protect and decide Capstone",
       "href": "../slides/day3.html#s1"
     },
     {
@@ -1005,7 +1005,7 @@
       "n": 14,
       "session": 2,
       "title": "Generating related tables",
-      "text": "Session 2 Generating related tables Explain why tables generated separately break the parent-child relation Fit a baseline generator and a conditional-tree generator to two related tables Check referential integrity and child counts of the synthetic tables 02",
+      "text": "Session 2 Generating related tables Explain why tables generated separately break the parent-child relation Fit a baseline generator and a conditional-tree generator to two related tables Check referential integrity and child counts of the synthetic tables 02 Day 1 Contract the producers Day 2 Prepare at scale Day 3 Synthesise and attack You are here Day 4 Protect and decide Capstone",
       "href": "../slides/day3.html#s2"
     },
     {
@@ -1077,7 +1077,7 @@
       "n": 22,
       "session": 3,
       "title": "Utility is measured against the analysis",
-      "text": "Session 3 Utility is measured against the analysis Compute marginal and pairwise fidelity of a synthetic table Score analytical utility by training on synthetic and testing on real data Compare the study's key estimate on real and synthetic data 03",
+      "text": "Session 3 Utility is measured against the analysis Compute marginal and pairwise fidelity of a synthetic table Score analytical utility by training on synthetic and testing on real data Compare the study's key estimate on real and synthetic data 03 Day 1 Contract the producers Day 2 Prepare at scale Day 3 Synthesise and attack You are here Day 4 Protect and decide Capstone",
       "href": "../slides/day3.html#s3"
     },
     {
@@ -1149,7 +1149,7 @@
       "n": 30,
       "session": 4,
       "title": "Privacy is measured by attack",
-      "text": "Session 4 Privacy is measured by attack Compute distance-to-closest-record against a holdout baseline Run a membership-inference test and read its AUC Attack each synthetic table and the linked patient histories 04",
+      "text": "Session 4 Privacy is measured by attack Compute distance-to-closest-record against a holdout baseline Run a membership-inference test and read its AUC Attack each synthetic table and the linked patient histories 04 Day 1 Contract the producers Day 2 Prepare at scale Day 3 Synthesise and attack You are here Day 4 Protect and decide Capstone",
       "href": "../slides/day3.html#s4"
     },
     {
@@ -1266,7 +1266,7 @@
       "n": 4,
       "session": 1,
       "title": "Disclosure risk in longitudinal records",
-      "text": "Session 1 Disclosure risk in longitudinal records Measure uniqueness of encounter sequences as quasi-identifiers Compare longitudinal risk with the single-table estimate Reduce the risk by coarsening and truncation and measure the cost 01",
+      "text": "Session 1 Disclosure risk in longitudinal records Measure uniqueness of encounter sequences as quasi-identifiers Compare longitudinal risk with the single-table estimate Reduce the risk by coarsening and truncation and measure the cost 01 Day 1 Contract the producers Day 2 Prepare at scale Day 3 Synthesise and attack Day 4 Protect and decide You are here Capstone",
       "href": "../slides/day4.html#s1"
     },
     {
@@ -1338,7 +1338,7 @@
       "n": 12,
       "session": 2,
       "title": "Privacy budgets over many releases",
-      "text": "Session 2 Privacy budgets over many releases Bound each person's contribution to a monthly statistic Charge releases by sequential composition, or by parallel composition when the groups are disjoint in people Allocate one budget across twelve releases and keep a ledger Plot error against budget and show why re-releases must be charged 02",
+      "text": "Session 2 Privacy budgets over many releases Bound each person's contribution to a monthly statistic Charge releases by sequential composition, or by parallel composition when the groups are disjoint in people Allocate one budget across twelve releases and keep a ledger Plot error against budget and show why re-releases must be charged 02 Day 1 Contract the producers Day 2 Prepare at scale Day 3 Synthesise and attack Day 4 Protect and decide You are here Capstone",
       "href": "../slides/day4.html#s2"
     },
     {
@@ -1437,7 +1437,7 @@
       "n": 23,
       "session": 3,
       "title": "Analysis without pooling records",
-      "text": "Session 3 Analysis without pooling records Explain federated analysis, secure aggregation and clean rooms Compute a pooled rate with a simulated secure-aggregation protocol Identify what the pooled output still discloses 03",
+      "text": "Session 3 Analysis without pooling records Explain federated analysis, secure aggregation and clean rooms Compute a pooled rate with a simulated secure-aggregation protocol Identify what the pooled output still discloses 03 Day 1 Contract the producers Day 2 Prepare at scale Day 3 Synthesise and attack Day 4 Protect and decide You are here Capstone",
       "href": "../slides/day4.html#s3"
     },
     {
@@ -1509,7 +1509,7 @@
       "n": 31,
       "session": 4,
       "title": "The release decision",
-      "text": "Session 4 The release decision Test a data request against the sharing policy and the secondary-use rules Write a release decision with method, residual risk, conditions and approver Defend the decision against the strongest objection 04",
+      "text": "Session 4 The release decision Test a data request against the sharing policy and the secondary-use rules Write a release decision with method, residual risk, conditions and approver Defend the decision against the strongest objection 04 Day 1 Contract the producers Day 2 Prepare at scale Day 3 Synthesise and attack Day 4 Protect and decide You are here Capstone",
       "href": "../slides/day4.html#s4"
     },
     {
