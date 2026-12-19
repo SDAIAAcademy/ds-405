@@ -4,105 +4,127 @@
 
 <section class="slide" id="agenda" data-auto="agenda"></section>
 
+<section class="slide" id="course-map" data-auto="map">
+  <aside class="notes"><p>One minute. Walk the line once: four days from three raw extracts to a release decision. Day 1 agrees what the data means, Day 2 prepares it at full size, Day 3 makes and attacks synthetic copies, Day 4 decides what may leave. Then the capstone: each participant defends one release package. Come back to this map at the start of each session: it shows where the room is.</p></aside>
+</section>
+
 <!-- ======================= SESSION 1 ======================= -->
 <section class="slide section" id="s1" data-auto="section" data-session="1" data-label="Producers disagree"></section>
 
 <section class="slide" id="consortium-case" data-label="The case" data-lo="LO1">
   <div class="kicker">The case this week</div>
-  <h2>A health data consortium pools three hospital groups for one readmission study</h2>
+  <h2>Three hospital groups send their stays to one study</h2>
   <div class="cols cols-3 gap-s">
-    <div class="card c-coral"><h4>Hospital group H1</h4><p class="small mb0">3,252 encounters this quarter. Its data engineer runs the extract.</p></div>
-    <div class="card c-teal"><h4>Hospital group H2</h4><p class="small mb0">3,850 rows. Its data engineer runs the extract.</p></div>
-    <div class="card c-cyan"><h4>Hospital group H3</h4><p class="small mb0">3,216 rows. Its data engineer runs the extract.</p></div>
+    <div class="card c-coral"><h4>Hospital group H1</h4><p class="small mb0">3,252 encounters this quarter</p></div>
+    <div class="card c-teal"><h4>Hospital group H2</h4><p class="small mb0">3,850 encounters</p></div>
+    <div class="card c-cyan"><h4>Hospital group H3</h4><p class="small mb0">3,216 encounters</p></div>
   </div>
   <ul class="bullets small mt">
-    <li><b>The consumer:</b> the epidemiologist's 30-day readmission study, and next month a university partner.</li>
-    <li><b>Your role:</b> the consortium's data preparation and privacy engineer.</li>
+    <li>An encounter is one hospital stay. At each group a data engineer runs the extract.</li>
+    <li class="frag"><b>The study:</b> an epidemiologist counts readmissions, patients back in hospital within 30 days of leaving. Next month a university partner wants a copy.</li>
+    <li class="frag"><b>Your role:</b> the data preparation and privacy engineer of the health data consortium that joins the three.</li>
   </ul>
-  <aside class="notes"><p>The consortium is the case organisation. All three hospital groups and every record are synthetic, with planted identifiers and planted problems. The counts are the Q4 2025 extracts in labs/data/producers. The roles recur all week, by role and never by name: the consortium director chairs the release board, the data protection officer signs releases, a professor is the university partner.</p></aside>
+  <aside class="notes"><p>Press 1: the study and the university. Press 2: the participant's role, all week.</p><p>The consortium is the case organisation. All three hospital groups and every record are synthetic, with planted identifiers and planted problems. The counts are the rows of the Q4 2025 extracts in labs/data/producers. The roles recur all week, by role and never by name: the consortium director chairs the release board, the data protection officer signs releases, a professor is the university partner.</p></aside>
+</section>
+
+<section class="slide" id="course-assumes" data-label="Refresher" data-lo="LO1">
+  <div class="kicker">Before we start</div>
+  <h2>Four ideas this course builds on</h2>
+  <ul class="bullets">
+    <li class="frag">A <dfn>data contract</dfn> is a written agreement on a feed: its columns, its rules and who answers for it.</li>
+    <li class="frag"><dfn data-term="data profiling|profiling">Profiling</dfn> means counting and summarising a column before you use it.</li>
+    <li class="frag">A <dfn data-term="quality gate|gate">gate</dfn> is a check that stops data which breaks a rule.</li>
+    <li class="frag">A <dfn>pseudonym</dfn> stands in for an identifier. The record is still personal data.</li>
+  </ul>
+  <p class="xsmall muted mt">More depth: DS-311 for contracts and gates, DS-309 for pseudonyms.</p>
+  <aside class="notes"><p>Two minutes, one press per line. These lines are all the room needs: do not teach them here. Other assumed ideas come back in one line where they are first used.</p></aside>
 </section>
 
 <section class="slide" id="duties" data-label="Duties" data-lo="LO1">
   <div class="kicker">Who owes what</div>
-  <h2>Producers promise; the consumer states what it needs</h2>
+  <h2>What do the two sides of a feed owe each other?</h2>
   <div class="cols cols-2">
-    <div class="card c-teal flat"><h4>The producer owes</h4><p class="small mb0">The agreed columns, codes and units; deliveries on time; notice before a change; an answer when a delivery fails a rule.</p></div>
-    <div class="card c-purple flat"><h4>The consumer owes</h4><p class="small mb0">A written statement of what the analysis needs; the rules it will apply; no silent "fixes" of a producer's data downstream.</p></div>
+    <div class="card c-teal flat"><h4>The producer, who sends the data</h4><p class="small mb0 frag" data-frag="a">The agreed columns, codes and units; deliveries on time; notice before a change; an answer when a delivery fails a rule.</p></div>
+    <div class="card c-purple flat"><h4>The consumer, who uses it</h4><p class="small mb0 frag" data-frag="b">A written statement of what the analysis needs; the rules it will apply; no silent "fixes" of a producer's data downstream.</p></div>
   </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> Each consumer quietly repairs each producer in its own code. Three studies, three different repairs, and nobody tells the producer.</div>
-  <aside class="notes"><p>Single-table contracts are assumed from DS-311 (or equivalent). What is new here is several producers for one entity: the contract becomes the place where their differences are resolved once, in the open, instead of in every consumer's notebook.</p></aside>
+  <div class="callout warn mt frag" data-frag="c"><b>What goes wrong.</b> Each consumer quietly repairs each producer in its own code. Three studies, three different repairs, and nobody tells the producer.</div>
+  <aside class="notes"><p>Press 1: the producer's side, told. Then ask: what does the consumer owe? Most rooms say "nothing". Press 2: its side. Press 3: what happens without the agreement.</p><p>What is new here is several producers for one entity: the contract becomes the place where their differences are resolved once, in the open, instead of in every consumer's notebook. Depth on single-table contracts is in DS-311.</p></aside>
 </section>
 
 <section class="slide" id="four-kinds" data-label="Four kinds" data-lo="LO1">
   <div class="kicker">Where producers disagree</div>
   <h2>Four kinds of disagreement, each fixed in a different place</h2>
   <table class="t small">
-    <tr><th>Kind</th><th>In the consortium</th><th>Fixed by</th></tr>
-    <tr><td><b>Schema</b>: names, formats</td><td><code>AdmissionDate</code> as dd/mm/yyyy at H3</td><td>a column map and a parse rule</td></tr>
-    <tr><td><b>Codes</b>: the same idea, other values</td><td>sex as M/F, Male/Female, 1/2</td><td>a code map the producer confirms</td></tr>
-    <tr><td><b>Units</b>: the same number, other scale</td><td>weight in pounds at H1</td><td>a unit factor in the contract</td></tr>
-    <tr><td><b>Identifiers</b>: the same person, other spelling</td><td><code>SA-</code> prefix, spaces, Arabic-Indic digits</td><td>normalisation before linkage (session 3)</td></tr>
+    <tr><th>Kind</th><th>In the consortium</th><th class="frag" data-frag="a">Fixed by</th></tr>
+    <tr><td><b>Schema</b>: names, formats</td><td><code>AdmissionDate</code> as dd/mm/yyyy at H3</td><td class="frag" data-frag="a">a column map and a parse rule</td></tr>
+    <tr><td><b>Codes</b>: the same idea, other values</td><td>sex as M/F, Male/Female, 1/2</td><td class="frag" data-frag="a">a code map the producer confirms</td></tr>
+    <tr><td><b>Units</b>: the same number, other scale</td><td>weight in pounds at H1</td><td class="frag" data-frag="a">a unit factor in the contract</td></tr>
+    <tr><td><b>Identifiers</b>: the same person, other spelling</td><td><code>SA-</code> prefix, spaces, Arabic-Indic digits</td><td class="frag" data-frag="a">one spelling rule, before patients are matched</td></tr>
   </table>
-  <aside class="notes"><p>Ask the room which kind is the most dangerous. The answer we want: units and codes, because they pass type checks. Schema problems fail loudly; meaning problems fail silently.</p></aside>
+  <p class="small mt frag" data-frag="b"><b>Units and codes are the dangerous ones:</b> they pass every type check.</p>
+  <aside class="notes"><p>Read the four rows. Press 1: where each is fixed. Then ask the room which kind is the most dangerous. Press 2: units and codes. Schema problems fail loudly; meaning problems fail silently. Identifiers are the work of session 3.</p></aside>
 </section>
 
-<section class="slide" id="profile-first" data-label="Profile first" data-lo="LO1">
-  <div class="kicker">Lab 1.1 · step 1</div>
-  <h2>Read every column as text before you trust a type</h2>
+<section class="slide" id="profile-first" data-label="First read" data-lo="LO1">
+  <div class="kicker">Reading a file</div>
+  <h2>The CSV reader offers to guess the types. Do you let it?</h2>
   <div class="cols cols-2">
-    <pre class="code s" data-file="Lab 1.1"><code class="language-python">raw = {p: U.load(f) for p, f in FILES.items()}
+    <ul class="bullets small">
+      <li>H1's first <code>enc_id</code> is <code>0000001</code>. <span class="frag" data-frag="a">Read as a number, it becomes 1.</span></li>
+      <li>H3 writes an admission as <code>01/10/2025</code>. <span class="frag" data-frag="b">It is 1 October; a guessing reader may say 10 January.</span></li>
+      <li class="frag" data-frag="c">Read every column as text first: you see what is there, not what a reader assumed.</li>
+    </ul>
+    <pre class="code s frag" data-frag="c" data-file="Lab 1.1"><code class="language-python">raw = {p: U.load(f) for p, f in FILES.items()}
 # U.load reads CSV with infer_schema=False:
 # every column is a string until you decide</code></pre>
-    <ul class="bullets small">
-      <li>H1's <code>enc_id</code> is <code>0000001</code>: read as a number, it becomes 1.</li>
-      <li>H3's <code>01/10/2025</code> is 1 October; a guessing reader may say 10 January.</li>
-      <li>Profiling on text shows what is there, not what a reader assumed.</li>
-    </ul>
   </div>
-  <aside class="notes"><p>Demonstration: load h1_encounters.csv once with Polars' default inference and once as text; show the enc_id column both ways. Then show H3's dates. Two minutes, then move on.</p></aside>
+  <aside class="notes"><p>Ask: what does a reader that guesses types store for <code>0000001</code>? Press 1. Ask: and which day will it choose for the date? Press 2. Press 3: the habit, and the line of Lab 1.1 step 1 that applies it.</p><p>Demonstration, if time allows: load h1_encounters.csv once with Polars' default inference and once as text; show the enc_id column both ways. Two minutes, then move on.</p></aside>
 </section>
 
-<section class="slide" id="units-in-distribution" data-label="Units" data-lo="LO1">
-  <div class="kicker">Lab 1.1 · step 4</div>
-  <h2>A unit difference hides in the distribution, not in the type</h2>
+<section class="slide" id="units-in-distribution" data-label="Medians" data-lo="LO1">
+  <div class="kicker">Weight and creatinine</div>
+  <h2>Two columns of numbers, three producers</h2>
   <table class="t small">
     <tr><th>Median at</th><th class="num">H1</th><th class="num">H2</th><th class="num">H3</th></tr>
     <tr><td>Weight column</td><td class="num">171.7</td><td class="num">78.3</td><td class="num">78.1</td></tr>
     <tr><td>Creatinine column</td><td class="num">89.7</td><td class="num">89.9</td><td class="num">1.00</td></tr>
   </table>
   <div class="cols cols-2 mt-s">
-    <div class="callout warn small"><b>H1: pounds.</b> 171.7 / 78.3 is 2.2, the kg-to-lb factor.</div>
-    <div class="callout warn small"><b>H3: mg/dL.</b> 89.9 / 1.00 is about 90, close to 88.4, the mg/dL-to-µmol/L factor.</div>
+    <div class="callout warn small frag" data-frag="a"><b>H1: pounds.</b> 171.7 / 78.3 is 2.2, the kg-to-lb factor.</div>
+    <div class="callout warn small frag" data-frag="b"><b>H3: mg/dL.</b> 89.9 / 1.00 is about 90, close to 88.4, the mg/dL-to-µmol/L factor.</div>
   </div>
-  <aside class="notes"><p>Numbers from the course's run of Lab 1.1 on the committed extracts. Both columns are numbers, both would pass a wide range check, both would pool into nonsense. The ratio between producers is the clue; the producer confirms. H3's column name even says mg/dL; H1's says lb. Names help when they are there: on Day 1 session 4 a name disappears.</p></aside>
+  <p class="small mt-s frag" data-frag="c">A unit difference shows in the distribution, never in the type.</p>
+  <aside class="notes"><p>Press 1: the weight at H1, told, because the room has just seen that H1 sends pounds. Then ask: H3's creatinine is 1.00 where the others are near 90; are its patients healthier? Give them a minute to find the ratio. Press 2: another unit. Press 3: the rule.</p><p>Numbers from the course's run of Lab 1.1 on the committed extracts. Both columns are numbers, both would pass a wide range check, both would pool into nonsense. The ratio between producers is the clue; the producer confirms. H3's column name even says mg/dL; H1's says lb. Names help when they are there: in session 4 a name disappears.</p></aside>
 </section>
 
 <section class="slide" id="codes-differ" data-label="Codes" data-lo="LO1">
-  <div class="kicker">Lab 1.1 · step 3</div>
-  <h2>Compare the shape of codes, not only their values</h2>
+  <div class="kicker">The same diagnosis</div>
+  <h2>One diagnosis code, written three ways</h2>
   <div class="cols cols-3 gap-s">
-    <div class="card c-teal"><h4>H2</h4><p class="small mb0"><code>I50.9</code>: shape <code>A99.9</code></p></div>
+    <div class="card c-teal"><h4>H2</h4><p class="small mb0"><code>I50.9</code>, as in ICD-10</p></div>
     <div class="card c-cyan"><h4>H3</h4><p class="small mb0"><code>I509</code>: the dot is gone</p></div>
     <div class="card c-coral"><h4>H1</h4><p class="small mb0"><code>i50.9</code>: lower case</p></div>
   </div>
-  <p class="small mt">A join of diagnosis codes across the three returns H2's rows only. Nothing errors; the study shrinks by two thirds.</p>
-  <aside class="notes"><p>Shape profiling: replace letters with A and digits with 9 and count the distinct shapes per producer. It finds format drift in identifiers, postcodes and codes in seconds. Dispositions are worse: H3's 1 to 4 and H1's 01 to 04 carry no meaning without the producer's code list.</p></aside>
+  <p class="small mt">ICD-10 is the international list of diagnosis codes.</p>
+  <p class="small frag" data-frag="a">A join on the raw code returns H2's rows only. Nothing errors; the study shrinks by two thirds.</p>
+  <p class="small frag" data-frag="b"><b>Compare the shape of codes, not only their values:</b> every letter as A, every digit as 9, so <code>I50.9</code> is <code>A99.9</code>.</p>
+  <aside class="notes"><p>Ask: you join these columns to the ICD-10 list; what comes back, and does anything fail? Press 1: H2's rows only, with no error. Press 2: shape profiling finds it in seconds.</p><p>Shape profiling: replace letters with A and digits with 9 and count the distinct shapes per producer. It finds format drift in identifiers, postcodes and codes. Dispositions, how a stay ended, are worse: H3's 1 to 4 and H1's 01 to 04 carry no meaning without the producer's code list.</p></aside>
 </section>
 
-<section class="slide" id="register" data-label="The register" data-lo="LO1">
-  <div class="kicker">Lab 1.1 · step 5</div>
-  <h2>The disagreement register is the contract's to-do list</h2>
+<section class="slide" id="register" data-label="The list" data-lo="LO1">
+  <div class="kicker">Write it all down</div>
+  <h2>A <dfn>disagreement register</dfn> lists every difference and its fix: the contract's to-do list</h2>
+  <p class="small">Each row: field, producer, kind, what you saw, the fix. Rows marked "confirm" go to the producer before the contract is signed.</p>
   <div class="cols cols-12">
-    <div class="stat center"><div class="big">18</div><div class="lbl">disagreements in the reference register</div></div>
-    <table class="t small">
+    <div class="stat center frag" data-frag="a"><div class="big">18</div><div class="lbl">disagreements in the reference register</div></div>
+    <table class="t small frag" data-frag="b">
       <tr><th>Kind</th><th class="num">Rows</th></tr>
       <tr><td>code</td><td class="num">6</td></tr>
       <tr><td>format</td><td class="num">6</td></tr>
       <tr><td>schema, identifier, unit</td><td class="num">2 each</td></tr>
     </table>
   </div>
-  <p class="small mt">Each row: field, producer, kind, what you saw, the fix. Rows marked "confirm" go to the producer before the contract is signed.</p>
-  <aside class="notes"><p>From the solution of Lab 1.1. Participants' registers will differ in count; what matters is that every kind is present and both unit problems are found.</p></aside>
+  <aside class="notes"><p>Ask for a guess: three extracts of the same eleven fields; how many rows will this list have? Press 1: 18. Press 2: by kind; the lab counts formats apart from schema.</p><p>From the solution of Lab 1.1. Participants' registers will differ in count; what matters is that every kind is present and both unit problems are found.</p></aside>
 </section>
 
 <section class="slide" id="check-units" data-label="Checkpoint" data-lo="LO1">
@@ -129,24 +151,23 @@
 <section class="slide section" id="s2" data-auto="section" data-session="2"></section>
 
 <section class="slide" id="contract-promises" data-label="Promises" data-lo="LO1">
-  <div class="kicker">A contract</div>
-  <h2>A contract promises meaning, not only columns</h2>
-  <div class="cols cols-2">
-    <ul class="bullets small">
-      <li><b>Schema:</b> names, types, required fields, keys.</li>
-      <li><b>Meaning:</b> code sets, units, plausible ranges.</li>
-      <li><b>Quality:</b> rules every delivery must pass.</li>
-      <li><b>Service:</b> freshness and frequency.</li>
-      <li><b>People:</b> the owner, the consumers, who approves a change.</li>
-    </ul>
-    <div class="card c-coral flat"><h4>The test</h4><p class="small mb0">If H1 sent pounds tomorrow, would the contract say it was wrong? A list of typed columns would not.</p></div>
-  </div>
-  <aside class="notes"><p>Recap from the single-table course in one breath, then the new question: with three producers, where do their differences live? Answer: in the contract, per producer, in clauses everyone can read.</p></aside>
+  <div class="kicker">What a contract must say</div>
+  <h2>H1 sends pounds tomorrow. Would the contract call it wrong?</h2>
+  <p class="lead">The draft lists every column with its type, and nothing else.</p>
+  <div class="card c-coral flat frag" data-frag="a"><p class="small mb0"><b>It would not.</b> Pounds are numbers too. A contract must promise meaning, not only columns.</p></div>
+  <ul class="bullets small mt">
+    <li class="frag" data-frag="b"><b>Meaning:</b> code sets, units, plausible ranges.</li>
+    <li class="frag" data-frag="b"><b>Quality:</b> rules every delivery must pass.</li>
+    <li class="frag" data-frag="c"><b>Service:</b> how recent and how often.</li>
+    <li class="frag" data-frag="c"><b>People:</b> the owner, the consumers, who approves a change.</li>
+  </ul>
+  <aside class="notes"><p>Ask the heading; take a show of hands. Press 1: the draft says nothing. Press 2: what to add first, meaning and quality. Press 3: service and people.</p><p>Then the question of the session: with three producers, where do their differences live? Answer: in the contract, per producer, in clauses everyone can read.</p></aside>
 </section>
 
 <section class="slide" id="odcs-anatomy" data-label="ODCS" data-lo="LO1">
   <div class="kicker">An open standard</div>
-  <h2>ODCS v3.2.0: the contract is a YAML document anyone can read</h2>
+  <h2>A contract that people read and programs run</h2>
+  <p class="small">The <dfn data-term="Open Data Contract Standard|ODCS">Open Data Contract Standard</dfn> (ODCS) fixes how to write a contract as one YAML document. We use v3.2.0.</p>
   <pre class="code s" data-file="data/contracts/encounter.skeleton.odcs.yaml"><code class="language-yaml">apiVersion: v3.2.0
 kind: DataContract
 id: consortium-encounter
@@ -161,11 +182,11 @@ slaProperties:
   - property: latency
     value: 2
     unit: d</code></pre>
-  <aside class="notes"><p>The Open Data Contract Standard is published by the Bitol project; v3.2.0 is the version on its site this month. Show the sections: fundamentals, schema, quality, SLA, team, roles, custom properties. Pandera and Soda Core are other ways to express and run rules; the contract can carry a Soda block for another engine (the stretch). Sources: the ODCS site and its full example.</p></aside>
+  <aside class="notes"><p>Ask the room to find, in the file, where the unit of the weight is written. It is in the name and the description only, so no rule checks it yet. The latency line is explained in this session, on the slide about H3's nine missing days.</p><p>The Open Data Contract Standard is published by the Bitol project; v3.2.0 is the version this course uses. Show the sections: fundamentals, schema, quality, SLA, team, roles, custom properties. Pandera and Soda Core are other ways to express and run rules; the contract can carry a Soda block for another engine (the stretch). Sources: the ODCS site and its full example.</p></aside>
 </section>
 
 <section class="slide" id="producer-clauses" data-label="Producer clauses" data-lo="LO1">
-  <div class="kicker">Lab 1.2 · step 2</div>
+  <div class="kicker">The mapping is data</div>
   <h2>Each producer's differences become clauses in the one contract</h2>
   <pre class="code s" data-file="customProperties: producers"><code class="language-yaml">H3:
   columns: {admit_date: AdmissionDate, creatinine_umol_l: Creatinine_mgdl}
@@ -175,49 +196,50 @@ slaProperties:
   units: {creatinine_umol_l: 88.42}
 H1:
   units: {weight_kg: 0.453592}</code></pre>
-  <div class="callout note small mt"><b>Custom properties.</b> ODCS has no section for per-producer mappings; <code>customProperties</code> is where the standard lets you add one. Say so in the contract.</div>
-  <aside class="notes"><p>The course helper U.conform reads only these clauses. That is the point: the mapping is data in the contract, not code in a pipeline. A new consumer reads the same clauses. The disposition codes were confirmed by the producers in the case; in real life this is the email you send after Lab 1.1.</p></aside>
+  <div class="callout note small mt frag"><b>Custom properties.</b> ODCS has no section for per-producer mappings; <code>customProperties</code> is where the standard lets you add one. Say so in the contract.</div>
+  <aside class="notes"><p>Read the clauses with the room, H3 first, and tie each to its kind of disagreement. Press 1: why the block is a custom property.</p><p>This is Lab 1.2 step 2. The course helper U.conform reads only these clauses. That is the point: the mapping is data in the contract, not code in a pipeline. A new consumer reads the same clauses. The disposition codes were confirmed by the producers in the case; in real life this is the email you send after Lab 1.1.</p></aside>
 </section>
 
 <section class="slide" id="library-metrics" data-label="Quality rules" data-lo="LO1">
-  <div class="kicker">Lab 1.2 · step 3</div>
-  <h2>Library metrics run on any engine; SQL covers the rest</h2>
+  <div class="kicker">Rules every delivery must pass</div>
+  <h2>Five rules for the encounter table</h2>
   <table class="t small">
-    <tr><th>Metric</th><th>In the consortium</th></tr>
-    <tr><td><code>invalidValues</code> with <code>validValues</code></td><td>sex, ward, disposition in their code sets</td></tr>
-    <tr><td><code>invalidValues</code> with <code>pattern</code></td><td>ICD-10 with the dot</td></tr>
-    <tr><td><code>duplicateValues</code></td><td>one row per <code>encounter_id</code></td></tr>
-    <tr><td><code>type: sql</code></td><td>no discharge before admission</td></tr>
-    <tr><td>ranges (course extension)</td><td>weight 1 to 350 kg, creatinine 20 to 1,500 µmol/L</td></tr>
+    <tr><th>The rule</th><th class="frag" data-frag="a">In the contract</th></tr>
+    <tr><td>sex, ward, disposition in their code sets</td><td class="frag" data-frag="a"><code>invalidValues</code> with <code>validValues</code></td></tr>
+    <tr><td>ICD-10 with the dot</td><td class="frag" data-frag="a"><code>invalidValues</code> with <code>pattern</code></td></tr>
+    <tr><td>one row per <code>encounter_id</code></td><td class="frag" data-frag="a"><code>duplicateValues</code></td></tr>
+    <tr><td>no discharge before admission</td><td class="frag" data-frag="b"><code>type: sql</code></td></tr>
+    <tr><td>weight 1 to 350 kg, creatinine 20 to 1,500 µmol/L</td><td class="frag" data-frag="c">ranges (course extension)</td></tr>
   </table>
-  <aside class="notes"><p>ODCS's library lists nullValues, missingValues, invalidValues, duplicateValues and rowCount, each with mustBe, mustBeLessThan or mustBeBetween. It has no minimum and maximum arguments: the course helper accepts them and the contract says they are an extension. In a real deployment write the range as a SQL rule or a custom engine block.</p></aside>
+  <p class="small mt-s frag" data-frag="b">The standard's library metrics run on any engine; SQL covers the rest.</p>
+  <aside class="notes"><p>Ask: which of the five cannot be checked by looking at one column? Press 1: the three the library has a metric for. Press 2: discharge before admission compares two columns, so it is SQL. Press 3: the ranges, which the course adds.</p><p>ODCS's library lists nullValues, missingValues, invalidValues, duplicateValues and rowCount, each with mustBe, mustBeLessThan or mustBeBetween. It has no minimum and maximum arguments: the course helper accepts them and the contract says they are an extension. In a real deployment write the range as a SQL rule or a custom engine block. Lab 1.2 step 3 writes all five.</p></aside>
 </section>
 
 <section class="slide" id="contract-results" data-label="Results" data-lo="LO1">
-  <div class="kicker">Lab 1.2 · step 4</div>
+  <div class="kicker">The contract, run</div>
   <h2>One contract, three runs: 19 clauses each</h2>
   <table class="t small">
     <tr><th>Producer</th><th class="num">Passed</th><th>Failed clause</th><th class="num">Value</th></tr>
-    <tr class="hl"><td>H1</td><td class="num">18 of 19</td><td>discharge before admission</td><td class="num">16 rows</td></tr>
-    <tr><td>H2</td><td class="num">19 of 19</td><td>none</td><td class="num"></td></tr>
-    <tr class="hl"><td>H3</td><td class="num">17 of 19</td><td>duplicate encounter ids; latency</td><td class="num">37 rows; 9 days</td></tr>
+    <tr><td>H1</td><td class="num frag" data-frag="a">18 of 19</td><td class="frag" data-frag="a">discharge before admission</td><td class="num frag" data-frag="a">16 rows</td></tr>
+    <tr><td>H2</td><td class="num frag" data-frag="a">19 of 19</td><td class="frag" data-frag="a">none</td><td class="num"></td></tr>
+    <tr><td>H3</td><td class="num frag" data-frag="b">17 of 19</td><td class="frag" data-frag="b">duplicate encounter ids; newest record too old</td><td class="num frag" data-frag="b">37 rows; 9 days</td></tr>
   </table>
-  <p class="small mt">Each failure names the producer, the clause and the rows: the producer can act on it.</p>
-  <aside class="notes"><p>From the solution run of Lab 1.2 on the committed extracts. The latency failure matters most to the study: H3's newest admission is 22 December, delivered on 31 December, so its last nine days are missing. A December readmission rate pooled from this delivery would be quietly low for H3.</p></aside>
+  <p class="small mt frag" data-frag="c">Each failure names the producer, the clause and the rows: the producer can act on it.</p>
+  <aside class="notes"><p>Ask for a vote: how many clauses will each producer fail, now that units and codes are mapped? Press 1: H1 and H2. Press 2: H3. Press 3: what makes a failure useful.</p><p>From the solution run of Lab 1.2 on the committed extracts. H3's second failure matters most to the study: its newest admission is 22 December, delivered on 31 December. The next slide takes it up.</p></aside>
 </section>
 
 <section class="slide" id="freshness" data-label="Freshness" data-lo="LO1">
-  <div class="kicker">Service levels</div>
-  <h2>Freshness is a clause, because missing days look like fewer patients</h2>
+  <div class="kicker">Nine days short</div>
+  <h2>H3's extract stops nine days early. What does the study see?</h2>
   <div class="cols cols-2">
-    <div class="stat center"><div class="big">9 days</div><div class="lbl">between H3's newest admission and its delivery; the contract allows 2</div></div>
+    <div class="stat center"><div class="big">9 days</div><div class="lbl">between H3's newest admission and its delivery</div></div>
     <ul class="bullets small">
-      <li>A late file is easy to see; a file that stops early is not.</li>
-      <li><code>slaProperties</code> latency: the newest record against the delivery date.</li>
-      <li>The rule blocks the delivery; the producer re-sends a complete one.</li>
+      <li class="frag" data-frag="a">Fewer patients, and no error: December looks quiet.</li>
+      <li class="frag" data-frag="b"><dfn>Freshness</dfn> is how old the newest record may be at delivery. The contract allows 2 days: <code>latency</code> under <code>slaProperties</code>.</li>
+      <li class="frag" data-frag="c">The rule blocks the delivery; the producer re-sends a complete one.</li>
     </ul>
   </div>
-  <aside class="notes"><p>Ask: what would the readmission rate for late December look like with H3's rows missing? Discharges in the last week would have no readmissions recorded from H3, and its admissions would be missing too. The bias goes in a direction nobody predicts.</p></aside>
+  <aside class="notes"><p>Ask the heading: what would the readmission rate for late December look like? Press 1: no error, only fewer patients. A late file is easy to see; a file that stops early is not. Press 2: the name and the clause. Press 3: what the gate does.</p><p>Discharges in the last week would have no readmissions recorded from H3, and its admissions would be missing too. The bias goes in a direction nobody predicts.</p></aside>
 </section>
 
 <section class="slide" id="ai-off-contract" data-label="AI off" data-lo="LO1">
@@ -225,7 +247,7 @@ H1:
   <h2>The first contract is written without an assistant</h2>
   <div class="cols cols-2">
     <div class="card c-navy tint"><h4>AI off</h4><p class="small mb0">Lab 1.2 and the supervised checks: the decisions in a contract (what counts as valid, what blocks) are the skill being tested.</p></div>
-    <div class="card c-teal tint"><h4>AI tutor</h4><p class="small mb0">The other labs: an assistant may explain an error message. It does not write generator or attack code.</p></div>
+    <div class="card c-teal tint"><h4>AI tutor</h4><p class="small mb0">The other labs: an assistant may explain an error message. It does not write the code that makes or attacks data.</p></div>
   </div>
   <aside class="notes"><p>Say it once, clearly, and ask participants to close assistants for the next 25 minutes. The capstone is AI-full and defended live.</p></aside>
 </section>
@@ -253,59 +275,58 @@ H1:
 <!-- ======================= SESSION 3 ======================= -->
 <section class="slide section" id="s3" data-auto="section" data-session="3"></section>
 
-<section class="slide" id="why-link" data-label="Why link" data-lo="LO1">
+<section class="slide" id="why-link" data-label="Two groups" data-lo="LO1">
   <div class="kicker">The study's need</div>
-  <h2>A readmission is often at another hospital group</h2>
+  <h2>Discharged by H2, then admitted by H3. Does the study see a readmission?</h2>
   <div class="cols cols-2">
     <ul class="bullets small">
-      <li>1,953 pairs of local patients in this quarter's extracts are the same person at two groups.</li>
-      <li>Without linkage, those readmissions are invisible to the study.</li>
-      <li>The national identifier links them, but it may not leave the producer.</li>
+      <li class="frag" data-frag="a">Not yet: each group has its own patient number. In this quarter's extracts, 1,953 pairs of local patients are the same person at two groups.</li>
+      <li class="frag" data-frag="b">Finding records of the same person in different sources is <dfn>record linkage</dfn>.</li>
     </ul>
-    <div class="card c-coral flat"><h4>The constraint</h4><p class="small mb0">Health data is sensitive data under the Personal Data Protection Law (PDPL). The study needs the link, not the identity.</p></div>
+    <div class="card c-coral flat frag" data-frag="c"><h4>The constraint</h4><p class="small mb0">The national identifier would link them, but it may not leave the producer. Health data is sensitive data under the Personal Data Protection Law (PDPL). The study needs the link, not the identity.</p></div>
   </div>
-  <aside class="notes"><p>1,953 is the number of true cross-producer pairs in data/truth/person_map.csv, which only the course has. Privacy-preserving record linkage (PPRL) is the name of the field: linking records about the same person held by different organisations without revealing who the person is. Sources: Personal Data Protection Law (health data is listed among sensitive data in its definitions); Christen, Ranbaduge and Schnell, Linking Sensitive Data.</p></aside>
+  <aside class="notes"><p>Ask the heading. Press 1: two local numbers, so no, and how often it happens. Press 2: the name of the task. Press 3: why the easy answer is closed.</p><p>1,953 is the number of true cross-producer pairs in data/truth/person_map.csv, which only the course has. Privacy-preserving record linkage (PPRL) is the name of the field: linking records about the same person held by different organisations without revealing who the person is. Sources: Personal Data Protection Law (health data is listed among sensitive data in its definitions); Christen, Ranbaduge and Schnell, Linking Sensitive Data.</p></aside>
 </section>
 
-<section class="slide" id="keyed-hash" data-label="Recall" data-lo="LO1">
-  <div class="kicker">Recall from FN-106 and DS-309</div>
-  <h2>An exact keyed hash links equal identifiers, and nothing else</h2>
-  <div class="cols cols-2">
+<section class="slide" id="keyed-hash" data-label="Exact codes" data-lo="LO1">
+  <div class="kicker">The first idea</div>
+  <h2>Replace each identifier by a code: how many of the 1,953 pairs match?</h2>
+  <div class="callout recap small"><b>Recap.</b> A <dfn data-term="keyed hash|HMAC">keyed hash</dfn> turns an identifier into a fixed code with a secret key. Equal identifiers give equal codes. Without a key, anyone could try all ten-digit values. The code is a pseudonym.</div>
+  <div class="cols cols-2 mt">
+    <div class="stat center frag" data-frag="a"><div class="big">1,939 of 1,953</div><div class="lbl">true pairs found, and no false one</div></div>
     <ul class="bullets small">
-      <li>A plain hash of a ten-digit identifier is reversed by trying every value.</li>
-      <li>A keyed hash (HMAC-SHA-256) under a project key cannot be recomputed without the key.</li>
-      <li>The result is a pseudonym: still personal data.</li>
+      <li class="frag" data-frag="b">The 14 missed pairs have a mistyped digit.</li>
+      <li class="frag" data-frag="b">One other digit gives a completely different code: a hash knows "equal", never "almost equal".</li>
     </ul>
-    <div class="stat center"><div class="big">1,939 of 1,953</div><div class="lbl">true pairs found by the exact keyed hash; the 14 missed have a mistyped digit</div></div>
   </div>
-  <aside class="notes"><p>One slide of recall: FN-106 taught why a pseudonym is still personal data and why a plain hash falls to enumeration; DS-309 used keyed hashes in a release. Lab 1.3 step 1 runs the exact key and only reads the score: precision 1.000, recall 0.993. The rest of the session is about what an exact key cannot do, and how to do it without moving identifiers. SDAIA's guideline on anonymisation and pseudonymisation asks that the extra information needed to re-identify is kept apart: here that is the key and the encodings.</p></aside>
+  <aside class="notes"><p>Read the recap. Ask for a guess. Press 1: 1,939. Ask: what happened to the other 14? Press 2: typing errors, and why a hash cannot forgive them.</p><p>Step 1 of Lab 1.3 runs the exact key (HMAC-SHA-256 under a project key) and only reads the score: precision 1.000, recall 0.993. The rest of the session is about what an exact key cannot do, and how to do it without moving identifiers. SDAIA's guideline on anonymisation and pseudonymisation asks that the extra information needed to re-identify is kept apart: here that is the key and the encodings. The recap is all the room needs; depth on pseudonyms is in FN-106 and DS-309.</p></aside>
 </section>
 
 <section class="slide" id="separation" data-label="Separation" data-lo="LO1">
-  <div class="kicker">The separation principle</div>
+  <div class="kicker">Who sees what</div>
   <h2>Nobody holds identities and clinical content together</h2>
   <div class="flow">
     <div class="step c-teal"><b>Each producer</b>splits a record: identifying part encoded, content part kept with a record number</div>
-    <div class="arrow">→</div>
-    <div class="step c-navy"><b>Linkage unit</b>sees encodings only; links them; returns link identifiers</div>
-    <div class="arrow">→</div>
-    <div class="step c-cyan"><b>Analysts</b>see content and link identifiers only</div>
+    <div class="arrow frag" data-frag="a">→</div>
+    <div class="step c-navy frag" data-frag="a"><b>Linkage unit</b>a separate team: sees encodings only, links them, returns link identifiers</div>
+    <div class="arrow frag" data-frag="b">→</div>
+    <div class="step c-cyan frag" data-frag="b"><b>Analysts</b>see content and link identifiers only</div>
   </div>
-  <p class="small mt">The linkage unit never sees a diagnosis. The analysts never see an identifier or an encoding.</p>
-  <aside class="notes"><p>The linkage unit can be a separate team inside the consortium under its own access rules, or a trusted third party. What matters is that its staff and systems do not have the clinical content, and the analysts do not have the identifying side. This is the separation principle used by national linkage centres. Ask: who in our consortium could play the linkage unit, and who must not?</p></aside>
+  <p class="small mt frag" data-frag="c">This is the <dfn>separation principle</dfn>: the linkage unit never sees a diagnosis; the analysts never see an identifier or an encoding.</p>
+  <aside class="notes"><p>The producer's step is visible. Press 1: the linkage unit. Press 2: the analysts. Press 3: the name. Then ask: who in our consortium could play the linkage unit, and who must not?</p><p>The linkage unit can be a separate team inside the consortium under its own access rules, or a trusted third party. What matters is that its staff and systems do not have the clinical content, and the analysts do not have the identifying side. National linkage centres work this way.</p></aside>
 </section>
 
-<section class="slide" id="bloom-encoding" data-label="Bloom filter" data-lo="LO1">
-  <div class="kicker">Lab 1.3 · step 2</div>
-  <h2>A Bloom filter keeps similar inputs similar</h2>
+<section class="slide" id="bloom-encoding" data-label="Encoding" data-lo="LO1">
+  <div class="kicker">From exact to approximate</div>
+  <h2>Two similar identifiers should give similar codes</h2>
   <div class="cols cols-2">
     <ol class="bullets small">
-      <li>Start with 1,000 bits, all zero.</li>
-      <li>Split each field into bigrams: <code>_1</code>, <code>10</code>, <code>01</code>, ...</li>
-      <li>For each bigram, a keyed hash sets <i>k</i> bits.</li>
-      <li>All fields go into one filter per patient.</li>
+      <li class="frag" data-frag="a">A <dfn>Bloom filter</dfn> is a row of bits, here 1,000, all zero at first.</li>
+      <li class="frag" data-frag="b">Split each field into bigrams, pairs of neighbours: <code>_1</code>, <code>10</code>, <code>01</code>, ...</li>
+      <li class="frag" data-frag="b">For each bigram, a keyed hash sets <i>k</i> bits.</li>
+      <li class="frag" data-frag="c">All fields go into one filter per patient: a record-level filter.</li>
     </ol>
-    <table class="t small">
+    <table class="t small frag" data-frag="c">
       <tr><th>Field</th><th class="num">Bits per bigram (<i>k</i>)</th></tr>
       <tr><td>Identifier</td><td class="num">20</td></tr>
       <tr><td>Name</td><td class="num">10</td></tr>
@@ -313,54 +334,57 @@ H1:
       <tr><td>Sex</td><td class="num">5</td></tr>
     </table>
   </div>
-  <p class="small mt-s">A transposed digit changes two or three bigrams of eleven, so only a few bits change.</p>
-  <aside class="notes"><p>The method is from Schnell, Bachteler and Reiher (2009). One filter per record for all fields is called a cryptographic long-term key or record-level filter. The identifier gets twice the bits of the other fields so that it dominates the similarity: two strangers with the same name, birth date and sex still differ in almost every identifier bigram. In the lab a median patient sets 362 of the 1,000 bits. The key makes the bit positions secret, but, as step 5 shows, not the frequencies.</p></aside>
+  <p class="small mt-s frag" data-frag="d">Swap two digits and two or three bigrams of eleven change, so only a few bits change.</p>
+  <aside class="notes"><p>Press 1: the empty filter. Press 2: bigrams and their bits; do one identifier on the board. Press 3: all fields in one filter, with the weights. Then ask: two neighbouring digits are swapped; how many of the eleven bigrams change? Press 4: two or three.</p><p>The method is from Schnell, Bachteler and Reiher (2009). One filter per record for all fields is called a cryptographic long-term key or record-level filter. The identifier gets twice the bits of the other fields so that it dominates the similarity: two strangers with the same name, birth date and sex still differ in almost every identifier bigram. In the lab a median patient sets 362 of the 1,000 bits. The key makes the bit positions secret, but, as step 5 of Lab 1.3 shows, not the frequencies.</p></aside>
 </section>
 
-<section class="slide" id="normalise-first" data-label="Normalise" data-lo="LO1">
+<section class="slide" id="normalise-first" data-label="Same spelling" data-lo="LO1">
   <div class="kicker">Before encoding</div>
-  <h2>Every producer normalises the same way, by contract</h2>
+  <h2>Every producer cleans the spelling the same way, by contract</h2>
   <table class="t small">
     <tr><th>As typed</th><th>Normalised</th></tr>
     <tr><td><code>1012 345 678</code> (H3)</td><td><code>1012345678</code></td></tr>
     <tr><td><code>SA-1012345678</code> (H1)</td><td><code>1012345678</code></td></tr>
     <tr><td><code>Al Fulani-A</code>, <code>AL-FULANI-A</code></td><td><code>alfulania</code></td></tr>
   </table>
-  <p class="small mt">The rule is written in the shared contract. A producer that encodes before normalising makes every patient a stranger.</p>
-  <aside class="notes"><p>DS-202 taught the normalisation itself; here the point is that it runs at three producers, and only the encodings meet. So the rule must be identical everywhere, versioned with the contract of Session 2, and tested on agreed examples before the first delivery. A nine-digit identifier is left empty, never padded: padding invents an identifier that may belong to someone else.</p></aside>
+  <p class="small mt frag">A producer that encodes before normalising makes every patient a stranger. So the rule is written in the shared contract.</p>
+  <aside class="notes"><p>Ask: H1 forgets this step and encodes the identifiers as typed. What does the linkage unit see? Press 1: strangers everywhere.</p><p>The rule runs at three producers, and only the encodings meet. So it must be identical everywhere, versioned with the contract of session 2, and tested on agreed examples before the first delivery. A nine-digit identifier is left empty, never padded: padding invents an identifier that may belong to someone else. Depth on cleaning identifiers is in DS-202.</p></aside>
 </section>
 
-<section class="slide" id="dice-threshold" data-label="Dice" data-lo="LO1">
-  <div class="kicker">Lab 1.3 · step 3</div>
-  <h2>Compare filters by Dice similarity, inside blocks, and choose the threshold from the gap</h2>
+<section class="slide" id="dice-threshold" data-label="Threshold" data-lo="LO1">
+  <div class="kicker">Comparing two filters</div>
+  <h2>How similar is similar enough?</h2>
   <div class="cols cols-2">
-    <div class="card c-teal flat"><h4>Dice similarity</h4><p class="small mb0">2 × bits set in both ÷ (bits in the first + bits in the second). Identical filters give 1.</p></div>
-    <table class="t small">
+    <div class="stack">
+      <div class="card c-teal flat"><p class="small mb0"><dfn data-term="Dice similarity|Dice">Dice similarity</dfn>: 2 × bits set in both ÷ (bits in the first + bits in the second). Identical filters give 1. Only patients born in the same year are compared (blocking).</p></div>
+      <div class="callout recap small"><b>Recap.</b> <dfn>Precision</dfn>: the share of linked pairs that are right. <dfn>Recall</dfn>: the share of true pairs that were found.</div>
+    </div>
+    <table class="t small frag" data-frag="a">
       <tr><th>Threshold</th><th class="num">Precision</th><th class="num">Recall</th></tr>
       <tr><td>0.70</td><td class="num">0.629</td><td class="num">1.000</td></tr>
       <tr><td>0.75</td><td class="num">0.977</td><td class="num">1.000</td></tr>
-      <tr class="hl"><td>0.85</td><td class="num">1.000</td><td class="num">1.000</td></tr>
+      <tr><td>0.85</td><td class="num">1.000</td><td class="num">1.000</td></tr>
       <tr><td>1.00</td><td class="num">1.000</td><td class="num">0.993</td></tr>
     </table>
   </div>
-  <p class="small mt-s">True pairs score 0.88 or more. Look-alike strangers stop at 0.80. 0.85 sits in the gap.</p>
-  <aside class="notes"><p>Blocking: the producers send a keyed hash of the birth year beside each filter, and the linkage unit compares only filters in the same block: 395,737 comparisons instead of 38.4 million. Blocking on birth year assumes the year is typed correctly; a real linkage runs a second pass with another blocking key. On real data there is no clean gap: the threshold is chosen from a clerical review of a sample of pairs near it, and the expected false and missed links are reported to the study.</p></aside>
+  <p class="small mt-s frag" data-frag="b">True pairs score 0.88 or more. Look-alike strangers stop at 0.80. 0.85 sits in the gap.</p>
+  <aside class="notes"><p>Explain the Dice formula and the recap. Press 1: four thresholds. Ask each table to choose one and say what it costs. Press 2: why 0.85.</p><p>Blocking: the producers send a keyed hash of the birth year beside each filter, and the linkage unit compares only filters in the same block: 395,737 comparisons instead of 38.4 million. Blocking on birth year assumes the year is typed correctly; a real linkage runs a second pass with another blocking key. On real data there is no clean gap: the threshold is chosen from a clerical review of a sample of pairs near it, and the expected false and missed links are reported to the study.</p></aside>
 </section>
 
 <section class="slide" id="match-rates" data-label="Match rates" data-lo="LO1">
-  <div class="kicker">Measured against the planted truth</div>
+  <div class="kicker">Both methods, measured</div>
   <h2>Approximate linkage finds the mistyped pairs without adding strangers</h2>
   <table class="t small">
     <tr><th>Method</th><th class="num">Linked pairs</th><th class="num">Precision</th><th class="num">Recall</th></tr>
     <tr><td>Exact keyed hash of the identifier</td><td class="num">1,939</td><td class="num">1.000</td><td class="num">0.993</td></tr>
     <tr class="hl"><td>Record-level Bloom filter, Dice ≥ 0.85</td><td class="num">1,953</td><td class="num">1.000</td><td class="num">1.000</td></tr>
   </table>
-  <p class="small mt">Of 1,953 true pairs. A missed pair hides a readmission. A false pair merges two strangers' histories.</p>
-  <aside class="notes"><p>From the course's run of Lab 1.3 on the committed extracts. The 40 planted look-alike pairs share name, birth date and sex; a key built on those fields alone would link them, which is why the identifier carries most of the bits. The truth file exists only because the data is synthetic; in practice a clerical review of a sample estimates precision, and recall is estimated from pairs known to be linked by another route.</p></aside>
+  <p class="small mt frag">A missed pair hides a readmission. A false pair merges two strangers' histories.</p>
+  <aside class="notes"><p>Read the two rows, of 1,953 true pairs. Ask: what does a missed pair do to the study, and what does a false one do? Press 1: both. Which is worse depends on the study; that is why both numbers are reported.</p><p>From the course's run of Lab 1.3 on the committed extracts. The 40 planted look-alike pairs share name, birth date and sex; a key built on those fields alone would link them, which is why the identifier carries most of the bits. The truth file exists only because the data is synthetic; in practice a clerical review of a sample estimates precision, and recall is estimated from pairs known to be linked by another route.</p></aside>
 </section>
 
 <section class="slide" id="link-ids" data-label="Link ids" data-lo="LO1">
-  <div class="kicker">Lab 1.3 · step 4</div>
+  <div class="kicker">What comes back</div>
   <h2>The linkage unit returns link identifiers, never encodings or scores</h2>
   <div class="cols cols-2">
     <table class="t small">
@@ -371,37 +395,37 @@ H1:
       <tr><td>H2</td><td>S000001</td><td>L283882</td></tr>
     </table>
     <ul class="bullets small">
-      <li>7,021 persons among 8,764 local patients.</li>
-      <li>A link identifier is random and new for each project.</li>
-      <li>Scores and encodings stay with the linkage unit and are deleted after linkage.</li>
+      <li class="frag" data-frag="a">7,021 persons among 8,764 local patients.</li>
+      <li class="frag" data-frag="b">A link identifier is random and new for each project.</li>
+      <li class="frag" data-frag="b">Scores and encodings stay with the linkage unit and are deleted after linkage.</li>
     </ul>
   </div>
-  <aside class="notes"><p>Rows from the course's run of the solution: one person seen at all three groups, and one seen only at H2. The link identifiers are drawn at random with a fixed seed. Why not send the scores: a score near the threshold tells an analyst which records are "almost" the same person, and the scores of all pairs would let the analysts re-run the linkage. Quality is reported as aggregate figures instead (expected false and missed links), which is what the study needs to correct its estimates.</p></aside>
+  <aside class="notes"><p>Ask the room to read the four rows: how many people are they? (Two: one seen at all three groups, one only at H2.) Press 1: the whole quarter. Press 2: the two rules. Then ask: why would a similarity score be worth hiding?</p><p>A score near the threshold tells an analyst which records are "almost" the same person, and the scores of all pairs would let the analysts re-run the linkage. Quality is reported as aggregate figures instead (expected false and missed links), which is what the study needs to correct its estimates. Rows from the course's run of the solution; the link identifiers are drawn at random with a fixed seed.</p></aside>
 </section>
 
-<section class="slide" id="frequency-attack" data-label="Attack" data-lo="LO1">
-  <div class="kicker">Lab 1.3 · step 5</div>
-  <h2>Equal values give equal filters: a frequency attack needs no key</h2>
+<section class="slide" id="frequency-attack" data-label="No key" data-lo="LO1">
+  <div class="kicker">A careless design</div>
+  <h2>One filter per field, and an attacker without the key</h2>
   <div class="cols cols-2">
-    <div class="stat center"><div class="big">97%</div><div class="lbl">of patients with one of the ten most common family names re-identified from single-field filters and a public name ranking</div></div>
     <ul class="bullets small">
-      <li>Single-field filters: 60 distinct filters for 60 names in 5,000 records.</li>
-      <li>Rank them by count, line them up with the public ranking: done.</li>
-      <li>Record-level filters repeat only for one person at several groups.</li>
+      <li class="frag" data-frag="a">Equal names give equal filters: 60 distinct filters for 60 family names in 5,000 records.</li>
+      <li class="frag" data-frag="b">Rank the filters by count and line them up with a public ranking of names: a <dfn>frequency attack</dfn>.</li>
     </ul>
+    <div class="stat center frag" data-frag="c"><div class="big">97%</div><div class="lbl">of patients with one of the ten most common family names re-identified</div></div>
   </div>
-  <aside class="notes"><p>The attack is on a careless design, not on the record-level filter of step 2: 75% of all 5,000 records and 97% of those with a top-ten name were re-identified by rank alone. Published attacks go further and recover common bigrams from bit patterns even in some record-level designs; hardening methods (salting with another field, balancing, folding the filter in half with XOR) reduce the risk without removing it. Source: Christen, Ranbaduge and Schnell, Linking Sensitive Data, the chapters on attacks and hardening.</p></aside>
+  <p class="small mt frag" data-frag="d">A record-level filter repeats only for one person at several groups.</p>
+  <aside class="notes"><p>Press 1: what the attacker sees. Press 2: the attack. Ask for a guess: what share of patients with a top-ten name does this find? Press 3: 97%. Press 4: why the design of this session resists it.</p><p>The attack is on a careless design, not on the record-level filter: 75% of all 5,000 records and 97% of those with a top-ten name were re-identified by rank alone. Published attacks go further and recover common bigrams from bit patterns even in some record-level designs; hardening methods (salting with another field, balancing, folding the filter in half with XOR) reduce the risk without removing it. Source: Christen, Ranbaduge and Schnell, Linking Sensitive Data, the chapters on attacks and hardening.</p></aside>
 </section>
 
 <section class="slide" id="encodings-personal" data-label="Controls" data-lo="LO1">
   <div class="kicker">What follows for the consortium</div>
   <h2>The encodings are personal data: keep them with the linkage unit, then delete them</h2>
   <div class="cols cols-3">
-    <div class="card c-teal"><h4>Encode</h4><p class="small mb0">Record-level filters, normalisation by contract, one key per project shared by the producers only.</p></div>
-    <div class="card c-navy"><h4>Hold</h4><p class="small mb0">Only the linkage unit holds filters and scores, under access logging.</p></div>
-    <div class="card c-coral"><h4>Delete</h4><p class="small mb0">Filters and scores are deleted after linkage; link identifiers are what remains.</p></div>
+    <div class="card c-teal frag"><h4>Encode</h4><p class="small mb0">Record-level filters, normalisation by contract, one key per project shared by the producers only.</p></div>
+    <div class="card c-navy frag"><h4>Hold</h4><p class="small mb0">Only the linkage unit holds filters and scores, under access logging.</p></div>
+    <div class="card c-coral frag"><h4>Delete</h4><p class="small mb0">Filters and scores are deleted after linkage; link identifiers are what remains.</p></div>
   </div>
-  <aside class="notes"><p>These three lines go into the data sharing agreement with the producers and into the release decision of Day 4. The linkage unit never receives the key: with it, the unit could encode candidate identifiers itself and test them against the filters. A new project gets a new key: in the stretch the same patients encoded under another key reach a Dice of only about 0.35 with themselves, so two projects' filters cannot be joined. That protects against linking projects, and it also means a linkage cannot be reused without the producers encoding again.</p></aside>
+  <aside class="notes"><p>Ask: the encodings sit with the linkage unit; should it also have the key? Press 1: no, only the producers share it. Press 2: who holds what. Press 3: what is deleted.</p><p>These three lines go into the data sharing agreement with the producers and into the release decision of Day 4. With the key, the linkage unit could encode candidate identifiers itself and test them against the filters. A new project gets a new key: in the stretch the same patients encoded under another key reach a Dice of only about 0.35 with themselves, so two projects' filters cannot be joined. That protects against linking projects, and it also means a linkage cannot be reused without the producers encoding again.</p></aside>
 </section>
 
 <section class="slide" id="check-linkage" data-label="Checkpoint" data-lo="LO1">
@@ -427,49 +451,51 @@ H1:
 <!-- ======================= SESSION 4 ======================= -->
 <section class="slide section" id="s4" data-auto="section" data-session="4"></section>
 
-<section class="slide" id="contracts-change" data-label="Change" data-lo="LO1">
+<section class="slide" id="contracts-change" data-label="January" data-lo="LO1">
   <div class="kicker">Contracts change</div>
   <h2>A producer's upgrade is your incident unless the change was agreed</h2>
   <div class="cols cols-2">
-    <div class="card c-coral flat"><h4>January at H3</h4><p class="small mb0">A new hospital system; the extract changed four ways; nobody was told.</p></div>
+    <div class="card c-coral flat"><h4>January at H3</h4><p class="small mb0">A new hospital system; the extract changed; nobody was told.</p></div>
     <ul class="bullets small">
-      <li>Versions tell consumers what kind of change it is.</li>
-      <li>Notice gives them time to adapt.</li>
-      <li>Approval makes the consortium, not one engineer, accept the change.</li>
+      <li class="frag">Versions tell consumers what kind of change it is.</li>
+      <li class="frag">Notice gives them time to adapt.</li>
+      <li class="frag">Approval makes the consortium, not one engineer, accept the change.</li>
     </ul>
   </div>
-  <aside class="notes"><p>Lab 1.4 starts from data/producers/h3_v2_sample.csv: 600 rows of H3's January extract. The reference contract (encounter.v1.odcs.yaml) is the output of Lab 1.2's solution, so nobody depends on their own contract from this morning.</p></aside>
+  <aside class="notes"><p>Start from the card: ask who has had a feed change under them, and how they found out. Presses 1 to 3: the three tools of this session.</p><p>Lab 1.4 starts from data/producers/h3_v2_sample.csv: 600 rows of H3's January extract. The reference contract (encounter.v1.odcs.yaml) is the output of Lab 1.2's solution, so nobody depends on their own contract from this morning.</p></aside>
 </section>
 
 <section class="slide" id="semver-contracts" data-label="Versions" data-lo="LO1">
-  <div class="kicker">Semantic versions</div>
-  <h2>Major for breaking, minor for additive</h2>
+  <div class="kicker">Kinds of change</div>
+  <h2>Four changes: which of them hurt a consumer?</h2>
+  <p class="small">A <dfn data-term="breaking change|breaking">breaking change</dfn> stops a consumer's code or makes its numbers wrong. An <dfn data-term="additive change|additive">additive change</dfn> leaves everything that worked working.</p>
   <table class="t small">
-    <tr><th>Change</th><th>Class</th><th>Version</th></tr>
-    <tr><td>A column removed or renamed</td><td>breaking</td><td>1.0.0 to 2.0.0</td></tr>
-    <tr><td>A type, unit or format changed</td><td>breaking</td><td>major</td></tr>
-    <tr><td>A new value in a closed code set</td><td>breaking</td><td>major</td></tr>
-    <tr><td>A new optional column</td><td>additive</td><td>1.0.0 to 1.1.0</td></tr>
+    <tr><th>Change</th><th class="frag" data-frag="a">Class</th><th class="frag" data-frag="a">Version</th></tr>
+    <tr><td>A column removed or renamed</td><td class="frag" data-frag="a">breaking</td><td class="frag" data-frag="a">1.0.0 to 2.0.0</td></tr>
+    <tr><td>A type, unit or format changed</td><td class="frag" data-frag="a">breaking</td><td class="frag" data-frag="a">major</td></tr>
+    <tr><td>A new value in a closed code set</td><td class="frag" data-frag="b">breaking</td><td class="frag" data-frag="b">major</td></tr>
+    <tr><td>A new optional column</td><td class="frag" data-frag="c">additive</td><td class="frag" data-frag="c">1.0.0 to 1.1.0</td></tr>
   </table>
-  <aside class="notes"><p>The contract's version field follows semantic versioning in ODCS. The surprising row is the new code: H3 adds disposition 5, home health care. The study's map is closed, so those discharges become nulls and vanish from the rate. For a consumer with a closed list, a new value is breaking.</p></aside>
+  <p class="small mt-s frag" data-frag="d"><dfn>Semantic versioning</dfn>: a breaking change moves the major number, an additive one the minor number.</p>
+  <aside class="notes"><p>Read the two definitions. Ask the class of each row before its press. Press 1: the first two rows. Press 2: the new code, where the room usually splits. Press 3: the optional column. Press 4: the version rule.</p><p>The contract's version field follows semantic versioning in ODCS. The surprising row is the new code: H3 adds disposition 5, home health care. The study's map is closed, so those discharges become nulls and vanish from the rate. For a consumer with a closed list, a new value is breaking.</p></aside>
 </section>
 
-<section class="slide" id="hidden-change" data-label="Hidden change" data-lo="LO1">
-  <div class="kicker">Lab 1.4 · step 3</div>
-  <h2>A rename can hide a unit change that no schema diff shows</h2>
+<section class="slide" id="hidden-change" data-label="Creatinine" data-lo="LO1">
+  <div class="kicker">Beyond the column names</div>
+  <h2>One column removed, one added. What did H3 really do?</h2>
   <div class="cols cols-2">
     <div class="trace s">
       <div class="ev result"><b>schema diff</b><span><code>Creatinine_mgdl</code> removed, <code>Creatinine</code> added</span></div>
-      <div class="ev guard"><b>values</b><span>median 1.00 becomes 89.3: ratio 89.3, the mg/dL-to-µmol/L factor</span></div>
-      <div class="ev final"><b>finding</b><span>renamed and unit changed: two breaking changes</span></div>
+      <div class="ev guard frag" data-frag="a"><b>values</b><span>median 1.00 becomes 89.3: ratio 89.3, the mg/dL-to-µmol/L factor</span></div>
+      <div class="ev final frag" data-frag="b"><b>finding</b><span>renamed and unit changed: two breaking changes</span></div>
     </div>
-    <div class="callout warn small"><b>The worse case.</b> Had H3 kept the old name, every type check would pass and creatinine would jump 88-fold.</div>
+    <div class="callout warn small frag" data-frag="c"><b>The worse case.</b> Had H3 kept the old name, every type check would pass and creatinine would jump 88-fold.</div>
   </div>
-  <aside class="notes"><p>Numbers from the course's run of Lab 1.4. Only the range rule of the contract (20 to 1,500 µmol/L) would notice in the worse case, and only for values that cross it. Day 2 adds a distribution gate for exactly this.</p></aside>
+  <aside class="notes"><p>A schema diff compares the column names and types of two extracts. Ask the heading, then: what would you look at next? Press 1: the values. Press 2: the finding. Press 3: the same change under the old name, which no schema diff shows.</p><p>Numbers from the course's run of Lab 1.4, step 3. Only the range rule of the contract (20 to 1,500 µmol/L) would notice in the worse case, and only for values that cross it. Day 2 adds a distribution gate for exactly this.</p></aside>
 </section>
 
 <section class="slide" id="policy-as-data" data-label="Policy as data" data-lo="LO1">
-  <div class="kicker">Lab 1.4 · step 1</div>
+  <div class="kicker">One rule for every change</div>
   <h2>Write the policy as data, so it is applied the same way every time</h2>
   <pre class="code s" data-file="Lab 1.4"><code class="language-python">POLICY = {
   "breaking": ["removed_column", "renamed_column", "type_change", "unit_change",
@@ -479,36 +505,37 @@ H1:
   "version_bump": {"breaking": "major", "additive": "minor"},
   "parallel_run_days": 30,
 }</code></pre>
-  <aside class="notes"><p>The numbers (60 days, 14 days, 30 days of parallel run) are the course's choice for the case, not a standard. Participants may choose others and defend them. The approvers in the reference: the consortium data board chaired by the consortium director, the owner of the consuming study, and the data protection officer when a personal-data field changes.</p></aside>
+  <p class="small mt-s frag">A breaking change also needs approval: the data board and the owner of the study.</p>
+  <aside class="notes"><p>Read the policy line by line. For thirty days both versions are delivered; the slide after next shows how. Press 1: the approvers.</p><p>The numbers (60 days, 14 days, 30 days of parallel run) are the course's choice for the case, not a standard. Participants may choose others and defend them. The approvers in the reference: the consortium data board chaired by the consortium director, the owner of the consuming study, and the data protection officer when a personal-data field changes.</p></aside>
 </section>
 
-<section class="slide" id="h3-v2-decision" data-label="The decision" data-lo="LO1">
-  <div class="kicker">Lab 1.4 · step 4</div>
-  <h2>H3 version 2: four breaking changes, contract 2.0.0</h2>
+<section class="slide" id="h3-v2-decision" data-label="H3's extract" data-lo="LO1">
+  <div class="kicker">The policy, applied</div>
+  <h2>Classify each change in H3's January extract</h2>
   <table class="t small">
     <tr><th>Change found</th><th>Class</th></tr>
-    <tr><td><code>DOB</code>: 600 of 600 values no longer dd/mm/yyyy</td><td>breaking</td></tr>
-    <tr><td><code>DischargeStatus</code>: new value 5</td><td>breaking</td></tr>
-    <tr><td><code>Creatinine_mgdl</code> renamed <code>Creatinine</code></td><td>breaking</td></tr>
-    <tr><td><code>Creatinine</code> now in µmol/L</td><td>breaking</td></tr>
-    <tr><td><code>Nationality</code> added</td><td>additive</td></tr>
+    <tr><td><code>DOB</code>: 600 of 600 values no longer dd/mm/yyyy</td><td class="frag" data-frag="a">breaking</td></tr>
+    <tr><td><code>DischargeStatus</code>: new value 5</td><td class="frag" data-frag="a">breaking</td></tr>
+    <tr><td><code>Creatinine_mgdl</code> renamed <code>Creatinine</code></td><td class="frag" data-frag="a">breaking</td></tr>
+    <tr><td><code>Creatinine</code> now in µmol/L</td><td class="frag" data-frag="a">breaking</td></tr>
+    <tr><td><code>Nationality</code> added</td><td class="frag" data-frag="b">additive</td></tr>
   </table>
-  <p class="small mt">60 days' notice, approval by the data board and the study owner, 30 days of both versions.</p>
-  <aside class="notes"><p>From the course's run. Nationality is additive for the schema, but it is a new personal-data field: the data protection officer should see it even though the policy calls it additive. Ask the room whether the policy should say so.</p></aside>
+  <p class="small mt frag" data-frag="c">Four breaking changes make contract 2.0.0: 60 days' notice, approval by the data board and the study owner, 30 days of both versions.</p>
+  <aside class="notes"><p>Ask each table to apply the policy to the five rows. Press 1: the first four. Press 2: Nationality, which the policy calls additive. Press 3: the decision.</p><p>From the course's run of Lab 1.4, step 4. Nationality is additive for the schema, but it is a new personal-data field: the data protection officer should see it even though the policy calls it additive. Ask the room whether the policy should say so.</p></aside>
 </section>
 
-<section class="slide" id="parallel-run" data-label="Parallel run" data-lo="LO1">
+<section class="slide" id="parallel-run" data-label="After the decision" data-lo="LO1">
   <div class="kicker">After the decision</div>
-  <h2>Notice, a parallel run, then retire the old version</h2>
+  <h2>From the announcement to the end of version 1</h2>
   <div class="flow">
     <div class="step c-teal"><b>Announce</b>what, when, contract version</div>
-    <div class="arrow">→</div>
-    <div class="step c-cyan"><b>Parallel run</b>both versions for 30 days</div>
-    <div class="arrow">→</div>
-    <div class="step c-purple"><b>Retire</b>version 1 after consumers confirm</div>
+    <div class="arrow frag" data-frag="a">→</div>
+    <div class="step c-cyan frag" data-frag="a"><b><dfn>Parallel run</dfn></b>both versions for 30 days, so consumers can compare</div>
+    <div class="arrow frag" data-frag="b">→</div>
+    <div class="step c-purple frag" data-frag="b"><b>Retire</b>version 1 after consumers confirm</div>
   </div>
-  <div class="callout tip small mt"><b>Unannounced breaking delivery:</b> rejected by the gate, re-sent by the producer.</div>
-  <aside class="notes"><p>The stretch of Lab 1.4 drafts the notice H3 should have sent. The capstone repository contains the policy and the contract with its version history.</p></aside>
+  <div class="callout tip small mt frag" data-frag="c"><b>Unannounced breaking delivery:</b> rejected by the gate, re-sent by the producer.</div>
+  <aside class="notes"><p>Press 1: both versions side by side; a consumer runs its code on the new one while the old one still feeds the report. Press 2: the old version ends only when consumers confirm. Ask: and if a breaking delivery arrives with no notice at all? Press 3: the gate rejects it.</p><p>The stretch of Lab 1.4 drafts the notice H3 should have sent. The capstone repository contains the policy and the contract with its version history.</p></aside>
 </section>
 
 <section class="slide" id="check-breaking" data-label="Checkpoint" data-lo="LO1">
@@ -536,16 +563,16 @@ H1:
   <div class="kicker">Day 1 · wrap-up</div>
   <h2>Three things to keep</h2>
   <div class="cols cols-3">
-    <div class="card c-teal"><h4>Meaning fails silently</h4><p class="small mb0">Units and codes pass type checks. Profile the distributions and write the fix into the contract.</p></div>
-    <div class="card c-coral"><h4>Link, do not identify</h4><p class="small mb0">Encodings at the producers, linkage apart from the content, link identifiers out. Measure recall and precision.</p></div>
-    <div class="card c-purple"><h4>Change has a process</h4><p class="small mb0">Breaking or additive by policy; versions, notice, approval, a parallel run.</p></div>
+    <div class="card c-teal frag"><h4>Meaning fails silently</h4><p class="small mb0">Units and codes pass type checks. Profile the distributions and write the fix into the contract.</p></div>
+    <div class="card c-coral frag"><h4>Link, do not identify</h4><p class="small mb0">Encodings at the producers, linkage apart from the content, link identifiers out. Measure recall and precision.</p></div>
+    <div class="card c-purple frag"><h4>Change has a process</h4><p class="small mb0">Breaking or additive by policy; versions, notice, approval, a parallel run.</p></div>
   </div>
-  <aside class="notes"><p>Ask each table for the clause they would add first if they ran a feed with several producers at work. Collect two answers.</p></aside>
+  <aside class="notes"><p>Ask each table for the one thing it will keep from today, then press once per card. Close by asking for the clause they would add first if they ran a feed with several producers at work. Collect two answers.</p></aside>
 </section>
 
 <section class="slide dark" id="next" data-label="Next">
   <div class="kicker">Next</div>
   <h2>Day 2: Prepare at scale</h2>
-  <p class="lead">Thirty million rows on a laptop: lazy queries over partitioned files, late data and backfills, history from a change stream, and gates per partition. Set DS405_QUICK=1 if your laptop has less than 8 GB of free memory.</p>
+  <p class="lead">Thirty million rows on a laptop: read only what a question needs, absorb rows that arrive late, rebuild history, and stop one bad delivery alone. Set DS405_QUICK=1 if your laptop has less than 8 GB of free memory.</p>
   <aside class="notes"><p>The Day 2 setup cell writes the lake with consortium_lake.py: about 300,000 rows in quick mode in a few seconds, 30 million at full size in a few minutes. Ask participants with Colab to use a CPU runtime; nothing needs a graphics card.</p></aside>
 </section>
