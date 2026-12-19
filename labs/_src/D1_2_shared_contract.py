@@ -6,7 +6,7 @@
 # # Lab 1.2 · One contract for three producers
 #
 # Day 1 · Session 2 (One contract, three producers) · 25 min. **AI off**: this is the course's first
-# contract and the supervised checks ask for the same skill without an assistant.
+# contract, and deciding what counts as valid is the skill you practise.
 #
 # You complete the consortium's shared encounter contract in the Open Data Contract Standard
 # (ODCS v3.2.0): the code maps and unit rules each producer needs, the quality rules every delivery

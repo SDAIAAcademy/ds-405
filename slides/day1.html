@@ -1,5 +1,5 @@
 <section class="slide title" id="title" data-auto="title">
-  <aside class="notes"><p>Welcome the room and introduce the case in one sentence: three hospital groups, one readmission study, and a university that wants a copy. Calibrating question: who has ever joined two tables from different systems and found that a code meant different things? Ask for one story. The rhythm: four sessions, each about 25 minutes of ideas and a 25-minute lab. Today's first contract (Lab 1.2) is AI off, as are the supervised checks; in the other labs an AI tutor may explain errors but writes no generator or attack code.</p></aside>
+  <aside class="notes"><p>Welcome the room and introduce the case in one sentence: three hospital groups, one readmission study, and a university that wants a copy. Calibrating question: who has ever joined two tables from different systems and found that a code meant different things? Ask for one story. The rhythm: four sessions, each about 25 minutes of ideas and a 25-minute lab. Today's first contract (Lab 1.2) is AI off; in the other labs an AI tutor may explain errors but writes no generator or attack code.</p></aside>
 </section>
 
 <section class="slide" id="agenda" data-auto="agenda"></section>
@@ -152,16 +152,15 @@
 
 <section class="slide" id="contract-promises" data-label="Promises" data-lo="LO1">
   <div class="kicker">What a contract must say</div>
-  <h2>H1 sends pounds tomorrow. Would the contract call it wrong?</h2>
-  <p class="lead">The draft lists every column with its type, and nothing else.</p>
-  <div class="card c-coral flat frag" data-frag="a"><p class="small mb0"><b>It would not.</b> Pounds are numbers too. A contract must promise meaning, not only columns.</p></div>
+  <h2>H1 sends pounds, and a contract of columns and types says nothing</h2>
+  <div class="card c-coral flat"><p class="small mb0">Pounds are numbers too. A contract must promise meaning, not only columns.</p></div>
   <ul class="bullets small mt">
     <li class="frag" data-frag="b"><b>Meaning:</b> code sets, units, plausible ranges.</li>
     <li class="frag" data-frag="b"><b>Quality:</b> rules every delivery must pass.</li>
     <li class="frag" data-frag="c"><b>Service:</b> how recent and how often.</li>
     <li class="frag" data-frag="c"><b>People:</b> the owner, the consumers, who approves a change.</li>
   </ul>
-  <aside class="notes"><p>Ask the heading; take a show of hands. Press 1: the draft says nothing. Press 2: what to add first, meaning and quality. Press 3: service and people.</p><p>Then the question of the session: with three producers, where do their differences live? Answer: in the contract, per producer, in clauses everyone can read.</p></aside>
+  <aside class="notes"><p>Start from the card. Ask: besides its columns, what else should a feed promise you? Write the answers up. Press 1: meaning and quality. Press 2: service and people.</p><p>Then the question of the session: with three producers, where do their differences live? Answer: in the contract, per producer, in clauses everyone can read.</p></aside>
 </section>
 
 <section class="slide" id="odcs-anatomy" data-label="ODCS" data-lo="LO1">
@@ -246,7 +245,7 @@ H1:
   <div class="kicker">How this lab runs</div>
   <h2>The first contract is written without an assistant</h2>
   <div class="cols cols-2">
-    <div class="card c-navy tint"><h4>AI off</h4><p class="small mb0">Lab 1.2 and the supervised checks: the decisions in a contract (what counts as valid, what blocks) are the skill being tested.</p></div>
+    <div class="card c-navy tint"><h4>AI off</h4><p class="small mb0">Lab 1.2: the decisions in a contract (what counts as valid, what blocks) are the skill being tested.</p></div>
     <div class="card c-teal tint"><h4>AI tutor</h4><p class="small mb0">The other labs: an assistant may explain an error message. It does not write the code that makes or attacks data.</p></div>
   </div>
   <aside class="notes"><p>Say it once, clearly, and ask participants to close assistants for the next 25 minutes. The capstone is AI-full and defended live.</p></aside>
@@ -425,7 +424,7 @@ H1:
     <div class="card c-navy frag"><h4>Hold</h4><p class="small mb0">Only the linkage unit holds filters and scores, under access logging.</p></div>
     <div class="card c-coral frag"><h4>Delete</h4><p class="small mb0">Filters and scores are deleted after linkage; link identifiers are what remains.</p></div>
   </div>
-  <aside class="notes"><p>Ask: the encodings sit with the linkage unit; should it also have the key? Press 1: no, only the producers share it. Press 2: who holds what. Press 3: what is deleted.</p><p>These three lines go into the data sharing agreement with the producers and into the release decision of Day 4. With the key, the linkage unit could encode candidate identifiers itself and test them against the filters. A new project gets a new key: in the stretch the same patients encoded under another key reach a Dice of only about 0.35 with themselves, so two projects' filters cannot be joined. That protects against linking projects, and it also means a linkage cannot be reused without the producers encoding again.</p></aside>
+  <aside class="notes"><p>Ask: what could the linkage unit do if it also had the key? Press 1: so only the producers share it. Press 2: who holds what. Press 3: what is deleted.</p><p>These three lines go into the data sharing agreement with the producers and into the release decision of Day 4. With the key, the linkage unit could encode candidate identifiers itself and test them against the filters. A new project gets a new key: in the stretch the same patients encoded under another key reach a Dice of only about 0.35 with themselves, so two projects' filters cannot be joined. That protects against linking projects, and it also means a linkage cannot be reused without the producers encoding again.</p></aside>
 </section>
 
 <section class="slide" id="check-linkage" data-label="Checkpoint" data-lo="LO1">

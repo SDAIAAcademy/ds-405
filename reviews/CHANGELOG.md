@@ -1,5 +1,19 @@
 # Changes
 
+## 2027.4.0 (2026-12-20)
+
+Pacing: one idea at a time, each term explained before it is used. No slide, checkpoint, answer key, outcome, figure or lab code changed.
+
+- Added: `course-map` and `course-assumes` (day 1): the week on one line, and the four ideas the course builds on. Other assumed ideas (keyed hash, precision and recall, idempotent loads, AUC) return in one line where they are first used.
+- Changed: 70 terms are named and defined on the slide that first needs them, and listed in `course.json`.
+- Changed: tables, cards and figures appear step by step, so that a question is asked before its answer is on the screen. About half the headings now ask or name instead of giving the answer.
+- Changed: the trainer's notes follow the presses and give the question for each.
+- Changed: `dp-recap` (day 4) is a four-line refresher that stands alone; references to other courses moved to the notes.
+- Changed: the closing slide names the two courses that go deeper, DS-309 and DS-311.
+- Changed: the README's outcomes and prerequisites match `course.json`.
+- Changed: the text of Labs 1.2, 1.3 and 2.3 no longer refers to other courses or to checks outside the course.
+- Changed: two practice questions use plain words for terms taught later (`q-d2-written-not-found`, `q-d3-small-ward`).
+
 ## 2027.3.0 (2026-12-14)
 
 Alignment with the Data Science track: this course now owns privacy-preserving linkage, late data and backfills at scale, change data capture at scale, synthetic data and budgets over many releases.

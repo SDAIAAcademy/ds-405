@@ -18,10 +18,10 @@ Participants run data preparation for a fictional health data consortium (the ca
 
 | | Outcomes | Level | Evidence |
 |---|---|---|---|
-| LO1 | Design shared data contracts, a pseudonymous linkage key and a breaking-change policy for a feed with several producers, given three producers whose extracts disagree on schema, codes and units | Performance | contracts checked against all three producers, a linkage match rate measured against the planted truth, and a one-page policy |
-| LO2 | Implement an incremental, idempotent preparation pipeline over partitioned columnar tables with quality gates, given 30 million synthetic rows on a laptop | Applied | identical output when a day is re-run, with time and memory measured |
+| LO1 | Design shared data contracts, a privacy-preserving linkage and a breaking-change policy for a feed with several producers, given three producers whose extracts disagree on schema, codes and units | Performance | contracts checked against all three producers, linkage precision and recall measured against the planted truth, and a one-page policy |
+| LO2 | Implement an incremental, idempotent preparation pipeline over partitioned columnar tables that handles late data, backfills and change streams behind quality gates, given 30 million synthetic rows on a laptop | Applied | identical output when a day or a backfill is re-run, a history table reconciled with a snapshot, with time and memory measured |
 | LO3 | Evaluate a synthetic dataset for fidelity, analytical utility and disclosure risk, given two generators fitted to related patient and encounter tables | Performance | a report with train-on-synthetic, test-on-real scores and attack results |
-| LO4 | Compute differentially private statistics under a budget shared across repeated releases, given twelve monthly statistics | Applied | a budget ledger and a plot of error against budget |
+| LO4 | Compute differentially private statistics under one budget shared across repeated releases, charging each release by sequential or parallel composition, given twelve monthly statistics | Applied | a budget ledger and a plot of error against budget |
 | LO5 | Select a privacy-enhancing method for each data request by comparing protection, utility and cost, given four requests, from an internal analyst to an external university | Performance | a decision table stating the residual risk of each option |
 | LO6 | Decide whether to release a dataset and on what conditions, and defend the decision, given the university request and the measured results | Performance | a release decision record defended live |
 
@@ -92,8 +92,9 @@ The three requests: **R-A**, the university partner's copy for readmission model
 ## Prerequisites
 
 - DS-309 Responsible Data Science: Privacy, Fairness and Documentation
+- DS-311 Data Quality, Labelling and Pipelines for Analysis
 - Writes SQL with window functions and cleans data with a data-frame library
-- Has written a data contract and blocking quality rules for one table (DS-311 or equivalent)
+- Setup: a laptop CPU with uv, or Google Colab. No model and no API key is needed. Run 00_setup_check before Day 1; see labs/README.md.
 
 <!-- academy:tools -->
 ## Tools

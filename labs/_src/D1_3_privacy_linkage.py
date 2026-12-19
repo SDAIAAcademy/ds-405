@@ -9,7 +9,7 @@
 #
 # The readmission study needs to know that the patient discharged by hospital group H2 on Monday
 # is the one hospital group H3 admitted on Friday. No identifier may leave a producer. You start from the exact keyed hash
-# (recalled, not rebuilt), then let each producer encode its patients into **Bloom filters** that a
+# (already written), then let each producer encode its patients into **Bloom filters** that a
 # linkage unit can compare approximately, link them by Dice similarity, return **link identifiers**
 # instead of encodings, and finally attack a careless encoding design with nothing but frequencies.
 #
@@ -102,7 +102,7 @@ def score(pred: set, truth: set = TRUE_PAIRS) -> dict:
 # %% [markdown]
 # ## 1 · The exact keyed hash, measured (3')
 #
-# You met the keyed hash in DS-309 and in FN-106's lesson on pseudonyms: HMAC-SHA-256 of the
+# A keyed hash turns an identifier into a fixed code with a secret key: HMAC-SHA-256 of the
 # normalised identifier under a project key that the analysts never hold. Run it and read its
 # score. Nothing to write here.
 

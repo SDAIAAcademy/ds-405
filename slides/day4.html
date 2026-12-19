@@ -150,10 +150,10 @@
   <table class="t small">
     <tr><th>One month's counts, each at ε = 1/12</th><th>Who is in them</th><th class="num">Total ε</th></tr>
     <tr><td>By region of residence, 7 counts</td><td>each patient in exactly one</td><td class="num frag" data-frag="a">1/12</td></tr>
-    <tr><td>By hospital group, 3 counts</td><td>1,533 of 7,021 patients (22%) seen at two or three groups</td><td class="num frag" data-frag="c">3/12</td></tr>
+    <tr><td>By hospital group, 3 counts</td><td>1,533 of 7,021 patients (22%) seen at two or three groups</td><td class="num frag" data-frag="b">3/12</td></tr>
   </table>
-  <p class="small mt-s frag" data-frag="b"><dfn>Parallel composition</dfn>: disjoint groups of people cost the largest share, not the sum.</p>
-  <p class="small frag" data-frag="b">Disjoint in people, not in rows. Fix the groups before you look at the data.</p>
+  <p class="small mt-s frag" data-frag="c"><dfn>Parallel composition</dfn>: disjoint groups of people cost the largest share, not the sum.</p>
+  <p class="small frag" data-frag="c">Disjoint in people, not in rows. Fix the groups before you look at the data.</p>
   <aside class="notes"><p>Ask the heading. Press 1: 1/12, the cost of one. Ask: and the three hospital counts? Press 2 gives their cost, 3/12, because some patients are in two of them. Press 3: the rule, its name and its condition.</p><p>Parallel composition: if each privacy unit can affect only one of the statistics, the total cost is the largest single cost (Dwork and Roth). The 22% comes from Day 1's linkage truth. Two fixes for the hospital counts: charge them sequentially, as in the table, or assign each patient to one group by a rule fixed in advance, such as the group of the first admission, and say so on the dashboard. Groups chosen after seeing the data, such as only the regions with cases, leak through the choice itself.</p></aside>
 </section>
 
@@ -176,7 +176,7 @@
   <table class="t small">
     <tr><th>Yearly ε</th><th class="num">0.1</th><th class="num">0.25</th><th class="num">0.5</th><th class="num">1</th><th class="num">2</th><th class="num">4</th></tr>
     <tr><td>Mean absolute error, monthly count</td><td class="num frag" data-frag="a">118.9</td><td class="num frag" data-frag="a">48.7</td><td class="num frag" data-frag="a">24.4</td><td class="num">11.4</td><td class="num frag" data-frag="a">6.1</td><td class="num frag" data-frag="a">3.0</td></tr>
-    <tr><td>Expected: 12 ÷ ε</td><td class="num frag" data-frag="b">120</td><td class="num frag" data-frag="b">48</td><td class="num frag" data-frag="b">24</td><td class="num frag" data-frag="b">12</td><td class="num frag" data-frag="b">6</td><td class="num frag" data-frag="b">3</td></tr>
+    <tr><td><span class="frag" data-frag="b">Expected: 12 ÷ ε</span></td><td class="num frag" data-frag="b">120</td><td class="num frag" data-frag="b">48</td><td class="num frag" data-frag="b">24</td><td class="num frag" data-frag="b">12</td><td class="num frag" data-frag="b">6</td><td class="num frag" data-frag="b">3</td></tr>
   </table>
   <p class="caption">200 repetitions of the twelve releases per budget. The lab plots it to error_budget.png.</p>
   <p class="small frag" data-frag="b">Error falls as one over the budget.</p>
@@ -186,13 +186,13 @@
 <section class="slide" id="averaging" data-label="Every night" data-lo="LO4">
   <div class="kicker">A dashboard that refreshes</div>
   <h2>January is recomputed every night with fresh noise. What can a reader do?</h2>
+  <p class="small">The true count, never published, is 154. The first night showed 158.0.</p>
   <div class="cols cols-2">
-    <table class="t small">
+    <table class="t small frag" data-frag="a">
       <tr><th>Nightly copies of January, averaged</th><th class="num">Estimate</th></tr>
-      <tr><td>true value (not published)</td><td class="num">154</td></tr>
-      <tr><td>1</td><td class="num frag" data-frag="a">158.0</td></tr>
-      <tr><td>10</td><td class="num frag" data-frag="a">154.2</td></tr>
-      <tr><td>365</td><td class="num frag" data-frag="a">155.5</td></tr>
+      <tr><td>1</td><td class="num">158.0</td></tr>
+      <tr><td>10</td><td class="num">154.2</td></tr>
+      <tr><td>365</td><td class="num">155.5</td></tr>
     </table>
     <div class="card c-teal flat frag" data-frag="b"><h4>Charged to the ledger</h4><p class="small mb0">Twelve nights at ε = 1/12, then refused. Or store the first noisy value and serve it again: that costs nothing.</p></div>
   </div>

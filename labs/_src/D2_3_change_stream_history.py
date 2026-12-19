@@ -140,7 +140,7 @@ U.check(wrong > 0, "trusting arrival order brings back old values and deleted li
 # A **history table** has one row per version of a line, with `valid_from` and `valid_to`. The
 # snapshot gives each line a first version valid from the start of the day; every insert or update
 # opens a version at its `commit_ts`; the next event of the same line (an update or a delete)
-# closes it. A deleted line has no open version. (DS-307 used the same layout for a changing
+# closes it. A deleted line has no open version. (The same layout serves a changing
 # dimension; here the source is the change stream, and deletes matter.)
 #
 # ✏️ **Exercise** · `history(start, events)`: return `line_id`, the value columns, `valid_from`,

@@ -444,7 +444,7 @@
       "options": [
         "The table's log does not list the file, so it is not in this table",
         "The Parquet file is damaged, so table readers skip it without an error",
-        "The March rows failed their gate and the pipeline quarantined them",
+        "The March rows failed their gate and the pipeline held them back",
         "The table reads an older version by default, from before February"
       ],
       "correct": [
@@ -1369,7 +1369,7 @@
     {
       "id": "q-d3-small-ward",
       "type": "single",
-      "prompt": "The quality team of one hospital group asks the consortium for monthly readmission counts for a small ward, about 6 readmissions a month, to check against its own records. The team already holds its own patients' records, needs exact numbers, and works inside the consortium. The ward's stays are already in the consortium's curated tables, refreshed monthly. The options are a synthetic copy of the ward's stays, a de-identified extract of the stays, a query service run by the consortium, and counts with Laplace noise at epsilon 0.1, whose expected error is 10 patients. Which option fits the request best?",
+      "prompt": "The quality team of one hospital group asks the consortium for monthly readmission counts for a small ward, about 6 readmissions a month, to check against its own records. The team already holds its own patients' records, needs exact numbers, and works inside the consortium. The ward's stays are already in the consortium's curated tables, refreshed monthly. The options are a synthetic copy of the ward's stays, a de-identified extract of the stays, a query service run by the consortium, and counts with random noise added for privacy (Laplace noise at epsilon 0.1), whose expected error is 10 patients. Which option fits the request best?",
       "options": [
         "A synthetic copy of the ward's stays, because no row in it belongs to a real patient",
         "A de-identified extract of the ward's stays, so the team can count the readmissions itself each month",
