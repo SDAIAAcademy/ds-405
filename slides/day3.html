@@ -25,7 +25,8 @@
 
 <section class="slide" id="study-tables" data-label="Study tables" data-lo="LO5">
   <div class="kicker">The data today</div>
-  <h2>Two related tables, split before anyone generates anything</h2>
+  <h2>Two related tables, split before anyone copies anything</h2>
+  <p class="small">A <dfn>holdout</dfn> is a set of real patients kept apart from the start. The copies are made from the training patients only.</p>
   <div class="cols cols-2">
     <table class="t small">
       <tr><th>Table</th><th class="num">Train</th><th class="num">Holdout</th></tr>
@@ -33,83 +34,87 @@
       <tr><td>encounters (one row per stay)</td><td class="num">9,156</td><td class="num">4,102</td></tr>
       <tr class="hl"><td>readmitted within 30 days</td><td class="num" colspan="2">about 15% of stays</td></tr>
     </table>
-    <div class="card c-teal flat"><h4>Why a holdout</h4><p class="small mb0">Generators see only the training patients. The holdout scores utility (Lab 3.3) and is the "never seen" group every attack compares with (Lab 3.4).</p></div>
+    <div class="card c-teal flat frag"><h4>What the holdout does</h4><p class="small mb0">It tests whether a copy is useful (session 3). It is also the "never seen" group that every attack compares with (session 4).</p></div>
   </div>
-  <aside class="notes"><p>The tables are pseudonymised: study_id, no names. Patient columns: sex, birth year, region, nationality, diabetes, CKD, heart failure, prior admissions, site. Encounter columns: month, length of stay, ward, diagnosis group, number of medicines, creatinine, glucose, discharge, readmitted. The holdout is 30 percent of patients, drawn at random with seed 405.</p></aside>
+  <aside class="notes"><p>Read the split. Ask: 1,849 patients are set aside; what will we need them for? Press 1: two uses.</p><p>The tables are pseudonymised: study_id, no names. Patient columns: sex, birth year, region, nationality, diabetes, CKD, heart failure, prior admissions, site. Encounter columns: month, length of stay, ward, diagnosis group, number of medicines, creatinine, glucose, discharge, readmitted. The holdout is 30 percent of patients, drawn at random with seed 405.</p></aside>
 </section>
 
 <section class="slide" id="synthetic-terms" data-label="Words" data-lo="LO3">
   <div class="kicker">Words for today</div>
-  <h2>Synthetic data: new records drawn from a model of the real ones</h2>
+  <h2><dfn>Synthetic data</dfn>: new records drawn from a model of the real ones</h2>
   <div class="cols cols-3 gap-s">
-    <div class="card c-teal"><h4>Fully synthetic</h4><p class="small mb0">Every record is generated. No row belongs to a real person, but the model learnt from real people.</p></div>
-    <div class="card c-amber"><h4>Partially synthetic</h4><p class="small mb0">Real records with some columns replaced by generated values. Closer to the truth, and closer to the people.</p></div>
-    <div class="card c-purple"><h4>Generator</h4><p class="small mb0">The model that learns the distributions and draws the new records. It can memorise, so its output is tested by attack.</p></div>
+    <div class="card c-purple"><h4><dfn data-term="generator">Generator</dfn></h4><p class="small mb0">The model that learns the distributions and draws the new records.</p></div>
+    <div class="card c-teal frag"><h4>Fully synthetic</h4><p class="small mb0">Every record is generated. No row belongs to a real person, but the model learnt from real people.</p></div>
+    <div class="card c-amber frag"><h4>Partially synthetic</h4><p class="small mb0">Real records with some columns replaced by generated values. Closer to the truth, and closer to the people.</p></div>
   </div>
-  <aside class="notes"><p>Use the dictionary's term, synthetic data, for both kinds, and say which kind every time. The vendor file of session 4 is neither: it is real rows with new identifiers and 1% noise. DS-309 covers de-identification and differential privacy for counts; synthetic data is taught here from the start.</p></aside>
+  <p class="small mt frag">A generator can memorise real people, so its output is tested by attack.</p>
+  <aside class="notes"><p>Press 1 and press 2: the two kinds. Ask: in a fully synthetic file no row is a real person; could it still give someone away? Press 3: yes, if the model memorised.</p><p>Use the dictionary's term, synthetic data, for both kinds, and say which kind every time. The vendor file of session 4 is neither: it is real rows with new identifiers and 1% noise. DS-309 covers de-identification and differential privacy for counts; synthetic data is taught here from the start.</p></aside>
 </section>
 
-<section class="slide" id="what-synthetic-is-for" data-label="What it is for" data-lo="LO5">
-  <div class="kicker">Synthetic data</div>
-  <h2>A model of the data, sampled: good at patterns, bad at individuals</h2>
+<section class="slide" id="what-synthetic-is-for" data-label="Uses" data-lo="LO5">
+  <div class="kicker">Synthetic data at work</div>
+  <h2>What would you use a synthetic copy for, and what not?</h2>
   <div class="cols cols-2">
-    <div class="card c-teal flat"><h4>Good for</h4><ul class="bullets small mb0"><li>Developing and testing code before access to real data</li><li>Teaching and data challenges</li><li>Patterns the generator was built to keep</li></ul></div>
-    <div class="card c-coral flat"><h4>Not for</h4><ul class="bullets small mb0"><li>Exact counts, especially small ones</li><li>Rare groups, outliers, a named patient</li><li>Relationships the generator did not model</li></ul></div>
+    <div class="card c-teal flat frag" data-frag="a"><h4>Good for patterns</h4><ul class="bullets small mb0"><li>Developing and testing code before access to real data</li><li>Teaching and data challenges</li><li>Patterns the generator was built to keep</li></ul></div>
+    <div class="card c-coral flat frag" data-frag="b"><h4>Not for individuals</h4><ul class="bullets small mb0"><li>Exact counts, especially small ones</li><li>Rare groups, outliers, a named patient</li><li>Relationships the generator did not model</li></ul></div>
   </div>
-  <div class="callout warn mt"><b>And not automatically private.</b> Privacy is a property to measure by attack, not a property of the word.</div>
-  <aside class="notes"><p>Source: Stadler, Oprisanu and Troncoso, "Synthetic Data, Anonymisation Groundhog Day" (USENIX Security 2022): synthetic data does not by default give a better privacy-utility trade-off than older anonymisation, and its gain is hard to predict. Today runs from one table to two related tables, then measures utility against the study and privacy by attack, table by table, including a vendor file.</p></aside>
+  <div class="callout warn mt frag" data-frag="c"><b>And not automatically private.</b> Privacy is a property to measure by attack, not a property of the word.</div>
+  <aside class="notes"><p>Ask the heading; write two lists on the board. Press 1: good uses. Press 2: poor ones. Press 3: the warning.</p><p>Source: Stadler, Oprisanu and Troncoso, "Synthetic Data, Anonymisation Groundhog Day" (USENIX Security 2022): synthetic data does not by default give a better privacy-utility trade-off than older anonymisation, and its gain is hard to predict. Today runs from one table to two related tables, then measures utility against the study and privacy by attack, table by table, including a vendor file.</p></aside>
 </section>
 
 <section class="slide" id="three-options" data-label="Three options" data-lo="LO5">
   <div class="kicker">The choice</div>
-  <h2>Three ways to answer a request, each with its own residual risk</h2>
+  <h2>Three ways to answer a request for data</h2>
+  <p class="small"><dfn>Residual risk</dfn> is the risk that remains after the protection.</p>
   <table class="t small">
     <tr><th>Option</th><th>The requester gets</th><th>Residual risk</th></tr>
-    <tr><td><b>Synthetic file</b></td><td>rows drawn from a model of the data</td><td>leaks if the generator memorises; analysis biased where it loses relations</td></tr>
-    <tr><td><b>De-identified extract</b></td><td>real rows, identifiers removed, minimum columns</td><td>still personal data; unique records can be found</td></tr>
-    <tr><td><b>Query service</b></td><td>answers to approved queries, never rows</td><td>outputs can disclose (small cells, differencing); needs people to review</td></tr>
+    <tr><td><b>Synthetic file</b></td><td>rows drawn from a model of the data</td><td class="frag" data-frag="a">leaks if the generator memorises; analysis biased where it loses relations</td></tr>
+    <tr><td><b>De-identified extract</b></td><td>real rows, identifiers removed, minimum columns</td><td class="frag" data-frag="b">still personal data; unique records can be found</td></tr>
+    <tr><td><b>Query service</b></td><td>answers to approved queries, never rows</td><td class="frag" data-frag="c">small counts and subtraction can disclose; needs people to review</td></tr>
   </table>
-  <aside class="notes"><p>The pseudonymisation guideline is explicit that pseudonymised data stays personal data and that the extra information must be kept separately. An extract therefore needs a lawful basis, an agreement and controls, exactly as the source table does. A query service is what Day 4's monthly statistics and secure aggregation are versions of.</p></aside>
+  <aside class="notes"><p>Press 1: the synthetic file. Press 2: the extract. Ask: the third option never hands over a row; what could still go wrong? Press 3.</p><p>Subtracting one published figure from another to isolate a person is called differencing.</p><p>The pseudonymisation guideline is explicit that pseudonymised data stays personal data and that the extra information must be kept separately. An extract therefore needs a lawful basis, an agreement and controls, exactly as the source table does. A query service is what Day 4's monthly statistics and secure aggregation are versions of.</p></aside>
 </section>
 
-<section class="slide" id="rare-cells" data-label="Rare cells" data-lo="LO5">
-  <div class="kicker">Lab 3.1 · step 2</div>
-  <h2>Small cells are off by more than their own size</h2>
+<section class="slide" id="rare-cells" data-label="Cells" data-lo="LO5">
+  <div class="kicker">Counting in a synthetic file</div>
+  <h2>How far off is a synthetic count?</h2>
   <table class="t small">
-    <tr><th>Real count of the cell (region × diagnosis × CKD)</th><th class="num">Cells</th><th class="num">Mean relative error</th><th class="num">Lost</th><th class="num">Invented</th></tr>
-    <tr><td>0</td><td class="num">2</td><td class="num"></td><td class="num">0</td><td class="num">2</td></tr>
-    <tr class="hl"><td>1 to 9</td><td class="num">14</td><td class="num">153%</td><td class="num">2</td><td class="num">0</td></tr>
-    <tr><td>10 to 49</td><td class="num">45</td><td class="num">31%</td><td class="num">0</td><td class="num">0</td></tr>
+    <tr><th>Encounters in the real cell</th><th class="num">Cells</th><th class="num">Mean relative error</th><th class="num">Lost</th><th class="num">Invented</th></tr>
     <tr><td>50 and more</td><td class="num">48</td><td class="num">10%</td><td class="num">0</td><td class="num">0</td></tr>
+    <tr><td>10 to 49</td><td class="num">45</td><td class="num frag" data-frag="a">31%</td><td class="num frag" data-frag="a">0</td><td class="num frag" data-frag="a">0</td></tr>
+    <tr><td>1 to 9</td><td class="num">14</td><td class="num frag" data-frag="b">153%</td><td class="num frag" data-frag="b">2</td><td class="num frag" data-frag="b">0</td></tr>
+    <tr><td>0</td><td class="num">2</td><td class="num"></td><td class="num frag" data-frag="c">0</td><td class="num frag" data-frag="c">2</td></tr>
   </table>
-  <p class="caption">Encounters per cell, real training data against the reference conditional-tree file.</p>
-  <aside class="notes"><p>From the course's run of Lab 3.1. The obstetric patients with CKD (request Q4) are a cell of this kind: two regions with one real case each get none, two regions with none get one. A synthetic count of a rare group is noise around a pattern. The cells that matter most to a pharmacovigilance team are exactly the ones a generator gets wrong.</p></aside>
+  <p class="caption">A cell is one region, diagnosis group and chronic kidney disease (CKD), yes or no. Real training data against the course's reference synthetic file.</p>
+  <p class="small frag" data-frag="c">Small cells are off by more than their own size.</p>
+  <aside class="notes"><p>Read the first row: large cells are 10% off. Press 1: medium cells. Ask for a guess for cells of 1 to 9. Press 2: 153%, and two cells lost. Press 3: two cells invented, and the rule.</p><p>From the course's run of Lab 3.1. The obstetric patients with CKD (request Q4) are a cell of this kind: two regions with one real case each get none, two regions with none get one. A synthetic count of a rare group is noise around a pattern. The cells that matter most to a pharmacovigilance team are exactly the ones a generator gets wrong.</p></aside>
 </section>
 
-<section class="slide" id="unique-records" data-label="Unique records" data-lo="LO5">
-  <div class="kicker">Lab 3.1 · step 3</div>
-  <h2>A third of patients are unique on five ordinary attributes</h2>
+<section class="slide" id="unique-records" data-label="Names gone" data-lo="LO5">
+  <div class="kicker">The extract</div>
+  <h2>The names are removed. How many patients are still the only match?</h2>
   <table class="t small">
     <tr><th>An acquaintance knows</th><th class="num">Patients unique</th></tr>
     <tr><td>sex, region</td><td class="num">0.0%</td></tr>
-    <tr><td>sex, year of birth, region</td><td class="num">4.2%</td></tr>
-    <tr><td>+ nationality</td><td class="num">11.5%</td></tr>
-    <tr class="hl"><td>+ hospital group</td><td class="num">35.1%</td></tr>
+    <tr><td>sex, year of birth, region</td><td class="num frag" data-frag="a">4.2%</td></tr>
+    <tr><td>+ nationality</td><td class="num frag" data-frag="b">11.5%</td></tr>
+    <tr><td>+ hospital group</td><td class="num frag" data-frag="b">35.1%</td></tr>
   </table>
-  <aside class="notes"><p>4,151 training patients. Each added attribute multiplies the combinations; a neighbour or colleague knows all five. Day 4 adds the sequence of stays, which is far worse. This is why an extract is never "anonymous" just because names are gone: it is personal data under a pseudonym.</p></aside>
+  <p class="small mt frag" data-frag="c">Columns that identify nobody alone and somebody together are <dfn data-term="quasi-identifier">quasi-identifiers</dfn>.</p>
+  <aside class="notes"><p>Read the first row. Ask for a guess once the year of birth is known. Press 1: 4.2%. Press 2: two more ordinary facts and a third are unique. Press 3: the name.</p><p>4,151 training patients. Each added attribute multiplies the combinations; a neighbour or colleague knows all five. Day 4 adds the sequence of stays, which is far worse. This is why an extract is never "anonymous" just because names are gone: it is personal data under a pseudonym.</p></aside>
 </section>
 
 <section class="slide" id="four-requests" data-label="Four requests" data-lo="LO5">
-  <div class="kicker">Lab 3.1 · step 4</div>
-  <h2>The course's decisions, for you to challenge</h2>
+  <div class="kicker">Which option, and why</div>
+  <h2>Four requests: the course's decisions, for you to challenge</h2>
   <table class="t small">
     <tr><th>Request</th><th>Option</th><th>Because</th></tr>
-    <tr><td>Q1 university model development</td><td>synthetic</td><td>develop on synthetic; final fit by the consortium on real data</td></tr>
-    <tr><td>Q2 exact renal readmissions for the ministry</td><td>query service</td><td>small synthetic cells are off by 153%</td></tr>
-    <tr><td>Q3 public data challenge</td><td>synthetic</td><td>structure, not values; must pass attacks with margin</td></tr>
-    <tr><td>Q4 obstetric patients with CKD</td><td>extract</td><td>actual patients of a rare group; agreement and minimum columns</td></tr>
+    <tr><td>Q1 university model development</td><td class="frag" data-frag="a">synthetic</td><td class="frag" data-frag="a">develop on synthetic; final fit by the consortium on real data</td></tr>
+    <tr><td>Q2 exact renal readmissions for the ministry</td><td class="frag" data-frag="b">query service</td><td class="frag" data-frag="b">small synthetic cells are off by 153%</td></tr>
+    <tr><td>Q3 public data challenge</td><td class="frag" data-frag="c">synthetic</td><td class="frag" data-frag="c">structure, not values; must pass attacks with margin</td></tr>
+    <tr><td>Q4 obstetric patients with CKD</td><td class="frag" data-frag="d">extract</td><td class="frag" data-frag="d">actual patients of a rare group; agreement and minimum columns</td></tr>
   </table>
-  <aside class="notes"><p>Ask tables to argue one row the other way. Good challenges: Q1 could be a query service where the university submits code (a "code-to-data" model); Q4 could be a query service if the team only needs counts. The lab checks only two rules: Q2 must be exact, Q4 cannot be synthetic.</p></aside>
+  <aside class="notes"><p>Before each press ask one table for its option and its reason; presses 1 to 4 give the course's.</p><p>Ask tables to argue one row the other way. Good challenges: Q1 could be a query service where the university submits code (a "code-to-data" model); Q4 could be a query service if the team only needs counts. The lab checks only two rules: Q2 must be exact, Q4 cannot be synthetic.</p></aside>
 </section>
 
 <section class="slide" id="check-options" data-label="Checkpoint" data-lo="LO5">
@@ -123,7 +128,7 @@
       <div class="opt" data-ok>A query service on the real data, with small counts protected before publication</div>
       <div class="opt" data-why="Treats publication as private because no rows leave">The exact counts from the real data, as they are</div>
     </div>
-    <div class="callout tip why"><b>Why.</b> Counts must come from the real data; but a public count of 1 or 2 can identify someone, so outputs are protected too. Day 4 session 2 does this with a privacy budget.</div>
+    <div class="callout tip why"><b>Why.</b> Counts must come from the real data; but a public count of 1 or 2 can identify someone, so outputs are protected too. Day 4 session 2 shows how.</div>
   </div>
   <aside class="notes"><p>Answer: C. D is the common answer: the counts are aggregates, so it feels safe. Differencing two published tables can still isolate a person; this sets up Lab 4.2.</p></aside>
 </section>
@@ -135,68 +140,70 @@
 <!-- ======================= SESSION 2 ======================= -->
 <section class="slide section" id="s2" data-auto="section" data-session="2"></section>
 
-<section class="slide" id="relation-lost" data-label="The relation" data-lo="LO3">
-  <div class="kicker">Lab 3.2 · step 1</div>
-  <h2>Generate the tables separately and the relation is gone</h2>
+<section class="slide" id="relation-lost" data-label="Random parents" data-lo="LO3">
+  <div class="kicker">Two tables, generated apart</div>
+  <h2>Give each synthetic stay to a random synthetic patient. What changes?</h2>
   <div class="cols cols-2">
     <table class="t small">
-      <tr><th>Encounters per patient</th><th class="num">No heart failure</th><th class="num">Heart failure</th></tr>
+      <tr><th>Encounters per patient</th><th class="num">No heart failure</th><th class="num">Heart failure (HF)</th></tr>
       <tr><td>Real</td><td class="num">2.14</td><td class="num">3.06</td></tr>
-      <tr><td>Random parent for each stay</td><td class="num">2.21</td><td class="num">2.10</td></tr>
+      <tr><td>Random patient for each stay</td><td class="num frag" data-frag="a">2.21</td><td class="num frag" data-frag="a">2.10</td></tr>
     </table>
-    <div class="card c-coral flat"><h4>And</h4><p class="small mb0">480 synthetic patients with no stay at all, where every real patient has at least one.</p></div>
+    <div class="card c-coral flat frag" data-frag="b"><h4>And</h4><p class="small mb0">480 synthetic patients with no stay at all, where every real patient has at least one.</p></div>
   </div>
-  <aside class="notes"><p>From Lab 3.2 step 1 on the training tables. The number of children is part of the parent: sicker patients come back more often. A generator for related tables must model it, and must draw the children of each parent conditioned on that parent.</p></aside>
+  <p class="small mt frag" data-frag="c">Every stay still points to a patient that exists: <dfn>referential integrity</dfn> holds. The relation is gone all the same.</p>
+  <aside class="notes"><p>Ask for a guess: how many stays will a heart-failure patient have now? Press 1: the same as everyone else. Press 2: and some have none. Press 3: an integrity check would not notice.</p><p>From Lab 3.2 step 1 on the training tables. The number of children is part of the parent: sicker patients come back more often. A generator for related tables must model it, and must draw the children of each parent conditioned on that parent.</p></aside>
 </section>
 
 <section class="slide" id="two-generators" data-label="Two generators" data-lo="LO3">
-  <div class="kicker">Two generators</div>
-  <h2>A floor, and one that conditions each column on the ones before it</h2>
+  <div class="kicker">What the lab compares</div>
+  <h2>Two generators: a floor and a contender</h2>
   <div class="cols cols-2">
-    <div class="card c-amber flat"><h4>Independent baseline</h4><p class="small mb0">Every column drawn from its own distribution. Perfect marginals, no relationships. The floor any generator must beat.</p></div>
-    <div class="card c-teal flat"><h4>Conditional trees</h4><p class="small mb0">Column by column: a tree fitted on the columns before it, a value copied from a random real row of the same leaf (at least 25 rows). The CART method of synthpop.</p></div>
+    <div class="card c-amber flat"><h4>Independent baseline</h4><p class="small">Every column drawn from its own distribution, its <dfn data-term="marginal distribution|marginal">marginal</dfn>.</p><p class="small mb0 frag" data-frag="a">Perfect columns, no relationships: the floor any generator must beat.</p></div>
+    <div class="card c-teal flat frag" data-frag="b"><h4><dfn data-term="conditional trees|conditional tree">Conditional trees</dfn></h4><p class="small mb0">Column by column: a tree fitted on the columns before it, a value copied from a random real row of the same leaf (at least 25 rows). The method of the synthpop package.</p></div>
   </div>
-  <p class="small mt">Both run on a laptop CPU in seconds. SDV's HMASynthesizer is the stretch, in Colab.</p>
-  <aside class="notes"><p>Source for the tree method: Nowok, Raab and Dibben, synthpop (Journal of Statistical Software, 2016), which uses classification and regression trees as its default. SDV's HMASynthesizer is a hierarchical model of the same idea: parent table with child-count and child-parameter columns. It installs a deep-learning stack, which is why it is the Colab stretch and not the core lab. The course writes its own small generator so that every step is visible.</p></aside>
+  <p class="small mt frag" data-frag="b">Both run on a laptop CPU in seconds. SDV's HMASynthesizer is the stretch, in Colab.</p>
+  <aside class="notes"><p>Explain the baseline. Ask: what will it get right, and what will it lose? Press 1: right columns, no relationships. Press 2: the second generator.</p><p>Source for the tree method: Nowok, Raab and Dibben, synthpop (Journal of Statistical Software, 2016), which uses classification and regression trees as its default. SDV's HMASynthesizer is a hierarchical model of the same idea: parent table with child-count and child-parameter columns. It installs a deep-learning stack, which is why it is the Colab stretch and not the core lab. The course writes its own small generator so that every step is visible.</p></aside>
 </section>
 
-<section class="slide" id="parent-then-children" data-label="Parent first" data-lo="LO3">
+<section class="slide" id="parent-then-children" data-label="The order" data-lo="LO3">
   <div class="kicker">Two tables, one generator</div>
-  <h2>Draw the parent, then how many children, then each child given its parent</h2>
+  <h2>In what order would you draw a patient and the stays?</h2>
   <div class="flow">
-    <div class="step c-teal"><b>1 · Patient</b>sex, year of birth, conditions</div>
-    <div class="arrow">→</div>
-    <div class="step c-cyan"><b>2 · Count</b>the number of stays, given the patient</div>
-    <div class="arrow">→</div>
-    <div class="step c-purple"><b>3 · Stays</b>each one given the patient and its place in the history</div>
+    <div class="step c-teal frag" data-frag="a"><b>1 · Patient</b>sex, year of birth, conditions</div>
+    <div class="arrow frag" data-frag="b">→</div>
+    <div class="step c-cyan frag" data-frag="b"><b>2 · Count</b>the number of stays, given the patient</div>
+    <div class="arrow frag" data-frag="c">→</div>
+    <div class="step c-purple frag" data-frag="c"><b>3 · Stays</b>each one given the patient and its place in the history</div>
   </div>
-  <p class="small mt">The identifiers are new numbers. The links between them carry the relation.</p>
-  <aside class="notes"><p>This is the order the lab's generator follows (Lab 3.2 steps 3 and 4), and the order of SDV's hierarchical model. Synthetic identifiers must never reuse a real study_id; otherwise a join with the real data would succeed.</p></aside>
+  <p class="small mt frag" data-frag="d">The identifiers are new numbers. The links between them carry the relation.</p>
+  <aside class="notes"><p>Ask the heading; most rooms go from the patient straight to the stays. Press 1: the patient. Press 2: the step they forget, the count. Press 3: the stays. Press 4: the identifiers.</p><p>This is the order the lab's generator follows (Lab 3.2 steps 3 and 4), and the order of SDV's hierarchical model. Synthetic identifiers must never reuse a real study_id; otherwise a join with the real data would succeed.</p></aside>
 </section>
 
 <section class="slide" id="tree-draw" data-label="One column" data-lo="LO3">
-  <div class="kicker">Lab 3.2 · step 3</div>
-  <h2>Drawing one column</h2>
+  <div class="kicker">Inside the tree</div>
+  <h2>Drawing one column, value by value</h2>
   <div class="flow">
     <div class="step c-teal"><b>1 · Fit</b>a tree: this column from the columns before it, on real rows</div>
     <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>2 · Drop</b>each synthetic row into the tree: which leaf?</div>
     <div class="arrow frag" data-frag="c">→</div><div class="step c-purple frag" data-frag="c"><b>3 · Copy</b>the value of a random real row in that leaf</div>
   </div>
   <div class="callout tip mt frag"><b>Takeaway.</b> The leaf size is the dial: small leaves keep relations and copy people; large leaves blur both.</div>
-  <aside class="notes"><p>Press once per step. The patient table is drawn with the number of encounters as its last column, so it depends on the conditions. The encounter table is drawn with the parent's columns and enc_seq (the place in the history) as context. Ask: what happens with a leaf size of 1? (Every value comes from one real row with the same context: a copy.)</p></aside>
+  <aside class="notes"><p>Press 1 and press 2: one step each. Ask: what would happen if a leaf could hold a single real row? (Every value comes from one real row with the same context: a copy.) Press 3: the leaf size is the dial.</p><p>The patient table is drawn with the number of encounters as its last column, so it depends on the conditions. The encounter table is drawn with the parent's columns and enc_seq (the place in the history) as context.</p></aside>
 </section>
 
-<section class="slide" id="what-each-kept" data-label="What each kept" data-lo="LO3">
-  <div class="kicker">Lab 3.2 · step 5</div>
-  <h2>The trees keep what the study needs; the baseline keeps columns</h2>
+<section class="slide" id="what-each-kept" data-label="What was kept" data-lo="LO3">
+  <div class="kicker">The study's relations</div>
+  <h2>What did each generator keep?</h2>
   <table class="t small">
     <tr><th></th><th class="num">Stays per HF patient</th><th class="num">Readmission, HF ÷ not</th><th class="num">Repeat ÷ first stay</th><th class="num">Corr. CKD, creatinine</th></tr>
     <tr><td>Real</td><td class="num">3.06</td><td class="num">2.07</td><td class="num">1.69</td><td class="num">0.77</td></tr>
-    <tr><td>Independent</td><td class="num">2.28</td><td class="num">1.16</td><td class="num">0.98</td><td class="num">0.00</td></tr>
-    <tr class="hl"><td>Conditional trees</td><td class="num">2.95</td><td class="num">1.91</td><td class="num">1.54</td><td class="num">0.77</td></tr>
+    <tr><td>Independent</td><td class="num frag" data-frag="a">2.28</td><td class="num frag" data-frag="a">1.16</td><td class="num frag" data-frag="a">0.98</td><td class="num frag" data-frag="a">0.00</td></tr>
+    <tr><td>Conditional trees</td><td class="num frag" data-frag="b">2.95</td><td class="num frag" data-frag="b">1.91</td><td class="num frag" data-frag="b">1.54</td><td class="num frag" data-frag="b">0.77</td></tr>
   </table>
-  <p class="caption">No orphan encounters and every patient's stays numbered 1..n, in both files.</p>
-  <aside class="notes"><p>Integrity first: orphans and numbering. Then the relations the study relies on. The trees keep them, slightly weakened; the baseline loses them all. An earlier draft of the course used a Gaussian copula here: it weakened the CKD-creatinine correlation to 0.24, because rare yes/no columns lose most of their correlation through the copula's normal scores. That is a good story to tell if someone proposes a copula.</p></aside>
+  <p class="caption">In both files every stay has a patient, and each patient's stays are numbered 1 to n.</p>
+  <p class="small frag" data-frag="c">The baseline keeps columns; the trees keep what the study needs, a little weaker.</p>
+  <aside class="notes"><p>Read the real row: the four relations the study relies on. Press 1: the baseline, as expected from its method. Ask: will the trees reach the real values, pass them, or fall short? Press 2: close, a little short. Press 3: the summary.</p><p>Integrity first: orphans and numbering. Then the relations the study relies on. The trees keep them, slightly weakened; the baseline loses them all. An earlier draft of the course used a Gaussian copula here: it weakened the CKD-creatinine correlation to 0.24, because rare yes/no columns lose most of their correlation through the copula's normal scores. That is a good story to tell if someone proposes a copula.</p></aside>
 </section>
 
 <section class="slide" id="check-relation" data-label="Checkpoint" data-lo="LO3">
@@ -223,56 +230,61 @@
 <section class="slide section" id="s3" data-auto="section" data-session="3"></section>
 
 <section class="slide" id="utility-ladder" data-label="Evidence" data-lo="LO3">
-  <div class="kicker">Three levels of evidence</div>
-  <h2>Utility evidence, from weakest to strongest</h2>
+  <div class="kicker">Is the copy any good?</div>
+  <h2>Three levels of evidence, from weakest to strongest</h2>
+  <p class="small"><dfn>Fidelity</dfn>: how alike the data look. <dfn>Utility</dfn>: whether the analysis gives the same answer.</p>
   <table class="t small">
     <tr><th>Level</th><th>Measure</th><th>Blind to</th></tr>
-    <tr><td>1 · Column by column</td><td>distance between marginal distributions</td><td>every relation</td></tr>
-    <tr><td>2 · Pairs of columns</td><td>gap between correlation matrices</td><td>the analysis</td></tr>
-    <tr class="hl"><td>3 · The analysis itself</td><td>train on synthetic, test on a real holdout; the study's estimate</td><td>little that matters to this requester</td></tr>
+    <tr><td>1 · Column by column</td><td>distance between marginal distributions</td><td class="frag" data-frag="a">every relation</td></tr>
+    <tr><td>2 · Pairs of columns</td><td>gap between correlation matrices</td><td class="frag" data-frag="b">the analysis</td></tr>
+    <tr><td>3 · The analysis itself</td><td>a model trained on the copy, tested on real patients; the study's estimate</td><td class="frag" data-frag="c">little that matters to this requester</td></tr>
   </table>
-  <p class="small mt-s">Report all three. Decide on the third.</p>
-  <aside class="notes"><p>The holdout must be real patients the generator never saw; otherwise a generator that copies scores best. Train on real, test on real (TRTR) is the ceiling, and the gap to it is the cost of using synthetic data for that analysis.</p></aside>
+  <p class="small mt-s frag" data-frag="c">Report all three. Decide on the third.</p>
+  <aside class="notes"><p>Ask for each level what it cannot see, then press. Presses 1 and 2: the fidelity levels. Press 3: the level that measures utility, and the rule.</p><p>The holdout must be real patients the generator never saw; otherwise a generator that copies scores best. Train on real, test on real (TRTR) is the ceiling, and the gap to it is the cost of using synthetic data for that analysis.</p></aside>
 </section>
 
-<section class="slide" id="fidelity-vs-fitness" data-label="Fidelity" data-lo="LO3">
-  <div class="kicker">Lab 3.3 · step 1</div>
-  <h2>Fidelity scores say the baseline is nearly perfect</h2>
+<section class="slide" id="fidelity-vs-fitness" data-label="Looks" data-lo="LO3">
+  <div class="kicker">Levels 1 and 2, measured</div>
+  <h2>How alike do the copies look?</h2>
   <table class="t small">
     <tr><th></th><th class="num">Mean marginal distance</th><th class="num">Correlation gap</th></tr>
-    <tr><td>Independent</td><td class="num">0.015</td><td class="num">0.064</td></tr>
-    <tr><td>Conditional trees</td><td class="num">0.010</td><td class="num">0.013</td></tr>
-    <tr><td>Vendor</td><td class="num">0.000</td><td class="num">0.000</td></tr>
+    <tr><td>Independent</td><td class="num">0.015</td><td class="num frag" data-frag="a">0.064</td></tr>
+    <tr><td>Conditional trees</td><td class="num">0.010</td><td class="num frag" data-frag="a">0.013</td></tr>
+    <tr><td>Vendor: a file bought as "synthetic"</td><td class="num frag" data-frag="b">0.000</td><td class="num frag" data-frag="b">0.000</td></tr>
   </table>
-  <p class="small mt">Kolmogorov-Smirnov for numbers, total variation distance for categories; 0 is identical. Fidelity asks how alike the columns look, not whether the analysis gives the same answer.</p>
-  <aside class="notes"><p>Marginals alone rank the baseline close to the trees. The correlation gap separates them, but neither number says whether the study's answer survives. Note the vendor at exactly 0: hold that thought for session 4.</p></aside>
+  <p class="caption">0 is identical. Kolmogorov-Smirnov distance for numbers, total variation distance for categories.</p>
+  <p class="small frag" data-frag="c">On columns alone the baseline looks nearly perfect. Looking alike is not yet giving the same answer.</p>
+  <aside class="notes"><p>Read the first column for the two generators: almost equal. Ask: which of the two will have the larger correlation gap, and why? Press 1. Press 2: a third file, from a vendor, at exactly zero; let the room wonder. Press 3: the limit of looks.</p><p>Marginals alone rank the baseline close to the trees. The correlation gap separates them, but neither number says whether the study's answer survives. Do not explain the vendor's zero yet: session 4 does.</p></aside>
 </section>
 
-<section class="slide" id="tstr" data-label="TSTR" data-lo="LO3">
-  <div class="kicker">Lab 3.3 · steps 2 and 3</div>
-  <h2>Train on synthetic, test on the real holdout</h2>
-  <table class="t small">
+<section class="slide" id="tstr" data-label="The model" data-lo="LO3">
+  <div class="kicker">Level 3: the study's model</div>
+  <h2>Does the readmission model still work?</h2>
+  <p class="small"><dfn data-term="train on synthetic, test on real|TSTR">Train on synthetic, test on real</dfn> (TSTR): fit on the copy, score on the real holdout. Real to real (TRTR) is the ceiling.</p>
+  <div class="callout recap small"><b>Recap.</b> <dfn data-term="AUC|area under the curve">AUC</dfn>: how well a model ranks patients by risk. 0.5 is guessing, 1.0 is perfect.</div>
+  <table class="t small mt-s">
     <tr><th>Model trained on</th><th class="num">AUC on the real holdout</th><th class="num">Gap to real</th></tr>
     <tr><td>Real training data (TRTR)</td><td class="num">0.706</td><td class="num">0</td></tr>
-    <tr><td>Independent</td><td class="num">0.665</td><td class="num">0.041</td></tr>
-    <tr class="hl"><td>Conditional trees</td><td class="num">0.705</td><td class="num">0.001</td></tr>
-    <tr><td>Vendor</td><td class="num">0.706</td><td class="num">0.000</td></tr>
+    <tr><td>Independent</td><td class="num frag" data-frag="a">0.665</td><td class="num frag" data-frag="a">0.041</td></tr>
+    <tr><td>Conditional trees</td><td class="num frag" data-frag="b">0.705</td><td class="num frag" data-frag="b">0.001</td></tr>
+    <tr><td>Vendor</td><td class="num frag" data-frag="b">0.706</td><td class="num frag" data-frag="b">0.000</td></tr>
   </table>
-  <p class="small mt-s">AUC is the area under the curve of true against false alarms: 0.5 is guessing, 1.0 is perfect. The gap to real is the price of training on synthetic data, for this model.</p>
-  <aside class="notes"><p>The study's logistic model with eleven features. Why does the baseline score 0.665 when its outcome is random? Its model gives small positive weights to risk factors, and any positive sum of real risk factors ranks real patients somewhat. The gap is the evidence, not the AUC. The stretch repeats this with gradient boosting: on the full tables it scored 0.674 on real and 0.656 on trees, below the logistic model.</p></aside>
+  <p class="small mt-s frag" data-frag="c">The gap is the price of training on synthetic data, for this model.</p>
+  <aside class="notes"><p>Ask for a guess: the baseline's columns have no relation to each other; what AUC will a model trained on it reach? Press 1: 0.665, not 0.5. Press 2: the trees and the vendor. Press 3: how to read the gap.</p><p>The study's logistic model with eleven features. Why does the baseline score 0.665 when its outcome is random? Its model gives small positive weights to risk factors, and any positive sum of real risk factors ranks real patients somewhat. The gap is the evidence, not the AUC. The stretch repeats this with gradient boosting: on the full tables it scored 0.674 on real and 0.656 on trees, below the logistic model.</p></aside>
 </section>
 
 <section class="slide" id="study-estimate" data-label="The estimate" data-lo="LO3">
-  <div class="kicker">Lab 3.3 · step 4</div>
-  <h2>The study's own number: does heart failure double the risk?</h2>
+  <div class="kicker">Level 3: the study's number</div>
+  <h2>Does heart failure still double the risk?</h2>
+  <p class="small">The <dfn>risk ratio</dfn>: the readmission rate with heart failure, divided by the rate without.</p>
   <table class="t small">
-    <tr><th>Data</th><th class="num">Risk ratio, HF vs not</th><th class="num">95% interval</th></tr>
+    <tr><th>Data</th><th class="num">Risk ratio</th><th class="num">95% interval</th></tr>
     <tr><td>Real</td><td class="num">2.07</td><td class="num">1.84 to 2.33</td></tr>
-    <tr><td>Independent</td><td class="num">1.16</td><td class="num">0.96 to 1.41</td></tr>
-    <tr class="hl"><td>Conditional trees</td><td class="num">1.91</td><td class="num">1.68 to 2.17</td></tr>
+    <tr><td>Independent</td><td class="num">1.16</td><td class="num frag" data-frag="a">0.96 to 1.41</td></tr>
+    <tr><td>Conditional trees</td><td class="num">1.91</td><td class="num frag" data-frag="b">1.68 to 2.17</td></tr>
   </table>
-  <div class="callout warn mt"><b>The baseline would publish "no clear effect".</b> Its interval includes 1.</div>
-  <aside class="notes"><p>Utility is judged against the analysis the requester will run, not against a generic score. For the university that is a risk model; for the study epidemiologist it is this ratio. The trees' estimate is inside the real interval but lower: generators tend to shrink effects, which is why the final fit is on real data in the Q1 decision.</p></aside>
+  <div class="callout warn mt frag" data-frag="a"><b>The baseline would publish "no clear effect".</b> Its interval includes 1.</div>
+  <aside class="notes"><p>The ratios are those of the last session. Ask: what would a paper based on the baseline conclude? Press 1: its interval includes 1. Then ask: would you publish the trees' 1.91? Press 2: its interval; inside the real one, but lower.</p><p>Utility is judged against the analysis the requester will run, not against a generic score. For the university that is a risk model; for the study epidemiologist it is this ratio. The trees' estimate is inside the real interval but lower: generators tend to shrink effects, which is why the final fit is on real data in the Q1 decision.</p></aside>
 </section>
 
 <section class="slide" id="build-then-conclude" data-label="Build, then conclude" data-lo="LO3">
@@ -280,13 +292,13 @@
   <h2>Build on synthetic data; conclude on real data</h2>
   <div class="flow">
     <div class="step c-teal"><b>1 · Build</b>the university writes and tests its code on the synthetic pair</div>
-    <div class="arrow">→</div>
-    <div class="step c-navy"><b>2 · Run</b>the consortium runs the same code on the real tables</div>
-    <div class="arrow">→</div>
-    <div class="step c-purple"><b>3 · Release</b>results only, checked before they leave</div>
+    <div class="arrow frag" data-frag="a">→</div>
+    <div class="step c-navy frag" data-frag="a"><b>2 · Run</b>the consortium runs the same code on the real tables</div>
+    <div class="arrow frag" data-frag="b">→</div>
+    <div class="step c-purple frag" data-frag="b"><b>3 · Release</b>results only, checked before they leave</div>
   </div>
-  <p class="small mt">Generators tend to weaken effects, so the published estimate comes from real data.</p>
-  <aside class="notes"><p>This is the shape of the Day 4 decision for the university. The trees gave 1.91 where the real data give 2.07: close enough to build and debug the analysis, not the number to publish. The output check in step 3 is the same question as Day 4 session 3: what does the result disclose?</p></aside>
+  <p class="small mt frag" data-frag="c">Generators tend to weaken effects, so the published estimate comes from real data.</p>
+  <aside class="notes"><p>Tell this one. Press 1: the code travels, the data stay. Press 2: only results come back. Press 3: the reason.</p><p>This is the shape of the Day 4 decision for the university. The trees gave 1.91 where the real data give 2.07: close enough to build and debug the analysis, not the number to publish. The output check in step 3 is the same question as Day 4 session 3: what does the result disclose?</p></aside>
 </section>
 
 <section class="slide" id="check-utility" data-label="Checkpoint" data-lo="LO3">
@@ -315,62 +327,62 @@
 <section class="slide" id="attacks" data-label="Attacks" data-lo="LO3">
   <div class="kicker">Privacy by attack</div>
   <h2>Two attacks, both against a group the generator never saw</h2>
+  <p class="small">A member was in the training data; a non-member is in the holdout. Both groups have 1,849 patients.</p>
   <div class="cols cols-2">
-    <div class="card c-teal flat"><h4>Distance to closest record (DCR)</h4><p class="small mb0">For each synthetic record: is the nearest real record a member (training) or a non-member (holdout)? No copying: about 0.5.</p></div>
-    <div class="card c-purple flat"><h4>Membership inference</h4><p class="small mb0">For each real record: score "was in training" by its distance to the nearest synthetic record. AUC 0.5 is guessing, 1.0 is certainty.</p></div>
+    <div class="card c-teal flat"><h4><dfn data-term="distance to closest record|DCR">Distance to closest record</dfn> (DCR)</h4><p class="small mb0">For each synthetic record: is the nearest real record a member? <span class="frag" data-frag="a">No copying: about half the time, 0.5.</span></p></div>
+    <div class="card c-purple flat frag" data-frag="b"><h4><dfn>Membership inference</dfn></h4><p class="small mb0">For each real record: guess "was in training" from its distance to the nearest synthetic record. AUC 0.5 is guessing, 1.0 is certainty.</p></div>
   </div>
-  <p class="small mt">Members are a random 1,849 of the training patients, as many as the holdout.</p>
-  <aside class="notes"><p>Equal group sizes make 0.5 the no-leak value for both measures. Distances: each column coded and scaled by its spread in the training data, then Euclidean. Patients are compared with patients, encounters with encounters, because a generator can be safe on one table and copy the other.</p></aside>
+  <aside class="notes"><p>Explain members and the first attack. Ask: if the generator copied nobody, what share of nearest records would be members? Press 1: half, because the groups are equal. Press 2: the second attack, from the other side.</p><p>Equal group sizes make 0.5 the no-leak value for both measures. Distances: each column coded and scaled by its spread in the training data, then Euclidean. Patients are compared with patients, encounters with encounters, because a generator can be safe on one table and copy the other.</p></aside>
 </section>
 
 <section class="slide" id="twins" data-label="Exact twins" data-lo="LO3">
-  <div class="kicker">Lab 3.4 · step 1</div>
-  <h2>Exact twins prove little; the difference from the holdout does</h2>
+  <div class="kicker">The first number</div>
+  <h2>27% of members have an exact twin. Is that a leak?</h2>
   <div class="cols cols-2">
     <div class="stat center"><div class="big">27%</div><div class="lbl">of members have an exact twin in the trees' patient table</div></div>
-    <div class="stat center"><div class="big">21%</div><div class="lbl">of non-members, never seen by the generator, have one too</div></div>
+    <div class="stat center frag" data-frag="a"><div class="big">21%</div><div class="lbl">of non-members, never seen by the generator, have one too</div></div>
   </div>
-  <p class="small mt">So never count matches alone: compare members with non-members.</p>
-  <aside class="notes"><p>Nine coarse attributes: many real people share a combination, so a synthetic patient often matches someone exactly by chance. Counting exact matches alone over-states risk for coarse tables and under-states it for detailed ones. The comparison with the holdout is what calibrates it.</p></aside>
+  <p class="small mt frag" data-frag="b">Never count matches alone: compare members with non-members.</p>
+  <aside class="notes"><p>Take a vote on the heading. Ask what else they would need to know. Press 1: the same figure for non-members. Press 2: the rule.</p><p>Nine coarse attributes: many real people share a combination, so a synthetic patient often matches someone exactly by chance. Counting exact matches alone over-states risk for coarse tables and under-states it for detailed ones. The comparison with the holdout is what calibrates it.</p></aside>
 </section>
 
-<section class="slide" id="attack-results" data-label="Results" data-lo="LO3">
-  <div class="kicker">Lab 3.4 · steps 2 to 5</div>
-  <h2>Per table: the trees pass narrowly, the vendor fails outright</h2>
+<section class="slide" id="attack-results" data-label="Pass or fail" data-lo="LO3">
+  <div class="kicker">Table by table</div>
+  <h2>The release board set its limits first. Which files pass?</h2>
+  <p class="small">Limits: DCR share at most 0.55, membership AUC at most 0.60, on every table.</p>
   <table class="t small">
     <tr><th>Generator</th><th>Table</th><th class="num">DCR share</th><th class="num">Membership AUC</th><th>Passes</th></tr>
-    <tr><td>Independent</td><td>patients / encounters</td><td class="num">0.49 / 0.50</td><td class="num">0.52 / 0.51</td><td>yes</td></tr>
-    <tr class="hl"><td>Trees</td><td>patients / encounters</td><td class="num">0.52 / 0.50</td><td class="num">0.55 / 0.51</td><td>yes</td></tr>
-    <tr><td>Vendor</td><td>patients / encounters</td><td class="num">0.69 / 0.72</td><td class="num">0.90 / 1.00</td><td>no</td></tr>
+    <tr><td>Independent</td><td>patients / encounters</td><td class="num frag" data-frag="a">0.49 / 0.50</td><td class="num frag" data-frag="a">0.52 / 0.51</td><td class="frag" data-frag="a">yes</td></tr>
+    <tr><td>Trees</td><td>patients / encounters</td><td class="num frag" data-frag="b">0.52 / 0.50</td><td class="num frag" data-frag="b">0.55 / 0.51</td><td class="frag" data-frag="b">yes</td></tr>
+    <tr><td>Vendor</td><td>patients / encounters</td><td class="num frag" data-frag="c">0.69 / 0.72</td><td class="num frag" data-frag="c">0.90 / 1.00</td><td class="frag" data-frag="c">no</td></tr>
   </table>
-  <p class="caption">Thresholds set by the release board before the results: DCR share ≤ 0.55, AUC ≤ 0.60.</p>
-  <aside class="notes"><p>The trees' patient table sits at 0.55 AUC: a small, measurable lean towards members, under the board's threshold. Say plainly that thresholds are a policy choice: the course's are illustrative, and they must be fixed before looking at results. The linked-history stretch gave 0.52 (independent), 0.53 (trees) and 1.00 (vendor).</p></aside>
+  <aside class="notes"><p>Read the limits. Ask for a prediction for each file, then press. Press 1: the baseline passes. Press 2: the trees pass, narrowly on patients. Press 3: the vendor fails on both tables.</p><p>The trees' patient table sits at 0.55 AUC: a small, measurable lean towards members, under the board's threshold. Say plainly that thresholds are a policy choice: the course's are illustrative, and they must be fixed before looking at results. The linked-history stretch gave 0.52 (independent), 0.53 (trees) and 1.00 (vendor).</p></aside>
 </section>
 
 <section class="slide" id="vendor" data-label="Vendor file" data-lo="LO3">
-  <div class="kicker">Lab 3.4 · step 4</div>
-  <h2>"Fully synthetic, privacy-safe": 90% of real stays are still there</h2>
+  <div class="kicker">The label said "fully synthetic, privacy-safe"</div>
+  <h2>How did the vendor make this file?</h2>
   <div class="cols cols-2">
-    <ul class="bullets small">
+    <div class="card c-coral flat"><h4>Measured</h4><p class="small mb0">90% of real training encounters have a vendor record within 0.05 in scaled distance. Membership AUC on encounters: 1.00.</p></div>
+    <ul class="bullets small frag" data-frag="a">
+      <li>The real rows</li>
       <li>New identifiers <code>V000001</code>…</li>
       <li>1% noise on creatinine and glucose</li>
-      <li>Everything else: the real rows</li>
     </ul>
-    <div class="card c-coral flat"><h4>Measured</h4><p class="small mb0">90% of real training encounters have a vendor record within 0.05 in scaled distance. Membership AUC on encounters: 1.00.</p></div>
   </div>
-  <div class="callout warn mt"><b>"Synthetic" names a process, not a property.</b> Ask for the method, the holdout and the attack results per table, or run them yourself.</div>
-  <aside class="notes"><p>The vendor file was also "the best" on fidelity and utility in session 3: zero distance, identical AUC. Perfect utility from a generator is a warning sign. This is the planted problem of Day 3; the capstone defence asks each participant to re-run one attack live.</p></aside>
+  <div class="callout warn mt frag" data-frag="b"><b>"Synthetic" names a process, not a property.</b> Ask for the method, the holdout and the attack results per table, or run them yourself.</div>
+  <aside class="notes"><p>Remind the room of the vendor's zeros in session 3. Ask the heading. Press 1: the real rows, hardly changed. Press 2: what to ask any vendor.</p><p>The vendor file was also "the best" on fidelity and utility in session 3: zero distance, identical AUC. Perfect utility from a generator is a warning sign. This is the planted problem of Day 3; the capstone defence asks each participant to re-run one attack live.</p></aside>
 </section>
 
 <section class="slide" id="two-promises" data-label="Two promises" data-lo="LO3">
-  <div class="kicker">A formal guarantee</div>
-  <h2>Measured attacks or a privacy budget: two different promises</h2>
+  <div class="kicker">What can you promise a patient?</div>
+  <h2>Measured attacks and a formal guarantee are different promises</h2>
   <div class="cols cols-2">
-    <div class="card c-teal"><h4>Measured attacks (today)</h4><p class="small mb0">These attacks failed on this file. A stronger attacker, or a rare patient, may still succeed.</p></div>
-    <div class="card c-purple"><h4>A generator trained with differential privacy</h4><p class="small mb0">A bound, ε, on what any one patient can change, whatever the attack. Rare cells and relations lose accuracy first.</p></div>
+    <div class="card c-teal"><h4>Measured attacks (today)</h4><p class="small mb0 frag" data-frag="a">These attacks failed on this file. A stronger attacker, or a rare patient, may still succeed.</p></div>
+    <div class="card c-purple frag" data-frag="b"><h4>A generator trained with <dfn>differential privacy</dfn></h4><p class="small mb0">Noise added by rule sets a limit, ε (epsilon), on what any one patient can change, whatever the attack. Rare cells and relations lose accuracy first.</p></div>
   </div>
-  <p class="small mt">A synthetic release from such a generator spends budget like any other release. Tomorrow's ledger counts it.</p>
-  <aside class="notes"><p>Stadler, Oprisanu and Troncoso (2022) found that synthetic data without differential privacy does not reliably protect outliers, and that with it, utility for those same outliers drops. The course's generators are not differentially private, so their release rests on the measured attacks and on the access conditions. synthcity lists several differentially private generators; check its documentation before relying on one.</p></aside>
+  <p class="small mt frag" data-frag="b">Day 4 session 2 works with this limit.</p>
+  <aside class="notes"><p>Ask: the trees passed; what exactly may you tell a patient whose record trained them? Press 1: only that these attacks failed. Press 2: the other kind of promise, and its price.</p><p>A synthetic release from a generator of the second kind spends privacy budget like any other release: Day 4's ledger counts it.</p><p>Stadler, Oprisanu and Troncoso (2022) found that synthetic data without differential privacy does not reliably protect outliers, and that with it, utility for those same outliers drops. The course's generators are not differentially private, so their release rests on the measured attacks and on the access conditions. synthcity lists several differentially private generators; check its documentation before relying on one.</p></aside>
 </section>
 
 <section class="slide" id="check-attack" data-label="Checkpoint" data-lo="LO3">
@@ -398,16 +410,16 @@
   <div class="kicker">Day 3 · wrap-up</div>
   <h2>Three things to keep</h2>
   <div class="cols cols-3">
-    <div class="card c-teal"><h4>Choose the option</h4><p class="small mb0">Synthetic for patterns; extracts for actual patients under agreement; a query service for exact counts.</p></div>
-    <div class="card c-coral"><h4>Utility against the analysis</h4><p class="small mb0">Train on synthetic, test on real, and compare the study's own estimate.</p></div>
-    <div class="card c-purple"><h4>Privacy by attack</h4><p class="small mb0">Per table and linked, against a holdout, with thresholds set first.</p></div>
+    <div class="card c-teal frag"><h4>Choose the option</h4><p class="small mb0">Synthetic for patterns; extracts for actual patients under agreement; a query service for exact counts.</p></div>
+    <div class="card c-coral frag"><h4>Utility against the analysis</h4><p class="small mb0">Train on synthetic, test on real, and compare the study's own estimate.</p></div>
+    <div class="card c-purple frag"><h4>Privacy by attack</h4><p class="small mb0">Per table and linked, against a holdout, with thresholds set first.</p></div>
   </div>
-  <aside class="notes"><p>The capstone's "synthetic data validation" criterion (25 points) is these three. Ask each participant which of the three requests R-A, R-B and R-C they lean towards.</p></aside>
+  <aside class="notes"><p>One press per card. The capstone's "synthetic data validation" criterion (25 points) is these three. Ask each participant which of the three requests R-A, R-B and R-C they lean towards.</p></aside>
 </section>
 
 <section class="slide dark" id="next" data-label="Next">
   <div class="kicker">Next</div>
   <h2>Day 4: Protect and decide</h2>
-  <p class="lead">Encounter sequences, monthly statistics under one budget, a rate pooled without pooling records, and the release decision for the university.</p>
+  <p class="lead">How much a history of stays gives away, monthly statistics that protect every patient, a rate pooled without pooling records, and the release decision for the university.</p>
   <aside class="notes"><p>Day 4 also uses only the committed study tables. OpenDP is already in the environment from the setup check.</p></aside>
 </section>
