@@ -2,7 +2,7 @@
 
 ## 2027.4.0 (2026-12-20)
 
-Pacing: one idea at a time, each term explained before it is used. No slide, checkpoint, answer key, outcome, figure or lab code changed.
+Pacing: one idea at a time, each term explained before it is used. No slide, checkpoint or figure was removed; answer keys, outcomes and lab code are unchanged.
 
 - Added: `course-map` and `course-assumes` (day 1): the week on one line, and the four ideas the course builds on. Other assumed ideas (keyed hash, precision and recall, idempotent loads, AUC) return in one line where they are first used.
 - Changed: 70 terms are named and defined on the slide that first needs them, and listed in `course.json`.

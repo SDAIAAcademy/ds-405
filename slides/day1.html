@@ -19,11 +19,11 @@
     <div class="card c-teal"><h4>Hospital group H2</h4><p class="small mb0">3,850 encounters</p></div>
     <div class="card c-cyan"><h4>Hospital group H3</h4><p class="small mb0">3,216 encounters</p></div>
   </div>
-  <ul class="bullets small mt">
+  <div class="mt"><ul class="bullets small">
     <li>An encounter is one hospital stay. At each group a data engineer runs the extract.</li>
     <li class="frag"><b>The study:</b> an epidemiologist counts readmissions, patients back in hospital within 30 days of leaving. Next month a university partner wants a copy.</li>
     <li class="frag"><b>Your role:</b> the data preparation and privacy engineer of the health data consortium that joins the three.</li>
-  </ul>
+  </ul></div>
   <aside class="notes"><p>Press 1: the study and the university. Press 2: the participant's role, all week.</p><p>The consortium is the case organisation. All three hospital groups and every record are synthetic, with planted identifiers and planted problems. The counts are the rows of the Q4 2025 extracts in labs/data/producers. The roles recur all week, by role and never by name: the consortium director chairs the release board, the data protection officer signs releases, a professor is the university partner.</p></aside>
 </section>
 
@@ -153,13 +153,13 @@
 <section class="slide" id="contract-promises" data-label="Promises" data-lo="LO1">
   <div class="kicker">What a contract must say</div>
   <h2>H1 sends pounds, and a contract of columns and types says nothing</h2>
-  <div class="card c-coral flat"><p class="small mb0">Pounds are numbers too. A contract must promise meaning, not only columns.</p></div>
-  <ul class="bullets small mt">
+  <div class="card c-coral flat"><p class="small mb0">Pounds are numbers too. A contract must promise more than its columns.</p></div>
+  <div class="mt"><ul class="bullets small">
     <li class="frag" data-frag="b"><b>Meaning:</b> code sets, units, plausible ranges.</li>
     <li class="frag" data-frag="b"><b>Quality:</b> rules every delivery must pass.</li>
     <li class="frag" data-frag="c"><b>Service:</b> how recent and how often.</li>
     <li class="frag" data-frag="c"><b>People:</b> the owner, the consumers, who approves a change.</li>
-  </ul>
+  </ul></div>
   <aside class="notes"><p>Start from the card. Ask: besides its columns, what else should a feed promise you? Write the answers up. Press 1: meaning and quality. Press 2: service and people.</p><p>Then the question of the session: with three producers, where do their differences live? Answer: in the contract, per producer, in clauses everyone can read.</p></aside>
 </section>
 

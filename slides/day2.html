@@ -48,8 +48,8 @@ labs/producer=H1/month=2025-12/part-0.parquet</code></pre>
   <div class="kicker">Inside a file</div>
   <h2>The query needs three columns. What does each file make you read?</h2>
   <div class="cols cols-2">
-    <div class="card c-coral flat"><h4>A row file (CSV)</h4><p class="small mb0 frag" data-frag="a">Every row, whole.</p></div>
-    <div class="card c-teal flat"><h4>A column file (<dfn>Parquet</dfn>)</h4><p class="small mb0 frag" data-frag="b">Three columns: each is stored apart, typed and compressed. Statistics per <dfn>row group</dfn>, a block of rows, let a reader skip blocks.</p></div>
+    <div class="card c-navy flat"><h4>A row file (CSV)</h4><p class="small mb0 frag" data-frag="a">Every row, whole.</p></div>
+    <div class="card c-navy flat"><h4>A column file (<dfn>Parquet</dfn>)</h4><p class="small mb0 frag" data-frag="b">Three columns: each is stored apart, typed and compressed. Statistics per <dfn>row group</dfn>, a block of rows, let a reader skip blocks.</p></div>
   </div>
   <p class="small mt frag" data-frag="c">Partitions add a third skip: whole files, by the values in the folder names.</p>
   <aside class="notes"><p>Ask the heading, for the CSV first. Press 1: every row. Press 2: three columns, and blocks that cannot match. Press 3: whole files. So there are three skips: columns (projection), blocks inside a file (statistics), files (partitions). The lab measures what they are worth on this lake.</p></aside>
@@ -62,11 +62,11 @@ labs/producer=H1/month=2025-12/part-0.parquet</code></pre>
   Parquet SCAN [.../producer=H1/month=2025-09/part-0.parquet, ... 2 other sources]
   PROJECT 4/8 COLUMNS
   SELECTION: (col("month") == "2025-09") &amp; (col("test_code") == "CREAT")</code></pre>
-  <ul class="bullets small mt-s">
+  <div class="mt-s"><ul class="bullets small">
     <li class="frag"><b>3 of 36 files</b> opened: the month filter ruled out the rest.</li>
     <li class="frag"><b>4 of 8 columns</b> read: the select and the filter need no more.</li>
     <li class="frag">Moving filters and column lists into the file scan is <dfn data-term="pushdown|pushed down">pushdown</dfn>.</li>
-  </ul>
+  </ul></div>
   <aside class="notes"><p>Ask the room to find in the plan how many of the 36 laboratory files it opens. Press 1: three, one per producer. Press 2: the columns. Press 3: the name.</p><p>From the course's run on the full lake with Polars 2.1, Lab 2.1 step 2. Show explain() live. A common surprise: the filter on test_code is applied while scanning, not after loading. DuckDB does the same with read_parquet(..., hive_partitioning = true): the stretch compares them.</p></aside>
 </section>
 
@@ -195,11 +195,11 @@ labs/producer=H1/month=2025-12/part-0.parquet</code></pre>
     <div class="arrow frag" data-frag="a">→</div>
     <div class="step c-navy frag" data-frag="a"><b>Curated table</b>by admission month: <code>admit_month=2025-12/</code> and <code>2026-01/</code></div>
   </div>
-  <ul class="bullets small mt">
+  <div class="mt"><ul class="bullets small">
     <li>Landing follows arrival: easy to load, replay and audit.</li>
     <li class="frag" data-frag="a">Curated follows the event, which the study filters on.</li>
     <li class="frag" data-frag="b">So one delivery can touch several partitions, some of them closed.</li>
-  </ul>
+  </ul></div>
   <aside class="notes"><p>The landing area is visible. Press 1: the curated table, filed by the other date. Press 2: what follows.</p><p>Streaming systems call the two dates event time and processing time. Keep the delivery day as a column in the curated table: later it tells you which delivery changed a figure.</p></aside>
 </section>
 
@@ -383,11 +383,11 @@ labs/producer=H1/month=2025-12/part-0.parquet</code></pre>
     <tr><td class="num">1000778</td><td>u</td><td>H3-RX-0200155</td><td>N02BE01</td><td class="num">58</td><td>00:46:00</td><td class="num">1 · 269</td></tr>
     <tr><td class="num">1001493</td><td>d</td><td>H3-RX-0200155</td><td></td><td class="num"></td><td>01:28:58</td><td class="num">1 · 502</td></tr>
   </table>
-  <ul class="bullets small mt-s">
+  <div class="mt-s"><ul class="bullets small">
     <li><b>lsn</b>, the <dfn data-term="log sequence number">log sequence number</dfn>: unique and increasing, in commit order.</li>
     <li><b>op</b>: c insert, u update, d delete; a delete carries no row.</li>
     <li class="frag">Dispensed, quantity corrected, then cancelled.</li>
-  </ul>
+  </ul></div>
   <aside class="notes"><p>Explain the two keys under the table, then ask the heading: the room reads the story from the rows. Press 1: the answer.</p><p>One line from the lab's stream, all on 7 January 2026. Debezium's events use the same operation letters and carry the source's log position (lsn for PostgreSQL). Its PostgreSQL connector follows a delete event with a tombstone, an event with an empty value, so that a compacted topic can drop the key. The lab keeps only the row after the change; real events can also carry the row before.</p></aside>
 </section>
 
