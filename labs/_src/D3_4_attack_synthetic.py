@@ -129,9 +129,9 @@ U.show(pl.DataFrame([{"generator": g, **v} for g, v in dcr.items()]))
 U.check(dcr["independent"]["patients"] < 0.55, "the baseline does not lean towards members")
 
 # %% [markdown]
-# Encounters: members' encounters and non-members' encounters differ in number, so compare like
-# with like. The table above uses all of each: read the encounter column as a ranking between
-# generators, not as a calibrated 0.5.
+# Encounters: members' encounters and non-members' encounters are almost equal in number (4,066
+# and 4,102). So read the encounter column like the patient column: about 0.5 means no lean
+# towards members.
 
 # %% [markdown]
 # ## 3 · Membership inference: the attack's AUC (7')

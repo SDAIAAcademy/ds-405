@@ -14,6 +14,8 @@ Pacing: one idea at a time, each term explained before it is used. No slide, che
 - Changed: the text of Labs 1.2, 1.3 and 2.3 no longer refers to other courses or to checks outside the course.
 - Fixed: `codes-differ` (day 1) said that a join on the raw code returns only H2's rows; 322 rows of H3 match too, and the study loses 59.6% of its rows, not two thirds.
 - Fixed: `hidden-change` (day 1) gives the creatinine factor as 88.4; `keyed-hash` (day 1) says that the missed pairs have two digits swapped; one wrong option of `check-linkage` (day 1) no longer contradicts the session.
+- Fixed: Lab 1.3 says, as `encodings-personal` (day 1) does, that only the producers share the project key; its text and `dice-threshold` (day 1) no longer take the planted look-alike pairs for the closest strangers.
+- Fixed: `bloom-encoding` (day 1) says that a swap of two neighbouring digits changes at most three bigrams; the text of Lab 3.4 says that the two encounter groups are almost equal in number.
 - Changed: one printed check message in Lab 2.2 no longer refers to another course.
 - Changed: two practice questions use plain words for terms taught later (`q-d2-written-not-found`, `q-d3-small-ward`).
 

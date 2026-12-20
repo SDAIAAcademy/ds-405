@@ -36,7 +36,7 @@
     </table>
     <div class="card c-teal flat frag"><h4>What the holdout does</h4><p class="small mb0">It tests whether a copy is useful (session 3). It is also the "never seen" group that every attack compares with (session 4).</p></div>
   </div>
-  <aside class="notes"><p>Read the split. Ask: 1,849 patients are set aside; what will we need them for? Press 1: two uses.</p><p>The tables are pseudonymised: study_id, no names. Patient columns: sex, birth year, region, nationality, diabetes, CKD, heart failure, prior admissions, site. Encounter columns: month, length of stay, ward, diagnosis group, number of medicines, creatinine, glucose, discharge, readmitted. The holdout is 30 percent of patients, drawn at random with seed 405.</p></aside>
+  <aside class="notes"><p>Read the split. Ask: 1,849 patients are set aside; what will we need them for? Press 1: two uses.</p><p>The tables are pseudonymised: study_id, no names. Patient columns: sex, birth year, region, nationality, diabetes, CKD, heart failure, prior admissions, site. Encounter columns: month, length of stay, ward, diagnosis group, number of medicines, creatinine, glucose, discharge, readmitted. The holdout is about 31 percent of patients (1,849 of 6,000), drawn at random with seed 405.</p></aside>
 </section>
 
 <section class="slide" id="synthetic-terms" data-label="Words" data-lo="LO3">
@@ -348,7 +348,7 @@
 
 <section class="slide" id="attack-results" data-label="Pass or fail" data-lo="LO3">
   <div class="kicker">Table by table</div>
-  <h2>The release board set its limits first. Which files pass?</h2>
+  <h2>The consortium's release board set its limits first. Which files pass?</h2>
   <p class="small">Limits: DCR share at most 0.55, membership AUC at most 0.60, on every table.</p>
   <table class="t small">
     <tr><th>Generator</th><th>Table</th><th class="num">DCR share</th><th class="num">Membership AUC</th><th>Passes</th></tr>
@@ -356,7 +356,7 @@
     <tr><td>Trees</td><td>patients / encounters</td><td class="num frag" data-frag="b">0.52 / 0.50</td><td class="num frag" data-frag="b">0.55 / 0.51</td><td class="frag" data-frag="b">yes</td></tr>
     <tr><td>Vendor</td><td>patients / encounters</td><td class="num frag" data-frag="c">0.69 / 0.72</td><td class="num frag" data-frag="c">0.90 / 1.00</td><td class="frag" data-frag="c">no</td></tr>
   </table>
-  <aside class="notes"><p>Read the limits. Ask for a prediction for each file, then press. Press 1: the baseline passes. Press 2: the trees pass, narrowly on patients. Press 3: the vendor fails on both tables.</p><p>The trees' patient table sits at 0.55 AUC: a small, measurable lean towards members, under the board's threshold. Say plainly that thresholds are a policy choice: the course's are illustrative, and they must be fixed before looking at results. The linked-history stretch gave 0.52 (independent), 0.53 (trees) and 1.00 (vendor).</p></aside>
+  <aside class="notes"><p>Say who the release board is: the group that approves every release of the consortium's data. Read the limits. Ask for a prediction for each file, then press. Press 1: the baseline passes. Press 2: the trees pass, narrowly on patients. Press 3: the vendor fails on both tables.</p><p>The trees' patient table sits at 0.55 AUC: a small, measurable lean towards members, under the board's threshold. Say plainly that thresholds are a policy choice: the course's are illustrative, and they must be fixed before looking at results. The linked-history stretch gave 0.52 (independent), 0.53 (trees) and 1.00 (vendor).</p></aside>
 </section>
 
 <section class="slide" id="vendor" data-label="Vendor file" data-lo="LO3">
@@ -414,7 +414,7 @@
     <div class="card c-coral frag"><h4>Utility against the analysis</h4><p class="small mb0">Train on synthetic, test on real, and compare the study's own estimate.</p></div>
     <div class="card c-purple frag"><h4>Privacy by attack</h4><p class="small mb0">Per table and linked, against a holdout, with thresholds set first.</p></div>
   </div>
-  <aside class="notes"><p>One press per card. The capstone's "synthetic data validation" criterion (25 points) is these three. Ask each participant which of the three requests R-A, R-B and R-C they lean towards.</p></aside>
+  <aside class="notes"><p>One press per card. The capstone's "synthetic data validation" criterion (25 points) is these three. Ask each participant which of the capstone's three requests, R-A, R-B and R-C in the capstone deck, they lean towards.</p></aside>
 </section>
 
 <section class="slide dark" id="next" data-label="Next">

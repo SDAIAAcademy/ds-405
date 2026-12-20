@@ -298,7 +298,7 @@ H1:
       <li class="frag" data-frag="b">The swap gives a completely different code: a hash knows "equal", never "almost equal".</li>
     </ul>
   </div>
-  <aside class="notes"><p>Read the recap. Ask for a guess. Press 1: 1,939. Ask: what happened to the other 14? Press 2: a typing error in every one, and why a hash cannot forgive them.</p><p>Step 1 of Lab 1.3 runs the exact key (HMAC-SHA-256 under a project key) and only reads the score: precision 1.000, recall 0.993. The rest of the session is about what an exact key cannot do, and how to do it without moving identifiers. SDAIA's guideline on anonymisation and pseudonymisation asks that the extra information needed to re-identify is kept apart: here that is the key and the encodings. The recap is all the room needs; depth on pseudonyms is in FN-106 and DS-309.</p></aside>
+  <aside class="notes"><p>Read the recap. Ask for a guess. Press 1: 1,939. Ask: what happened to the other 14? Press 2: a typing error in every one, and why a hash cannot forgive them.</p><p>Step 1 of Lab 1.3 runs the exact key (HMAC-SHA-256 under a project key) and only reads the score: precision 1.000, recall 0.993. The rest of the session is about what an exact key cannot do, and how to do it without moving identifiers. SDAIA's Personal Data Destruction, Anonymization and Pseudonymisation Guideline asks that the extra information needed to re-identify is kept apart: here that is the key and the encodings. The recap is all the room needs; depth on pseudonyms is in FN-106 and DS-309.</p></aside>
 </section>
 
 <section class="slide" id="separation" data-label="Separation" data-lo="LO1">
@@ -333,8 +333,8 @@ H1:
       <tr><td>Sex</td><td class="num">5</td></tr>
     </table>
   </div>
-  <p class="small mt-s frag" data-frag="d">Swap two digits and two or three bigrams of eleven change, so only a few bits change.</p>
-  <aside class="notes"><p>Press 1: the empty filter. Press 2: bigrams and their bits; do one identifier on the board. Press 3: all fields in one filter, with the weights. Then ask: two neighbouring digits are swapped; how many of the eleven bigrams change? Press 4: two or three.</p><p>The method is from Schnell, Bachteler and Reiher (2009). One filter per record for all fields is called a cryptographic long-term key or record-level filter. The identifier gets twice the bits of the other fields so that it dominates the similarity: two strangers with the same name, birth date and sex still differ in almost every identifier bigram. In the lab a median patient sets 362 of the 1,000 bits. The key makes the bit positions secret, but, as step 5 of Lab 1.3 shows, not the frequencies.</p></aside>
+  <p class="small mt-s frag" data-frag="d">Swap two neighbouring digits and at most three bigrams of eleven change, so only a few bits change.</p>
+  <aside class="notes"><p>Press 1: the empty filter. Press 2: bigrams and their bits; do one identifier on the board. Press 3: all fields in one filter, with the weights. Then ask: two neighbouring digits are swapped; how many of the eleven bigrams change? Press 4: at most three.</p><p>The method is from Schnell, Bachteler and Reiher (2009). One filter per record for all fields is called a cryptographic long-term key or record-level filter. The identifier gets twice the bits of the other fields so that it dominates the similarity: two strangers with the same name, birth date and sex still differ in almost every identifier bigram. In the lab a median patient sets 362 of the 1,000 bits. The key makes the bit positions secret, but, as step 5 of Lab 1.3 shows, not the frequencies.</p></aside>
 </section>
 
 <section class="slide" id="normalise-first" data-label="Same spelling" data-lo="LO1">
@@ -366,7 +366,7 @@ H1:
       <tr><td>1.00</td><td class="num">1.000</td><td class="num">0.993</td></tr>
     </table>
   </div>
-  <p class="small mt-s frag" data-frag="b">True pairs score 0.88 or more. Look-alike strangers stop at 0.80. 0.85 sits in the gap.</p>
+  <p class="small mt-s frag" data-frag="b">True pairs score 0.88 or more. The closest strangers stop at 0.80. 0.85 sits in the gap.</p>
   <aside class="notes"><p>Explain the Dice formula and the recap. Press 1: four thresholds. Let each table read what 0.75 and 1.00 cost. Ask: 0.85 makes no mistake here; what would you look at to know how safe it is? Press 2: the scores on each side of it.</p><p>Blocking: the producers send a keyed hash of the birth year beside each filter, and the linkage unit compares only filters in the same block: 395,737 comparisons instead of 38.4 million. Blocking on birth year assumes the year is typed correctly; a real linkage runs a second pass with another blocking key. On real data there is no clean gap: the threshold is chosen from a clerical review of a sample of pairs near it, and the expected false and missed links are reported to the study.</p></aside>
 </section>
 
@@ -379,7 +379,7 @@ H1:
     <tr class="hl"><td>Record-level Bloom filter, Dice ≥ 0.85</td><td class="num">1,953</td><td class="num">1.000</td><td class="num">1.000</td></tr>
   </table>
   <p class="small mt frag">A missed pair hides a readmission. A false pair merges two strangers' histories.</p>
-  <aside class="notes"><p>Read the two rows, of 1,953 true pairs. Ask: what does a missed pair do to the study, and what does a false one do? Press 1: both. Which is worse depends on the study; that is why both numbers are reported.</p><p>From the course's run of Lab 1.3 on the committed extracts. The 40 planted look-alike pairs share name, birth date and sex; a key built on those fields alone would link them, which is why the identifier carries most of the bits. The truth file exists only because the data is synthetic; in practice a clerical review of a sample estimates precision, and recall is estimated from pairs known to be linked by another route.</p></aside>
+  <aside class="notes"><p>Read the two rows, of 1,953 true pairs. Ask: what does a missed pair do to the study, and what does a false one do? Press 1: both. Which is worse depends on the study; that is why both numbers are reported.</p><p>From the course's run of Lab 1.3 on the committed extracts. The planted look-alike pairs (40, of which 29 are in this quarter's extracts) share name, birth date and sex; a key built on those fields alone would link them, which is why the identifier carries most of the bits. The truth file exists only because the data is synthetic; in practice a clerical review of a sample estimates precision, and recall is estimated from pairs known to be linked by another route.</p></aside>
 </section>
 
 <section class="slide" id="link-ids" data-label="Link ids" data-lo="LO1">
@@ -431,9 +431,9 @@ H1:
   <div class="kicker">Checkpoint</div>
   <h2>Which threshold do you run?</h2>
   <div class="quiz" data-type="single" data-lo="LO1">
-    <p class="lead">On a new quarter, true pairs score at least 0.86 and look-alike strangers at most 0.82. Which Dice threshold do you set?</p>
+    <p class="lead">On a new quarter, true pairs score at least 0.86 and strangers at most 0.82. Which Dice threshold do you set?</p>
     <div class="opts">
-      <div class="opt" data-why="Keeps every true pair but also links the look-alike strangers above 0.75">0.75, so that no true pair is missed</div>
+      <div class="opt" data-why="Keeps every true pair but also links the strangers above 0.75">0.75, so that no true pair is missed</div>
       <div class="opt" data-why="Falls back to exact matching and loses every pair with a typing error">1.00, so that only identical filters link</div>
       <div class="opt" data-ok>0.84, between the highest stranger and the lowest true pair</div>
       <div class="opt" data-why="Stops at last quarter's strangers, while this quarter's score up to 0.82">0.80, the highest score of a stranger last quarter</div>

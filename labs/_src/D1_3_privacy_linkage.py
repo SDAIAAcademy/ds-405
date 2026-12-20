@@ -88,8 +88,9 @@ TRUE_PAIRS = {tuple(sorted((a["local_id"], b["local_id"])))
               for rs in by_person.values() for a, b in itertools.combinations(rs, 2) if a["producer"] != b["producer"]}
 print(IDS.group_by("producer").len().sort("producer"), len(TRUE_PAIRS), "true cross-producer pairs")
 
-# A demonstration key for the synthetic case. A real key is generated per project, kept by the
-# linkage unit and the producers, and never written in a notebook.
+# A demonstration key for the synthetic case. A real key is generated per project, shared
+# by the producers only, never given to the linkage unit or the analysts, and never written in a
+# notebook.
 PROJECT_KEY = bytes.fromhex("5ea1ed0f" * 8)
 
 
@@ -253,7 +254,7 @@ print("Dice of true pairs, lowest:", round(truth_d["dice"].min(), 3),
 # %%
 try:
     # BEGIN SOLUTION
-    THRESHOLD = 0.85  # true pairs start at about 0.88 and look-alike strangers stop below 0.80: 0.85 sits in the gap
+    THRESHOLD = 0.85  # true pairs start at about 0.88 and the closest strangers stop below 0.80: 0.85 sits in the gap
     # END SOLUTION
 except NotImplementedError:
     THRESHOLD = 0.85
@@ -265,9 +266,9 @@ U.check(match_table["recall"][1] > match_table["recall"][0], "approximate matchi
 U.check(match_table["precision"][1] >= 0.99, "and links (almost) no strangers")
 
 # %% [markdown]
-# 🔍 The 40 look-alike pairs share name, birth date and sex. Their identifiers differ in almost
-# every bigram, so their Dice stays near 0.78. That is why the identifier gets twice the bits of
-# the other fields.
+# 🔍 The planted look-alike pairs share name, birth date and sex. Their identifiers differ in
+# almost every bigram, so their Dice stays below 0.77; the closest strangers of all reach 0.80.
+# That is why the identifier gets twice the bits of the other fields.
 
 # %% [markdown]
 # ## 4 · Return link identifiers, not encodings (4')

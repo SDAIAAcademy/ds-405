@@ -143,7 +143,7 @@ labs/producer=H1/month=2025-12/part-0.parquet</code></pre>
     <div class="card c-amber frag"><h4>5 January</h4><p class="small mb0">H3 sends 700 November encounters, up to 65 days late.</p></div>
     <div class="card c-purple frag"><h4>6 January</h4><p class="small mb0">H2 corrects the discharge dates of 170 December encounters.</p></div>
   </div>
-  <p class="small mt frag">December was released on 2 January. How do you change only the right rows of 1.2 million?</p>
+  <p class="small mt frag">December was released on 2 January. How do you update only the right months in 1.2 million rows?</p>
   <aside class="notes"><p>Presses 1 and 2: the next two deliveries. Press 3: the question of the session; leave it open.</p><p>All three are planted in data/lake/landing/encounters, one folder per delivery day. Each day also brings about 3,300 on-time January rows. Late rows are normal in health data: coding finishes after discharge, and a hospital group catches up after a system change. This is not a delivery that arrives late: the delivery is on time, and some of its rows belong to closed months.</p></aside>
 </section>
 
@@ -179,8 +179,8 @@ labs/producer=H1/month=2025-12/part-0.parquet</code></pre>
   <div class="cols cols-2">
     <div class="stat center frag" data-frag="a"><div class="big">373 files</div><div class="lbl">thirteen months by admission day, about 3,300 rows each</div></div>
     <ul class="bullets small">
-      <li class="frag" data-frag="b">All months took 0.9 s by day, 0.5 s by month.</li>
-      <li class="frag" data-frag="b">Every file has a fixed cost: list it, open it, read its footer.</li>
+      <li class="frag" data-frag="b">Reading all months took 0.9 s by day, 0.5 s by month.</li>
+      <li class="frag" data-frag="b">Every file has a fixed cost: listing, opening, reading its footer.</li>
       <li class="frag" data-frag="c">Choose the coarsest partition that still prunes the common filters.</li>
     </ul>
   </div>
