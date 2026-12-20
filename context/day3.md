@@ -1,7 +1,7 @@
 ---
 course: "Data Preparation at Scale: Contracts, Synthetic Data and Privacy"
 code: "DS-405"
-version: "2027.3.0"
+version: "2027.4.0"
 deck: "day3"
 day: 3
 language: "en"
@@ -55,9 +55,11 @@ Data Science Track · 4 teaching days + capstone day · 4 sessions · 4 labs · 
 
 Course map: Day 3 of 4, session 1 of 4
 
-#### [day3#study-tables] Two related tables, split before anyone generates anything
+#### [day3#study-tables] Two related tables, split before anyone copies anything
 
 *The data today*
+
+A holdout is a set of real patients kept apart from the start. The copies are made from the training patients only.
 
 | Table | Train | Holdout |
 | --- | --- | --- |
@@ -65,57 +67,63 @@ Course map: Day 3 of 4, session 1 of 4
 | encounters (one row per stay) | 9,156 | 4,102 |
 | readmitted within 30 days | about 15% of stays |  |
 
-- **Why a holdout.** Generators see only the training patients. The holdout scores utility (Lab 3.3) and is the "never seen" group every attack compares with (Lab 3.4).
+- **What the holdout does.** It tests whether a copy is useful (session 3). It is also the "never seen" group that every attack compares with (session 4).
 
 #### [day3#synthetic-terms] Synthetic data: new records drawn from a model of the real ones
 
 *Words for today*
 
+- **Generator.** The model that learns the distributions and draws the new records.
 - **Fully synthetic.** Every record is generated. No row belongs to a real person, but the model learnt from real people.
 - **Partially synthetic.** Real records with some columns replaced by generated values. Closer to the truth, and closer to the people.
-- **Generator.** The model that learns the distributions and draws the new records. It can memorise, so its output is tested by attack.
 
-#### [day3#what-synthetic-is-for] A model of the data, sampled: good at patterns, bad at individuals
+A generator can memorise real people, so its output is tested by attack.
 
-*Synthetic data*
+#### [day3#what-synthetic-is-for] What would you use a synthetic copy for, and what not?
 
-- **Good for.**
+*Synthetic data at work*
+
+- **Good for patterns.**
   - Developing and testing code before access to real data
   - Teaching and data challenges
   - Patterns the generator was built to keep
-- **Not for.**
+- **Not for individuals.**
   - Exact counts, especially small ones
   - Rare groups, outliers, a named patient
   - Relationships the generator did not model
 
 > **And not automatically private.** Privacy is a property to measure by attack, not a property of the word.
 
-#### [day3#three-options] Three ways to answer a request, each with its own residual risk
+#### [day3#three-options] Three ways to answer a request for data
 
 *The choice*
+
+Residual risk is the risk that remains after the protection.
 
 | Option | The requester gets | Residual risk |
 | --- | --- | --- |
 | **Synthetic file** | rows drawn from a model of the data | leaks if the generator memorises; analysis biased where it loses relations |
 | **De-identified extract** | real rows, identifiers removed, minimum columns | still personal data; unique records can be found |
-| **Query service** | answers to approved queries, never rows | outputs can disclose (small cells, differencing); needs people to review |
+| **Query service** | answers to approved queries, never rows | small counts and subtraction can disclose; needs people to review |
 
-#### [day3#rare-cells] Small cells are off by more than their own size
+#### [day3#rare-cells] How far off is a synthetic count?
 
-*Lab 3.1 · step 2*
+*Counting in a synthetic file*
 
-| Real count of the cell (region × diagnosis × CKD) | Cells | Mean relative error | Lost | Invented |
+| Encounters in the real cell | Cells | Mean relative error | Lost | Invented |
 | --- | --- | --- | --- | --- |
-| 0 | 2 |  | 0 | 2 |
-| 1 to 9 | 14 | 153% | 2 | 0 |
-| 10 to 49 | 45 | 31% | 0 | 0 |
 | 50 and more | 48 | 10% | 0 | 0 |
+| 10 to 49 | 45 | 31% | 0 | 0 |
+| 1 to 9 | 14 | 153% | 2 | 0 |
+| 0 | 2 |  | 0 | 2 |
 
-Encounters per cell, real training data against the reference conditional-tree file.
+A cell is one region, diagnosis group and chronic kidney disease (CKD), yes or no. Real training data against the course's reference synthetic file.
 
-#### [day3#unique-records] A third of patients are unique on five ordinary attributes
+Small cells are off by more than their own size.
 
-*Lab 3.1 · step 3*
+#### [day3#unique-records] The names are removed. How many patients are still the only match?
+
+*The extract*
 
 | An acquaintance knows | Patients unique |
 | --- | --- |
@@ -124,9 +132,11 @@ Encounters per cell, real training data against the reference conditional-tree f
 | + nationality | 11.5% |
 | + hospital group | 35.1% |
 
-#### [day3#four-requests] The course's decisions, for you to challenge
+Columns that identify nobody alone and somebody together are quasi-identifiers.
 
-*Lab 3.1 · step 4*
+#### [day3#four-requests] Four requests: the course's decisions, for you to challenge
+
+*Which option, and why*
 
 | Request | Option | Because |
 | --- | --- | --- |
@@ -172,27 +182,29 @@ For four data requests, decide between synthetic data, a de-identified extract a
 
 Course map: Day 3 of 4, session 2 of 4
 
-#### [day3#relation-lost] Generate the tables separately and the relation is gone
+#### [day3#relation-lost] Give each synthetic stay to a random synthetic patient. What changes?
 
-*Lab 3.2 · step 1*
+*Two tables, generated apart*
 
-| Encounters per patient | No heart failure | Heart failure |
+| Encounters per patient | No heart failure | Heart failure (HF) |
 | --- | --- | --- |
 | Real | 2.14 | 3.06 |
-| Random parent for each stay | 2.21 | 2.10 |
+| Random patient for each stay | 2.21 | 2.10 |
 
 - **And.** 480 synthetic patients with no stay at all, where every real patient has at least one.
 
-#### [day3#two-generators] A floor, and one that conditions each column on the ones before it
+Every stay still points to a patient that exists: referential integrity holds. The relation is gone all the same.
 
-*Two generators*
+#### [day3#two-generators] Two generators: a floor and a contender
 
-- **Independent baseline.** Every column drawn from its own distribution. Perfect marginals, no relationships. The floor any generator must beat.
-- **Conditional trees.** Column by column: a tree fitted on the columns before it, a value copied from a random real row of the same leaf (at least 25 rows). The CART method of synthpop.
+*What the lab compares*
+
+- **Independent baseline.** Every column drawn from its own distribution, its marginal. Perfect columns, no relationships: the floor any generator must beat.
+- **Conditional trees.** Column by column: a tree fitted on the columns before it, a value copied from a random real row of the same leaf (at least 25 rows). The method of the synthpop package.
 
 Both run on a laptop CPU in seconds. SDV's HMASynthesizer is the stretch, in Colab.
 
-#### [day3#parent-then-children] Draw the parent, then how many children, then each child given its parent
+#### [day3#parent-then-children] In what order would you draw a patient and the stays?
 
 *Two tables, one generator*
 
@@ -202,9 +214,9 @@ Both run on a laptop CPU in seconds. SDV's HMASynthesizer is the stretch, in Col
 
 The identifiers are new numbers. The links between them carry the relation.
 
-#### [day3#tree-draw] Drawing one column
+#### [day3#tree-draw] Drawing one column, value by value
 
-*Lab 3.2 · step 3*
+*Inside the tree*
 
 1. **1 · Fit** a tree: this column from the columns before it, on real rows
 2. **2 · Drop** each synthetic row into the tree: which leaf?
@@ -212,9 +224,9 @@ The identifiers are new numbers. The links between them carry the relation.
 
 > **Takeaway.** The leaf size is the dial: small leaves keep relations and copy people; large leaves blur both.
 
-#### [day3#what-each-kept] The trees keep what the study needs; the baseline keeps columns
+#### [day3#what-each-kept] What did each generator keep?
 
-*Lab 3.2 · step 5*
+*The study's relations*
 
 |  | Stays per HF patient | Readmission, HF ÷ not | Repeat ÷ first stay | Corr. CKD, creatinine |
 | --- | --- | --- | --- | --- |
@@ -222,7 +234,9 @@ The identifiers are new numbers. The links between them carry the relation.
 | Independent | 2.28 | 1.16 | 0.98 | 0.00 |
 | Conditional trees | 2.95 | 1.91 | 1.54 | 0.77 |
 
-No orphan encounters and every patient's stays numbered 1..n, in both files.
+In both files every stay has a patient, and each patient's stays are numbered 1 to n.
+
+The baseline keeps columns; the trees keep what the study needs, a little weaker.
 
 #### [day3#check-relation] Where the child count goes
 
@@ -262,33 +276,41 @@ Fit two generators to the patient and encounter tables, an independent baseline 
 
 Course map: Day 3 of 4, session 3 of 4
 
-#### [day3#utility-ladder] Utility evidence, from weakest to strongest
+#### [day3#utility-ladder] Three levels of evidence, from weakest to strongest
 
-*Three levels of evidence*
+*Is the copy any good?*
+
+Fidelity: how alike the data look. Utility: whether the analysis gives the same answer.
 
 | Level | Measure | Blind to |
 | --- | --- | --- |
 | 1 · Column by column | distance between marginal distributions | every relation |
 | 2 · Pairs of columns | gap between correlation matrices | the analysis |
-| 3 · The analysis itself | train on synthetic, test on a real holdout; the study's estimate | little that matters to this requester |
+| 3 · The analysis itself | a model trained on the copy, tested on real patients; the study's estimate | little that matters to this requester |
 
 Report all three. Decide on the third.
 
-#### [day3#fidelity-vs-fitness] Fidelity scores say the baseline is nearly perfect
+#### [day3#fidelity-vs-fitness] How alike do the copies look?
 
-*Lab 3.3 · step 1*
+*Levels 1 and 2, measured*
 
 |  | Mean marginal distance | Correlation gap |
 | --- | --- | --- |
 | Independent | 0.015 | 0.064 |
 | Conditional trees | 0.010 | 0.013 |
-| Vendor | 0.000 | 0.000 |
+| Vendor: a file bought as "synthetic" | 0.000 | 0.000 |
 
-Kolmogorov-Smirnov for numbers, total variation distance for categories; 0 is identical. Fidelity asks how alike the columns look, not whether the analysis gives the same answer.
+0 is identical. Kolmogorov-Smirnov distance for numbers, total variation distance for categories.
 
-#### [day3#tstr] Train on synthetic, test on the real holdout
+On columns alone the baseline looks nearly perfect. Looking alike is not yet giving the same answer.
 
-*Lab 3.3 · steps 2 and 3*
+#### [day3#tstr] Does the readmission model still work?
+
+*Level 3: the study's model*
+
+Train on synthetic, test on real (TSTR): fit on the copy, score on the real holdout. Real to real (TRTR) is the ceiling.
+
+> **Recap.** AUC: how well a model ranks patients by risk. 0.5 is guessing, 1.0 is perfect.
 
 | Model trained on | AUC on the real holdout | Gap to real |
 | --- | --- | --- |
@@ -297,13 +319,15 @@ Kolmogorov-Smirnov for numbers, total variation distance for categories; 0 is id
 | Conditional trees | 0.705 | 0.001 |
 | Vendor | 0.706 | 0.000 |
 
-AUC is the area under the curve of true against false alarms: 0.5 is guessing, 1.0 is perfect. The gap to real is the price of training on synthetic data, for this model.
+The gap is the price of training on synthetic data, for this model.
 
-#### [day3#study-estimate] The study's own number: does heart failure double the risk?
+#### [day3#study-estimate] Does heart failure still double the risk?
 
-*Lab 3.3 · step 4*
+*Level 3: the study's number*
 
-| Data | Risk ratio, HF vs not | 95% interval |
+The risk ratio: the readmission rate with heart failure, divided by the rate without.
+
+| Data | Risk ratio | 95% interval |
 | --- | --- | --- |
 | Real | 2.07 | 1.84 to 2.33 |
 | Independent | 1.16 | 0.96 to 1.41 |
@@ -363,23 +387,25 @@ Course map: Day 3 of 4, session 4 of 4
 
 *Privacy by attack*
 
-- **Distance to closest record (DCR).** For each synthetic record: is the nearest real record a member (training) or a non-member (holdout)? No copying: about 0.5.
-- **Membership inference.** For each real record: score "was in training" by its distance to the nearest synthetic record. AUC 0.5 is guessing, 1.0 is certainty.
+Members: 1,849 training patients drawn at random, as many as the holdout has. Non-members: the holdout.
 
-Members are a random 1,849 of the training patients, as many as the holdout.
+- **Distance to closest record (DCR).** For each synthetic record: is the nearest real record a member? No copying: about half the time, 0.5.
+- **Membership inference.** For each real record: guess "was in training" from its distance to the nearest synthetic record. AUC 0.5 is guessing, 1.0 is certainty.
 
-#### [day3#twins] Exact twins prove little; the difference from the holdout does
+#### [day3#twins] 27% of members have an exact twin. Is that a leak?
 
-*Lab 3.4 · step 1*
+*The first number*
 
 - **27%** of members have an exact twin in the trees' patient table
 - **21%** of non-members, never seen by the generator, have one too
 
-So never count matches alone: compare members with non-members.
+Never count matches alone: compare members with non-members.
 
-#### [day3#attack-results] Per table: the trees pass narrowly, the vendor fails outright
+#### [day3#attack-results] The consortium's release board set its limits first. Which files pass?
 
-*Lab 3.4 · steps 2 to 5*
+*Table by table*
+
+Limits: DCR share at most 0.55, membership AUC at most 0.60, on every table.
 
 | Generator | Table | DCR share | Membership AUC | Passes |
 | --- | --- | --- | --- | --- |
@@ -387,28 +413,26 @@ So never count matches alone: compare members with non-members.
 | Trees | patients / encounters | 0.52 / 0.50 | 0.55 / 0.51 | yes |
 | Vendor | patients / encounters | 0.69 / 0.72 | 0.90 / 1.00 | no |
 
-Thresholds set by the release board before the results: DCR share ≤ 0.55, AUC ≤ 0.60.
+#### [day3#vendor] How did the vendor make this file?
 
-#### [day3#vendor] "Fully synthetic, privacy-safe": 90% of real stays are still there
-
-*Lab 3.4 · step 4*
-
-- New identifiers `V000001`…
-- 1% noise on creatinine and glucose
-- Everything else: the real rows
+*The label said "fully synthetic, privacy-safe"*
 
 - **Measured.** 90% of real training encounters have a vendor record within 0.05 in scaled distance. Membership AUC on encounters: 1.00.
 
+- The real rows
+- New identifiers `V000001`…
+- 1% noise on creatinine and glucose
+
 > **"Synthetic" names a process, not a property.** Ask for the method, the holdout and the attack results per table, or run them yourself.
 
-#### [day3#two-promises] Measured attacks or a privacy budget: two different promises
+#### [day3#two-promises] Measured attacks and a formal guarantee are different promises
 
-*A formal guarantee*
+*What can you promise a patient?*
 
 - **Measured attacks (today).** These attacks failed on this file. A stronger attacker, or a rare patient, may still succeed.
-- **A generator trained with differential privacy.** A bound, ε, on what any one patient can change, whatever the attack. Rare cells and relations lose accuracy first.
+- **A generator trained with differential privacy.** Noise added by rule sets a limit, ε (epsilon), on what any one patient can change, whatever the attack. Rare cells and relations lose accuracy first.
 
-A synthetic release from such a generator spends budget like any other release. Tomorrow's ledger counts it.
+Day 4 session 2 works with this limit.
 
 #### [day3#check-attack] Reading an attack
 
@@ -448,4 +472,4 @@ Run distance-to-closest-record and membership-inference tests on each synthetic 
 
 *Next*
 
-Encounter sequences, monthly statistics under one budget, a rate pooled without pooling records, and the release decision for the university.
+How much a history of stays gives away, monthly statistics that protect every patient, a rate pooled without pooling records, and the release decision for the university.

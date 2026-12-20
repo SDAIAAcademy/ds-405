@@ -2,9 +2,9 @@
   "v": 1,
   "engine": "1.1.1",
   "build": {
-    "at": "2026-12-15T13:21:59Z",
-    "version": "2027.3.0",
-    "commit": "4e164d8"
+    "at": "2026-12-20T01:57:55Z",
+    "version": "2027.4.0",
+    "commit": "68312fb"
   },
   "lang": "en",
   "dir": "ltr",
@@ -29,8 +29,17 @@
     },
     {
       "deck": "day1",
-      "id": "s1",
+      "id": "course-map",
       "n": 3,
+      "session": 0,
+      "title": "The course at a glance",
+      "text": "Data Preparation at Scale: Contracts, Synthetic Data and Privacy The course at a glance Day 1 You are here Contract the producers Preparation breaks where producers disagree Lab 1.1 One contract, three producers Lab 1.2 Privacy-preserving linkage across producers Lab 1.3 Versions and breaking changes Lab 1.4 Day 2 Prepare at scale Columnar files and lazy execution Lab 2.1 Partitions, late data and backfills Lab 2.2 Change data capture at scale Lab 2.3 Gates and lineage at scale Lab 2.4 Day 3 Synthesise and attack When synthetic data fits Lab 3.1 Generating related tables Lab 3.2 Utility is measured against the analysis Lab 3.3 Privacy is measured by attack Lab 3.4 Day 4 Protect and decide Disclosure risk in longitudinal records Lab 4.1 Privacy budgets over many releases Lab 4.2 Analysis without pooling records Lab 4.3 The release decision Lab 4.4 Capstone A release package and its defence",
+      "href": "../slides/day1.html#course-map"
+    },
+    {
+      "deck": "day1",
+      "id": "s1",
+      "n": 4,
       "session": 1,
       "title": "Preparation breaks where producers disagree",
       "text": "Session 1 Preparation breaks where producers disagree Profile several extracts of the same entity side by side Classify each disagreement as schema, code, unit or identifier Write a disagreement register that a contract can resolve 01 Day 1 Contract the producers You are here Day 2 Prepare at scale Day 3 Synthesise and attack Day 4 Protect and decide Capstone",
@@ -39,70 +48,79 @@
     {
       "deck": "day1",
       "id": "consortium-case",
-      "n": 4,
+      "n": 5,
       "session": 1,
-      "title": "A health data consortium pools three hospital groups for one readmission study",
-      "text": "The case this week A health data consortium pools three hospital groups for one readmission study Hospital group H1 3,252 encounters this quarter. Its data engineer runs the extract. Hospital group H2 3,850 rows. Its data engineer runs the extract. Hospital group H3 3,216 rows. Its data engineer runs the extract. The consumer: the epidemiologist's 30-day readmission study, and next month a university partner. Your role: the consortium's data preparation and privacy engineer.",
+      "title": "Three hospital groups send their stays to one study",
+      "text": "The case this week Three hospital groups send their stays to one study Hospital group H1 3,252 encounters this quarter Hospital group H2 3,850 encounters Hospital group H3 3,216 encounters An encounter is one hospital stay. At each group a data engineer runs the extract. The study: an epidemiologist counts readmissions, patients back in hospital within 30 days of leaving. Next month a university partner wants a copy. Your role: the data preparation and privacy engineer of the health data consortium that joins the three.",
       "href": "../slides/day1.html#consortium-case"
     },
     {
       "deck": "day1",
-      "id": "duties",
-      "n": 5,
+      "id": "course-assumes",
+      "n": 6,
       "session": 1,
-      "title": "Producers promise; the consumer states what it needs",
-      "text": "Who owes what Producers promise; the consumer states what it needs The producer owes The agreed columns, codes and units; deliveries on time; notice before a change; an answer when a delivery fails a rule. The consumer owes A written statement of what the analysis needs; the rules it will apply; no silent \"fixes\" of a producer's data downstream. What goes wrong. Each consumer quietly repairs each producer in its own code. Three studies, three different repairs, and nobody tells the producer.",
+      "title": "Four ideas this course builds on",
+      "text": "Before we start Four ideas this course builds on A data contract is a written agreement on a feed: its columns, its rules and who answers for it. Profiling means counting and summarising a column before you use it. A gate is a check that stops data which breaks a rule. A pseudonym stands in for an identifier. The record is still personal data. More depth: DS-311 for contracts and gates, DS-309 for pseudonyms.",
+      "href": "../slides/day1.html#course-assumes"
+    },
+    {
+      "deck": "day1",
+      "id": "duties",
+      "n": 7,
+      "session": 1,
+      "title": "What do the two sides of a feed owe each other?",
+      "text": "Who owes what What do the two sides of a feed owe each other? The producer, who sends the data The agreed columns, codes and units; deliveries on time; notice before a change; an answer when a delivery fails a rule. The consumer, who uses it A written statement of what the analysis needs; the rules it will apply; no silent \"fixes\" of a producer's data downstream. What goes wrong. Each consumer quietly repairs each producer in its own code. Three studies, three different repairs, and nobody tells the producer.",
       "href": "../slides/day1.html#duties"
     },
     {
       "deck": "day1",
       "id": "four-kinds",
-      "n": 6,
+      "n": 8,
       "session": 1,
       "title": "Four kinds of disagreement, each fixed in a different place",
-      "text": "Where producers disagree Four kinds of disagreement, each fixed in a different place Kind In the consortium Fixed by Schema : names, formats AdmissionDate as dd/mm/yyyy at H3 a column map and a parse rule Codes : the same idea, other values sex as M/F, Male/Female, 1/2 a code map the producer confirms Units : the same number, other scale weight in pounds at H1 a unit factor in the contract Identifiers : the same person, other spelling SA- prefix, spaces, Arabic-Indic digits normalisation before linkage (session 3)",
+      "text": "Where producers disagree Four kinds of disagreement, each fixed in a different place Kind In the consortium Fixed by Schema : names, formats AdmissionDate as dd/mm/yyyy at H3 a column map and a parse rule Codes : the same idea, other values sex as M/F, Male/Female, 1/2 a code map the producer confirms Units : the same number, other scale weight in pounds at H1 a unit factor in the contract Identifiers : the same person, other spelling SA- prefix, spaces, Arabic-Indic digits one spelling rule, before patients are matched Units and codes are the dangerous ones: they pass every type check.",
       "href": "../slides/day1.html#four-kinds"
     },
     {
       "deck": "day1",
       "id": "profile-first",
-      "n": 7,
+      "n": 9,
       "session": 1,
-      "title": "Read every column as text before you trust a type",
-      "text": "Lab 1.1 · step 1 Read every column as text before you trust a type raw = {p: U.load(f) for p, f in FILES.items()} # U.load reads CSV with infer_schema=False: # every column is a string until you decide H1's enc_id is 0000001: read as a number, it becomes 1. H3's 01/10/2025 is 1 October; a guessing reader may say 10 January. Profiling on text shows what is there, not what a reader assumed.",
+      "title": "The CSV reader offers to guess the types. Do you let it?",
+      "text": "Reading a file The CSV reader offers to guess the types. Do you let it? H1's first enc_id is 0000001. Read as a number, it becomes 1. H3 writes an admission as 01/10/2025. It is 1 October; a guessing reader may say 10 January. Read every column as text first: you see what is there, not what a reader assumed. raw = {p: U.load(f) for p, f in FILES.items()} # U.load reads CSV with infer_schema=False: # every column is a string until you decide",
       "href": "../slides/day1.html#profile-first"
     },
     {
       "deck": "day1",
       "id": "units-in-distribution",
-      "n": 8,
+      "n": 10,
       "session": 1,
-      "title": "A unit difference hides in the distribution, not in the type",
-      "text": "Lab 1.1 · step 4 A unit difference hides in the distribution, not in the type Median at H1 H2 H3 Weight column 171.7 78.3 78.1 Creatinine column 89.7 89.9 1.00 H1: pounds. 171.7 / 78.3 is 2.2, the kg-to-lb factor. H3: mg/dL. 89.9 / 1.00 is about 90, close to 88.4, the mg/dL-to-µmol/L factor.",
+      "title": "Two columns of numbers, three producers",
+      "text": "Weight and creatinine Two columns of numbers, three producers Median at H1 H2 H3 Weight column 171.7 78.3 78.1 Creatinine column 89.7 89.9 1.00 H1: pounds. 171.7 / 78.3 is 2.2, the kg-to-lb factor. H3: mg/dL. 89.9 / 1.00 is about 90, close to 88.4, the mg/dL-to-µmol/L factor. A unit difference shows in the distribution, never in the type.",
       "href": "../slides/day1.html#units-in-distribution"
     },
     {
       "deck": "day1",
       "id": "codes-differ",
-      "n": 9,
+      "n": 11,
       "session": 1,
-      "title": "Compare the shape of codes, not only their values",
-      "text": "Lab 1.1 · step 3 Compare the shape of codes, not only their values H2 I50.9: shape A99.9 H3 I509: the dot is gone H1 i50.9: lower case A join of diagnosis codes across the three returns H2's rows only. Nothing errors; the study shrinks by two thirds.",
+      "title": "One diagnosis code, written three ways",
+      "text": "The same diagnosis One diagnosis code, written three ways H2 I50.9, as in ICD-10 H3 I509: the dot is gone H1 i50.9: lower case ICD-10 is the international list of diagnosis codes. A join on the raw code returns H2's rows and a few of H3's. Nothing errors; the study loses six rows in ten. Compare the shape of codes, not only their values: every letter as A, every digit as 9, so I50.9 is A99.9.",
       "href": "../slides/day1.html#codes-differ"
     },
     {
       "deck": "day1",
       "id": "register",
-      "n": 10,
+      "n": 12,
       "session": 1,
-      "title": "The disagreement register is the contract's to-do list",
-      "text": "Lab 1.1 · step 5 The disagreement register is the contract's to-do list 18 disagreements in the reference register Kind Rows code 6 format 6 schema, identifier, unit 2 each Each row: field, producer, kind, what you saw, the fix. Rows marked \"confirm\" go to the producer before the contract is signed.",
+      "title": "A disagreement register lists every difference and its fix: the contract's to-do list",
+      "text": "Write it all down A disagreement register lists every difference and its fix: the contract's to-do list Each row: field, producer, kind, what you saw, the fix. Rows marked \"confirm\" go to the producer before the contract is signed. 18 disagreements in the reference register Kind Rows code 6 format 6 schema, identifier, unit 2 each",
       "href": "../slides/day1.html#register"
     },
     {
       "deck": "day1",
       "id": "check-units",
-      "n": 11,
+      "n": 13,
       "session": 1,
       "title": "A check that passes",
       "text": "Checkpoint A check that passes All three producers' weight columns pass \"a number between 1 and 500\". What do you do before pooling them? Pool them: the rule passed for every producer Divide H1's values by 2.2 in the study notebook Compare the distributions by producer and confirm the unit with each producer Drop weight from the study",
@@ -111,7 +129,7 @@
     {
       "deck": "day1",
       "id": "lab-1-1",
-      "n": 12,
+      "n": 14,
       "session": 1,
       "title": "Profile three producers",
       "text": "Lab 1.1 · 25 min Profile three producers Profile the encounter extracts of hospital groups H1, H2 and H3 side by side and write a register of where schema, codes, units and identifiers disagree. Open in Colab Load the three extracts and compare their columns 5 min Match columns to the study's fields 5 min Compare code sets: sex, diagnosis, disposition 6 min Find the unit differences from the distributions 5 min Write the disagreement register 4 min ✱ Stretch: Find the identifier formats that would break a join",
@@ -120,7 +138,7 @@
     {
       "deck": "day1",
       "id": "s2",
-      "n": 13,
+      "n": 15,
       "session": 2,
       "title": "One contract, three producers",
       "text": "Session 2 One contract, three producers Write a data contract in ODCS v3.2.0 for an entity with several producers Express code maps and unit conversions as contract clauses Run the contract against every producer and read which clause failed 02 Day 1 Contract the producers You are here Day 2 Prepare at scale Day 3 Synthesise and attack Day 4 Protect and decide Capstone",
@@ -129,70 +147,70 @@
     {
       "deck": "day1",
       "id": "contract-promises",
-      "n": 14,
+      "n": 16,
       "session": 2,
-      "title": "A contract promises meaning, not only columns",
-      "text": "A contract A contract promises meaning, not only columns Schema: names, types, required fields, keys. Meaning: code sets, units, plausible ranges. Quality: rules every delivery must pass. Service: freshness and frequency. People: the owner, the consumers, who approves a change. The test If H1 sent pounds tomorrow, would the contract say it was wrong? A list of typed columns would not.",
+      "title": "H1 sends pounds, and a contract of columns and types says nothing",
+      "text": "What a contract must say H1 sends pounds, and a contract of columns and types says nothing The schema, the names, types, required fields and keys, is only a start: pounds pass all of it. Meaning: code sets, units, plausible ranges. Quality: rules every delivery must pass. Service: how recent and how often. People: the owner, the consumers, who approves a change.",
       "href": "../slides/day1.html#contract-promises"
     },
     {
       "deck": "day1",
       "id": "odcs-anatomy",
-      "n": 15,
+      "n": 17,
       "session": 2,
-      "title": "ODCS v3.2.0: the contract is a YAML document anyone can read",
-      "text": "An open standard ODCS v3.2.0: the contract is a YAML document anyone can read apiVersion: v3.2.0 kind: DataContract id: consortium-encounter version: 0.1.0 schema: - name: encounter properties: - name: weight_kg logicalType: number description: Body weight in kilograms. slaProperties: - property: latency value: 2 unit: d",
+      "title": "A contract that people read and programs run",
+      "text": "An open standard A contract that people read and programs run The Open Data Contract Standard (ODCS) fixes how to write a contract as one YAML document. We use v3.2.0. apiVersion: v3.2.0 kind: DataContract id: consortium-encounter version: 0.1.0 schema: - name: encounter properties: - name: weight_kg logicalType: number description: Body weight in kilograms. slaProperties: - property: latency value: 2 unit: d",
       "href": "../slides/day1.html#odcs-anatomy"
     },
     {
       "deck": "day1",
       "id": "producer-clauses",
-      "n": 16,
+      "n": 18,
       "session": 2,
       "title": "Each producer's differences become clauses in the one contract",
-      "text": "Lab 1.2 · step 2 Each producer's differences become clauses in the one contract H3: columns: {admit_date: AdmissionDate, creatinine_umol_l: Creatinine_mgdl} date_formats: {admit_date: \"%d/%m/%Y\"} codes: {sex: {Male: M, Female: F}, disposition: {\"1\": HOME, \"3\": DIED}} transforms: {primary_dx: icd10_dot} units: {creatinine_umol_l: 88.42} H1: units: {weight_kg: 0.453592} Custom properties. ODCS has no section for per-producer mappings; customProperties is where the standard lets you add one. Say so in the contract.",
+      "text": "The mapping is data Each producer's differences become clauses in the one contract H3: columns: {admit_date: AdmissionDate, creatinine_umol_l: Creatinine_mgdl} date_formats: {admit_date: \"%d/%m/%Y\"} codes: {sex: {Male: M, Female: F}, disposition: {\"1\": HOME, \"3\": DIED}} transforms: {primary_dx: icd10_dot} units: {creatinine_umol_l: 88.42} H1: units: {weight_kg: 0.453592} Custom properties. ODCS has no section for per-producer mappings; customProperties is where the standard lets you add one. Say so in the contract.",
       "href": "../slides/day1.html#producer-clauses"
     },
     {
       "deck": "day1",
       "id": "library-metrics",
-      "n": 17,
+      "n": 19,
       "session": 2,
-      "title": "Library metrics run on any engine; SQL covers the rest",
-      "text": "Lab 1.2 · step 3 Library metrics run on any engine; SQL covers the rest Metric In the consortium invalidValues with validValues sex, ward, disposition in their code sets invalidValues with pattern ICD-10 with the dot duplicateValues one row per encounter_id type: sql no discharge before admission ranges (course extension) weight 1 to 350 kg, creatinine 20 to 1,500 µmol/L",
+      "title": "Five rules for the encounter table",
+      "text": "Rules every delivery must pass Five rules for the encounter table The rule In the contract sex, ward, disposition in their code sets invalidValues with validValues ICD-10 with the dot invalidValues with pattern one row per encounter_id duplicateValues no discharge before admission type: sql weight 1 to 350 kg, creatinine 20 to 1,500 µmol/L ranges (course extension) The standard's library metrics run on any engine; SQL covers the rest.",
       "href": "../slides/day1.html#library-metrics"
     },
     {
       "deck": "day1",
       "id": "contract-results",
-      "n": 18,
+      "n": 20,
       "session": 2,
       "title": "One contract, three runs: 19 clauses each",
-      "text": "Lab 1.2 · step 4 One contract, three runs: 19 clauses each Producer Passed Failed clause Value H1 18 of 19 discharge before admission 16 rows H2 19 of 19 none H3 17 of 19 duplicate encounter ids; latency 37 rows; 9 days Each failure names the producer, the clause and the rows: the producer can act on it.",
+      "text": "The contract, run One contract, three runs: 19 clauses each Producer Passed Failed clause Value H1 18 of 19 discharge before admission 16 rows H2 19 of 19 none H3 17 of 19 duplicate encounter ids; newest record too old 37 rows; 9 days Each failure names the producer, the clause and the rows: the producer can act on it.",
       "href": "../slides/day1.html#contract-results"
     },
     {
       "deck": "day1",
       "id": "freshness",
-      "n": 19,
+      "n": 21,
       "session": 2,
-      "title": "Freshness is a clause, because missing days look like fewer patients",
-      "text": "Service levels Freshness is a clause, because missing days look like fewer patients 9 days between H3's newest admission and its delivery; the contract allows 2 A late file is easy to see; a file that stops early is not. slaProperties latency: the newest record against the delivery date. The rule blocks the delivery; the producer re-sends a complete one.",
+      "title": "H3's extract stops nine days early. What does the study see?",
+      "text": "Nine days short H3's extract stops nine days early. What does the study see? 9 days between H3's newest admission and its delivery Fewer patients, and no error: December looks quiet. Freshness is how old the newest record may be at delivery. The contract allows 2 days: latency under slaProperties. The rule blocks the delivery; the producer re-sends a complete one.",
       "href": "../slides/day1.html#freshness"
     },
     {
       "deck": "day1",
       "id": "ai-off-contract",
-      "n": 20,
+      "n": 22,
       "session": 2,
       "title": "The first contract is written without an assistant",
-      "text": "How this lab runs The first contract is written without an assistant AI off Lab 1.2 and the supervised checks: the decisions in a contract (what counts as valid, what blocks) are the skill being tested. AI tutor The other labs: an assistant may explain an error message. It does not write generator or attack code.",
+      "text": "How this lab runs The first contract is written without an assistant AI off Lab 1.2: the decisions in a contract (what counts as valid, what blocks) are the skill being tested. AI tutor The other labs: an assistant may explain an error message. It does not write the code that makes or attacks data.",
       "href": "../slides/day1.html#ai-off-contract"
     },
     {
       "deck": "day1",
       "id": "check-contract",
-      "n": 21,
+      "n": 23,
       "session": 2,
       "title": "Where the factor lives",
       "text": "Checkpoint Where the factor lives H3 confirms its creatinine is in mg/dL. Where should the factor 88.42 be written? In the contract, as a unit clause for H3's creatinine In the preparation pipeline's cleaning step In H3's hospital system, by changing its unit In the study's analysis notebook, with a comment",
@@ -201,7 +219,7 @@
     {
       "deck": "day1",
       "id": "lab-1-2",
-      "n": 22,
+      "n": 24,
       "session": 2,
       "title": "One contract for three producers",
       "text": "Lab 1.2 · 25 min One contract for three producers Write the shared encounter contract in ODCS with code mappings, unit rules, quality rules and freshness, without AI assistance, and run it against all three extracts. Open in Colab Read the skeleton: schema, properties, SLA 4 min Add the code maps and unit rules for each producer 7 min Add the quality rules 6 min Run it on the three extracts 5 min Read the failures: producer, clause, rows 3 min ✱ Stretch: Express one rule as a Soda check in the contract's custom block",
@@ -210,7 +228,7 @@
     {
       "deck": "day1",
       "id": "s3",
-      "n": 23,
+      "n": 25,
       "session": 3,
       "title": "Privacy-preserving linkage across producers",
       "text": "Session 3 Privacy-preserving linkage across producers Separate the linkage unit from the content, so that no single party holds both identities and health data Encode identifiers into keyed Bloom filters at each producer and link them by Dice similarity at a chosen threshold Measure precision and recall of the linkage against a known truth, and compare them with an exact keyed hash Show how a frequency attack reverses single-field encodings, and name the design choices that harden them 03 Day 1 Contract the producers You are here Day 2 Prepare at scale Day 3 Synthesise and attack Day 4 Protect and decide Capstone",
@@ -219,88 +237,88 @@
     {
       "deck": "day1",
       "id": "why-link",
-      "n": 24,
+      "n": 26,
       "session": 3,
-      "title": "A readmission is often at another hospital group",
-      "text": "The study's need A readmission is often at another hospital group 1,953 pairs of local patients in this quarter's extracts are the same person at two groups. Without linkage, those readmissions are invisible to the study. The national identifier links them, but it may not leave the producer. The constraint Health data is sensitive data under the Personal Data Protection Law (PDPL). The study needs the link, not the identity.",
+      "title": "Discharged by H2, then admitted by H3. Does the study see a readmission?",
+      "text": "The study's need Discharged by H2, then admitted by H3. Does the study see a readmission? Not yet: each group has its own patient number. In this quarter's extracts, 1,953 pairs of local patients are the same person at two groups. Finding records of the same person in different sources is record linkage. The constraint The national identifier would link them, but it may not leave the producer. Health data is sensitive data under the Personal Data Protection Law (PDPL). The study needs the link, not the identity.",
       "href": "../slides/day1.html#why-link"
     },
     {
       "deck": "day1",
       "id": "keyed-hash",
-      "n": 25,
+      "n": 27,
       "session": 3,
-      "title": "An exact keyed hash links equal identifiers, and nothing else",
-      "text": "Recall from FN-106 and DS-309 An exact keyed hash links equal identifiers, and nothing else A plain hash of a ten-digit identifier is reversed by trying every value. A keyed hash (HMAC-SHA-256) under a project key cannot be recomputed without the key. The result is a pseudonym: still personal data. 1,939 of 1,953 true pairs found by the exact keyed hash; the 14 missed have a mistyped digit",
+      "title": "Replace each identifier by a code: how many of the 1,953 pairs match?",
+      "text": "The first idea Replace each identifier by a code: how many of the 1,953 pairs match? Recap. A keyed hash turns an identifier into a fixed code with a secret key. Equal identifiers give equal codes. Without a key, anyone could try all ten-digit values. The code is a pseudonym. 1,939 of 1,953 true pairs found, and no false one In all 14 missed pairs, two neighbouring digits are swapped. The swap gives a completely different code: a hash knows \"equal\", never \"almost equal\".",
       "href": "../slides/day1.html#keyed-hash"
     },
     {
       "deck": "day1",
       "id": "separation",
-      "n": 26,
+      "n": 28,
       "session": 3,
       "title": "Nobody holds identities and clinical content together",
-      "text": "The separation principle Nobody holds identities and clinical content together Each producer splits a record: identifying part encoded, content part kept with a record number → Linkage unit sees encodings only; links them; returns link identifiers → Analysts see content and link identifiers only The linkage unit never sees a diagnosis. The analysts never see an identifier or an encoding.",
+      "text": "Who sees what Nobody holds identities and clinical content together Each producer splits a record: identifying part encoded, content part kept with a record number → Linkage unit a separate team: sees encodings only, links them, returns link identifiers → Analysts see content and link identifiers only This is the separation principle: the linkage unit never sees a diagnosis; the analysts never see an identifier or an encoding.",
       "href": "../slides/day1.html#separation"
     },
     {
       "deck": "day1",
       "id": "bloom-encoding",
-      "n": 27,
+      "n": 29,
       "session": 3,
-      "title": "A Bloom filter keeps similar inputs similar",
-      "text": "Lab 1.3 · step 2 A Bloom filter keeps similar inputs similar Start with 1,000 bits, all zero. Split each field into bigrams: _1, 10, 01, ... For each bigram, a keyed hash sets k bits. All fields go into one filter per patient. Field Bits per bigram (k) Identifier 20 Name 10 Birth date 10 Sex 5 A transposed digit changes two or three bigrams of eleven, so only a few bits change.",
+      "title": "Two similar identifiers should give similar codes",
+      "text": "From exact to approximate Two similar identifiers should give similar codes A Bloom filter is a row of bits, here 1,000, all zero at first. Split each field into bigrams, pairs of neighbours: _1, 10, 01, ... For each bigram, a keyed hash sets k bits. All fields go into one filter per patient: a record-level filter. Field Bits per bigram (k) Identifier 20 Name 10 Birth date 10 Sex 5 Swap two neighbouring digits and at most three bigrams of eleven change, so only a few bits change.",
       "href": "../slides/day1.html#bloom-encoding"
     },
     {
       "deck": "day1",
       "id": "normalise-first",
-      "n": 28,
+      "n": 30,
       "session": 3,
-      "title": "Every producer normalises the same way, by contract",
-      "text": "Before encoding Every producer normalises the same way, by contract As typed Normalised 1012 345 678 (H3) 1012345678 SA-1012345678 (H1) 1012345678 Al Fulani-A, AL-FULANI-A alfulania The rule is written in the shared contract. A producer that encodes before normalising makes every patient a stranger.",
+      "title": "Every producer cleans the spelling the same way, by contract",
+      "text": "Before encoding Every producer cleans the spelling the same way, by contract As typed Normalised 1012 345 678 (H3) 1012345678 SA-1012345678 (H1) 1012345678 Al Fulani-A, AL-FULANI-A alfulania A producer that encodes before normalising makes every patient a stranger. So the rule is written in the shared contract.",
       "href": "../slides/day1.html#normalise-first"
     },
     {
       "deck": "day1",
       "id": "dice-threshold",
-      "n": 29,
+      "n": 31,
       "session": 3,
-      "title": "Compare filters by Dice similarity, inside blocks, and choose the threshold from the gap",
-      "text": "Lab 1.3 · step 3 Compare filters by Dice similarity, inside blocks, and choose the threshold from the gap Dice similarity 2 × bits set in both ÷ (bits in the first + bits in the second). Identical filters give 1. Threshold Precision Recall 0.70 0.629 1.000 0.75 0.977 1.000 0.85 1.000 1.000 1.00 1.000 0.993 True pairs score 0.88 or more. Look-alike strangers stop at 0.80. 0.85 sits in the gap.",
+      "title": "How similar is similar enough?",
+      "text": "Comparing two filters How similar is similar enough? Dice similarity: 2 × bits set in both ÷ (bits in the first + bits in the second). Identical filters give 1. Only patients born in the same year are compared (blocking). Recap. Precision: the share of linked pairs that are right. Recall: the share of true pairs that were found. Threshold Precision Recall 0.70 0.629 1.000 0.75 0.977 1.000 0.85 1.000 1.000 1.00 1.000 0.993 True pairs score 0.88 or more. The closest strangers stop at 0.80. 0.85 sits in the gap.",
       "href": "../slides/day1.html#dice-threshold"
     },
     {
       "deck": "day1",
       "id": "match-rates",
-      "n": 30,
+      "n": 32,
       "session": 3,
       "title": "Approximate linkage finds the mistyped pairs without adding strangers",
-      "text": "Measured against the planted truth Approximate linkage finds the mistyped pairs without adding strangers Method Linked pairs Precision Recall Exact keyed hash of the identifier 1,939 1.000 0.993 Record-level Bloom filter, Dice ≥ 0.85 1,953 1.000 1.000 Of 1,953 true pairs. A missed pair hides a readmission. A false pair merges two strangers' histories.",
+      "text": "Both methods, measured Approximate linkage finds the mistyped pairs without adding strangers Method Linked pairs Precision Recall Exact keyed hash of the identifier 1,939 1.000 0.993 Record-level Bloom filter, Dice ≥ 0.85 1,953 1.000 1.000 A missed pair hides a readmission. A false pair merges two strangers' histories.",
       "href": "../slides/day1.html#match-rates"
     },
     {
       "deck": "day1",
       "id": "link-ids",
-      "n": 31,
+      "n": 33,
       "session": 3,
       "title": "The linkage unit returns link identifiers, never encodings or scores",
-      "text": "Lab 1.3 · step 4 The linkage unit returns link identifiers, never encodings or scores producer local_id link_id H2 S002420 L660557 H3 MRN-000264 L660557 H1 R000005 L660557 H2 S000001 L283882 7,021 persons among 8,764 local patients. A link identifier is random and new for each project. Scores and encodings stay with the linkage unit and are deleted after linkage.",
+      "text": "What comes back The linkage unit returns link identifiers, never encodings or scores producer local_id link_id H2 S002420 L660557 H3 MRN-000264 L660557 H1 R000005 L660557 H2 S000001 L283882 7,021 persons among 8,764 local patients. A link identifier is random and new for each project. Scores and encodings stay with the linkage unit and are deleted after linkage.",
       "href": "../slides/day1.html#link-ids"
     },
     {
       "deck": "day1",
       "id": "frequency-attack",
-      "n": 32,
+      "n": 34,
       "session": 3,
-      "title": "Equal values give equal filters: a frequency attack needs no key",
-      "text": "Lab 1.3 · step 5 Equal values give equal filters: a frequency attack needs no key 97% of patients with one of the ten most common family names re-identified from single-field filters and a public name ranking Single-field filters: 60 distinct filters for 60 names in 5,000 records. Rank them by count, line them up with the public ranking: done. Record-level filters repeat only for one person at several groups.",
+      "title": "One filter per field, and an attacker without the key",
+      "text": "A careless design One filter per field, and an attacker without the key Equal names give equal filters: 60 distinct filters for 60 family names in 5,000 records. Rank the filters by count and line them up with a public ranking of names: a frequency attack. 97% of patients with one of the ten most common family names re-identified A record-level filter repeats only for one person at several groups.",
       "href": "../slides/day1.html#frequency-attack"
     },
     {
       "deck": "day1",
       "id": "encodings-personal",
-      "n": 33,
+      "n": 35,
       "session": 3,
       "title": "The encodings are personal data: keep them with the linkage unit, then delete them",
       "text": "What follows for the consortium The encodings are personal data: keep them with the linkage unit, then delete them Encode Record-level filters, normalisation by contract, one key per project shared by the producers only. Hold Only the linkage unit holds filters and scores, under access logging. Delete Filters and scores are deleted after linkage; link identifiers are what remains.",
@@ -309,16 +327,16 @@
     {
       "deck": "day1",
       "id": "check-linkage",
-      "n": 34,
+      "n": 36,
       "session": 3,
       "title": "Which threshold do you run?",
-      "text": "Checkpoint Which threshold do you run? On a new quarter, true pairs score at least 0.86 and look-alike strangers at most 0.82. Which Dice threshold do you set? 0.75, so that no true pair is missed 1.00, so that only identical filters link 0.84, between the highest stranger and the lowest true pair 0.80, the value that worked last quarter",
+      "text": "Checkpoint Which threshold do you run? On a new quarter, true pairs score at least 0.86 and strangers at most 0.82. Which Dice threshold do you set? 0.75, so that no true pair is missed 1.00, so that only identical filters link 0.84, between the highest stranger and the lowest true pair 0.80, the highest score of a stranger last quarter",
       "href": "../slides/day1.html#check-linkage"
     },
     {
       "deck": "day1",
       "id": "lab-1-3",
-      "n": 35,
+      "n": 37,
       "session": 3,
       "title": "Linkage without sharing identifiers",
       "text": "Lab 1.3 · 25 min Linkage without sharing identifiers Measure the exact keyed hash, encode each producer's patients into Bloom filters, link them by Dice similarity at a separate linkage unit, return link identifiers instead of encodings, and reverse a careless single-field encoding by frequencies alone. Open in Colab The exact keyed hash, measured 3 min Encode each patient into a Bloom filter at the producer 7 min Link by Dice similarity at the linkage unit and choose a threshold 6 min Return link identifiers, not encodings 4 min A frequency attack on single-field encodings 5 min ✱ Stretch: Encode the same patients under another project's key and compare their similarity",
@@ -327,7 +345,7 @@
     {
       "deck": "day1",
       "id": "s4",
-      "n": 36,
+      "n": 38,
       "session": 4,
       "title": "Versions and breaking changes",
       "text": "Session 4 Versions and breaking changes Classify schema and meaning changes as breaking or additive Write a breaking-change policy with notice periods and approvers Test the policy on a seeded producer change and decide the new version 04 Day 1 Contract the producers You are here Day 2 Prepare at scale Day 3 Synthesise and attack Day 4 Protect and decide Capstone",
@@ -336,61 +354,61 @@
     {
       "deck": "day1",
       "id": "contracts-change",
-      "n": 37,
+      "n": 39,
       "session": 4,
       "title": "A producer's upgrade is your incident unless the change was agreed",
-      "text": "Contracts change A producer's upgrade is your incident unless the change was agreed January at H3 A new hospital system; the extract changed four ways; nobody was told. Versions tell consumers what kind of change it is. Notice gives them time to adapt. Approval makes the consortium, not one engineer, accept the change.",
+      "text": "Contracts change A producer's upgrade is your incident unless the change was agreed January at H3 A new hospital system; the extract changed; nobody was told. Versions tell consumers what kind of change it is. Notice gives them time to adapt. Approval makes the consortium, not one engineer, accept the change.",
       "href": "../slides/day1.html#contracts-change"
     },
     {
       "deck": "day1",
       "id": "semver-contracts",
-      "n": 38,
+      "n": 40,
       "session": 4,
-      "title": "Major for breaking, minor for additive",
-      "text": "Semantic versions Major for breaking, minor for additive Change Class Version A column removed or renamed breaking 1.0.0 to 2.0.0 A type, unit or format changed breaking major A new value in a closed code set breaking major A new optional column additive 1.0.0 to 1.1.0",
+      "title": "Four changes: which of them hurt a consumer?",
+      "text": "Kinds of change Four changes: which of them hurt a consumer? A breaking change stops a consumer's code or makes its numbers wrong. An additive change leaves everything that worked working. Change Class Version A column removed or renamed breaking 1.0.0 to 2.0.0 A type, unit or format changed breaking major A new value in a closed code set breaking major A new optional column additive 1.0.0 to 1.1.0 Semantic versioning: a breaking change moves the major number, an additive one the minor number.",
       "href": "../slides/day1.html#semver-contracts"
     },
     {
       "deck": "day1",
       "id": "hidden-change",
-      "n": 39,
+      "n": 41,
       "session": 4,
-      "title": "A rename can hide a unit change that no schema diff shows",
-      "text": "Lab 1.4 · step 3 A rename can hide a unit change that no schema diff shows schema diff Creatinine_mgdl removed, Creatinine added values median 1.00 becomes 89.3: ratio 89.3, the mg/dL-to-µmol/L factor finding renamed and unit changed: two breaking changes The worse case. Had H3 kept the old name, every type check would pass and creatinine would jump 88-fold.",
+      "title": "One column removed, one added. What did H3 really do?",
+      "text": "Two extracts of H3, compared One column removed, one added. What did H3 really do? schema diff Creatinine_mgdl removed, Creatinine added values median 1.00 becomes 89.3: close to 88.4, the mg/dL-to-µmol/L factor finding renamed and unit changed: two breaking changes The worse case. Had H3 kept the old name, every type check would pass and creatinine would jump 88-fold.",
       "href": "../slides/day1.html#hidden-change"
     },
     {
       "deck": "day1",
       "id": "policy-as-data",
-      "n": 40,
+      "n": 42,
       "session": 4,
       "title": "Write the policy as data, so it is applied the same way every time",
-      "text": "Lab 1.4 · step 1 Write the policy as data, so it is applied the same way every time POLICY = { \"breaking\": [\"removed_column\", \"renamed_column\", \"type_change\", \"unit_change\", \"format_change\", \"new_code_in_closed_set\", \"meaning_change\"], \"additive\": [\"new_optional_column\", \"new_code_in_open_set\", \"looser_rule\"], \"notice_days\": {\"breaking\": 60, \"additive\": 14}, \"version_bump\": {\"breaking\": \"major\", \"additive\": \"minor\"}, \"parallel_run_days\": 30, }",
+      "text": "One rule for every change Write the policy as data, so it is applied the same way every time POLICY = { \"breaking\": [\"removed_column\", \"renamed_column\", \"type_change\", \"unit_change\", \"format_change\", \"new_code_in_closed_set\", \"meaning_change\"], \"additive\": [\"new_optional_column\", \"new_code_in_open_set\", \"looser_rule\"], \"notice_days\": {\"breaking\": 60, \"additive\": 14}, \"version_bump\": {\"breaking\": \"major\", \"additive\": \"minor\"}, \"parallel_run_days\": 30, } parallel_run_days: for 30 days both versions are delivered. A breaking change also needs approval: the data board and the owner of the study.",
       "href": "../slides/day1.html#policy-as-data"
     },
     {
       "deck": "day1",
       "id": "h3-v2-decision",
-      "n": 41,
+      "n": 43,
       "session": 4,
-      "title": "H3 version 2: four breaking changes, contract 2.0.0",
-      "text": "Lab 1.4 · step 4 H3 version 2: four breaking changes, contract 2.0.0 Change found Class DOB: 600 of 600 values no longer dd/mm/yyyy breaking DischargeStatus: new value 5 breaking Creatinine_mgdl renamed Creatinine breaking Creatinine now in µmol/L breaking Nationality added additive 60 days' notice, approval by the data board and the study owner, 30 days of both versions.",
+      "title": "Classify each change in H3's January extract",
+      "text": "The policy, applied Classify each change in H3's January extract Change found Class DOB: 600 of 600 values no longer dd/mm/yyyy breaking DischargeStatus: new value 5 breaking Creatinine_mgdl renamed Creatinine breaking Creatinine now in µmol/L breaking Nationality added additive Four breaking changes make contract 2.0.0: 60 days' notice, approval by the data board and the study owner, 30 days of both versions.",
       "href": "../slides/day1.html#h3-v2-decision"
     },
     {
       "deck": "day1",
       "id": "parallel-run",
-      "n": 42,
+      "n": 44,
       "session": 4,
-      "title": "Notice, a parallel run, then retire the old version",
-      "text": "After the decision Notice, a parallel run, then retire the old version Announce what, when, contract version → Parallel run both versions for 30 days → Retire version 1 after consumers confirm Unannounced breaking delivery: rejected by the gate, re-sent by the producer.",
+      "title": "From the announcement to the end of version 1",
+      "text": "After the decision From the announcement to the end of version 1 Announce what, when, contract version → Parallel run both versions for 30 days, so consumers can compare → Retire version 1 after consumers confirm Unannounced breaking delivery: rejected by the gate, re-sent by the producer.",
       "href": "../slides/day1.html#parallel-run"
     },
     {
       "deck": "day1",
       "id": "check-breaking",
-      "n": 43,
+      "n": 45,
       "session": 4,
       "title": "Minor or major?",
       "text": "Checkpoint Minor or major? H1 plans to rename weight_lb to weight and send kilograms. Its engineer calls it a minor clean-up. How do you classify it? Minor: one column, same data Breaking: a rename and a unit change; major version, notice and a parallel run Additive: the new unit is better Whatever H1 decides: it owns the data",
@@ -399,7 +417,7 @@
     {
       "deck": "day1",
       "id": "lab-1-4",
-      "n": 44,
+      "n": 46,
       "session": 4,
       "title": "A breaking-change policy, tested",
       "text": "Lab 1.4 · 25 min A breaking-change policy, tested Draft the consortium's change policy (what counts as breaking, notice periods, who approves) and test it on hospital group H3's seeded version 2 extract. Open in Colab Draft the policy as data 6 min Diff the old and new extract 7 min Catch the change no schema diff shows 5 min Apply the policy: version, notice, approver 5 min One-page policy text 2 min ✱ Stretch: Write the deprecation notice hospital group H3 should have sent",
@@ -408,7 +426,7 @@
     {
       "deck": "day1",
       "id": "wrap-up",
-      "n": 45,
+      "n": 47,
       "session": 4,
       "title": "Three things to keep",
       "text": "Day 1 · wrap-up Three things to keep Meaning fails silently Units and codes pass type checks. Profile the distributions and write the fix into the contract. Link, do not identify Encodings at the producers, linkage apart from the content, link identifiers out. Measure recall and precision. Change has a process Breaking or additive by policy; versions, notice, approval, a parallel run.",
@@ -417,10 +435,10 @@
     {
       "deck": "day1",
       "id": "next",
-      "n": 46,
+      "n": 48,
       "session": 4,
       "title": "Day 2: Prepare at scale",
-      "text": "Next Day 2: Prepare at scale Thirty million rows on a laptop: lazy queries over partitioned files, late data and backfills, history from a change stream, and gates per partition. Set DS405_QUICK=1 if your laptop has less than 8 GB of free memory.",
+      "text": "Next Day 2: Prepare at scale Thirty million rows on a laptop: read only what a question needs, absorb rows that arrive late, rebuild history, and stop one bad delivery alone. Set DS405_QUICK=1 if your laptop has less than 8 GB of free memory.",
       "href": "../slides/day1.html#next"
     },
     {
@@ -464,8 +482,8 @@
       "id": "the-lake",
       "n": 5,
       "session": 1,
-      "title": "Thirty million rows in 88 MB of partitioned Parquet",
-      "text": "The data today Thirty million rows in 88 MB of partitioned Parquet Table Rows encounters 1,200,024 labs (six tests, three rounds) 21,600,432 pharmacy 7,200,144 total 30,000,600 labs/producer=H2/month=2025-01/part-0.parquet labs/producer=H2/month=2025-02/part-0.parquet ... labs/producer=H1/month=2025-12/part-0.parquet",
+      "title": "One year from three producers: how big is it on disk?",
+      "text": "The data today One year from three producers: how big is it on disk? Table Rows encounters 1,200,024 labs (six tests, three rounds) 21,600,432 pharmacy 7,200,144 total 30,000,600 88 MB labs/producer=H2/month=2025-01/part-0.parquet labs/producer=H2/month=2025-02/part-0.parquet ... labs/producer=H1/month=2025-12/part-0.parquet Each folder, here one producer and one month, is a partition.",
       "href": "../slides/day2.html#the-lake"
     },
     {
@@ -473,8 +491,8 @@
       "id": "rows-vs-columns",
       "n": 6,
       "session": 1,
-      "title": "A query that needs three columns should read three columns",
-      "text": "Columnar files A query that needs three columns should read three columns A row file (CSV) Every row is read whole to find three fields in it. Types are guessed on every read. A column file (Parquet) Columns stored apart, typed and compressed, with statistics per block: a reader skips what it does not need. Partitions add a third skip: whole files, by the values in the folder names.",
+      "title": "The query needs three columns. What does each file make you read?",
+      "text": "Inside a file The query needs three columns. What does each file make you read? A CSV file Stored by row: every row is read, whole. A Parquet file Stored by column, typed and compressed: three are read. Statistics per row group, a block of rows, let a reader skip blocks. Partitions add a third skip: whole files, by their folder names.",
       "href": "../slides/day2.html#rows-vs-columns"
     },
     {
@@ -482,8 +500,8 @@
       "id": "lazy-plans",
       "n": 7,
       "session": 1,
-      "title": "A lazy query is a plan the optimiser can push into the scan",
-      "text": "Lab 2.1 · step 2 A lazy query is a plan the optimiser can push into the scan simple π 2/2 [\"encounter_id\", \"value\"] Parquet SCAN [.../producer=H1/month=2025-09/part-0.parquet, ... 2 other sources] PROJECT 4/8 COLUMNS SELECTION: (col(\"month\") == \"2025-09\") & (col(\"test_code\") == \"CREAT\") 3 of 36 files opened: the month filter pruned the rest. 4 of 8 columns read: the select and the filter need no more.",
+      "title": "A lazy query is a plan: nothing runs until you collect it",
+      "text": "The plan of a query A lazy query is a plan: nothing runs until you collect it simple π 2/2 [\"encounter_id\", \"value\"] Parquet SCAN [.../producer=H1/month=2025-09/part-0.parquet, ... 2 other sources] PROJECT 4/8 COLUMNS SELECTION: (col(\"month\") == \"2025-09\") & (col(\"test_code\") == \"CREAT\") 3 of 36 files opened: the month filter ruled out the rest. 4 of 8 columns read: the select and the filter need no more. Moving filters and column lists into the file scan is pushdown.",
       "href": "../slides/day2.html#lazy-plans"
     },
     {
@@ -491,8 +509,8 @@
       "id": "eager-vs-lazy",
       "n": 8,
       "session": 1,
-      "title": "Same answer: 40 times faster, a 25th of the memory",
-      "text": "Lab 2.1 · steps 1, 4 and 5 Same answer: 40 times faster, a 25th of the memory Query on 30 million rows Seconds Peak memory, MB Eager script (pandas, reads everything) 19.6 2,693 Lazy query (Polars) 0.58 391 Lazy, streaming engine 0.47 112 DuckDB SQL, same files (stretch) 1.70 198 One run on a 14-thread laptop with 34 GB of memory. Your numbers will differ; the order will not.",
+      "title": "The eager script needs 2.7 GB. How much does the lazy query need?",
+      "text": "The same question, four ways The eager script needs 2.7 GB. How much does the lazy query need? Query on 30 million rows Seconds Peak memory, MB Eager script (pandas, reads everything first) 19.6 2,693 Lazy query (Polars) 0.58 391 Lazy query, run in batches 0.47 112 DuckDB SQL, same files (stretch) 1.70 198 One run, 14-thread laptop, 34 GB of memory. Your numbers will differ; the order will not.",
       "href": "../slides/day2.html#eager-vs-lazy"
     },
     {
@@ -501,7 +519,7 @@
       "n": 9,
       "session": 1,
       "title": "A faster query with another answer is a bug",
-      "text": "Lab 2.1 · step 4 A faster query with another answer is a bug Compare every key and value, with a tolerance stated for floats. Watch joins: an inner join on a filtered side silently drops rows. Watch nulls: mean skips them in both tools, len counts them. Already in the output H1, September: mean highest creatinine 1.57, other months about 140. Lab 2.4 finds out why.",
+      "text": "Before you celebrate A faster query with another answer is a bug Compare every key and value, with a tolerance stated for floats. Watch joins: an inner join on a filtered side silently drops rows. Watch nulls: mean skips them in both tools, len counts them. Already in the output H1, September: mean highest creatinine 1.57, other months about 140. Lab 2.4 finds out why.",
       "href": "../slides/day2.html#same-result-first"
     },
     {
@@ -509,8 +527,8 @@
       "id": "streaming",
       "n": 10,
       "session": 1,
-      "title": "Streaming processes the files in batches, so memory stays flat",
-      "text": "Larger than memory Streaming processes the files in batches, so memory stays flat Scan a batch of row groups → Filter and project in the batch → Partial aggregates kept, batch dropped Not every operation streams. A global sort or a wide join may fall back to memory. Check the plan, and measure at full size once.",
+      "title": "Streaming runs the plan on one batch of rows at a time",
+      "text": "Larger than memory Streaming runs the plan on one batch of rows at a time Scan a batch of row groups → Filter and project in the batch → Partial aggregates kept, batch dropped: memory stays flat Not every operation streams. A global sort or a wide join may fall back to memory. Check the plan, and measure at full size once.",
       "href": "../slides/day2.html#streaming"
     },
     {
@@ -546,7 +564,7 @@
       "n": 14,
       "session": 2,
       "title": "Rows for closed months keep arriving",
-      "text": "The first week of January Rows for closed months keep arriving 3 January H1 sends 3,300 December encounters, up to 33 days after admission. 5 January H3 sends 700 November encounters, up to 65 days late. 6 January H2 corrects the discharge dates of 170 December encounters. December was released on 2 January. Which parts of 1.2 million rows must change, and only those?",
+      "text": "The first week of January Rows for closed months keep arriving 3 January H1 sends 3,300 December encounters, up to 33 days after admission. 5 January H3 sends 700 November encounters, up to 65 days late. 6 January H2 corrects the discharge dates of 170 December encounters. December was released on 2 January. How do you update only the right months in 1.2 million rows?",
       "href": "../slides/day2.html#late-rows"
     },
     {
@@ -554,8 +572,8 @@
       "id": "recall-idempotent",
       "n": 15,
       "session": 2,
-      "title": "Idempotent loads are the starting point, not the topic",
-      "text": "Recall from DS-202 Idempotent loads are the starting point, not the topic Load Run twice A late correction Append doubles the rows sits beside the original Overwrite the delivery's partition same table sits beside the original Merge on the business key same table replaces the original The proof is as before: load every day twice and compare fingerprints. New at scale: which partitions a load rewrites.",
+      "title": "A load runs twice by mistake. What is in the table?",
+      "text": "Loading A load runs twice by mistake. What is in the table? Recap. A load is idempotent when running it twice leaves the same table as running it once. Load Run twice A late correction Append doubles the rows sits beside the original Overwrite the delivery's partition same table sits beside the original Merge on the business key same table replaces the original The proof: equal fingerprints, a hash of the table's content, after one load and after two.",
       "href": "../slides/day2.html#recall-idempotent"
     },
     {
@@ -563,8 +581,8 @@
       "id": "partition-filter",
       "n": 16,
       "session": 2,
-      "title": "Partition on the column your queries filter on",
-      "text": "Lab 2.2 · step 1 Partition on the column your queries filter on Query: admissions in December 2025 Files opened Rows read Table partitioned by ward 5 1,200,024 Table partitioned by admission month 1 100,002 A reader skips a folder only when the filter names its column: ask users how they filter first.",
+      "title": "December 2025, from a year stored in two ways",
+      "text": "Reading one month December 2025, from a year stored in two ways Query: admissions in December 2025 Files opened Rows read Table partitioned by ward 5 1,200,024 Table partitioned by admission month 1 100,002 Partition pruning: a reader skips a folder only when the filter names its column. So partition on the column your users filter on.",
       "href": "../slides/day2.html#partition-filter"
     },
     {
@@ -572,8 +590,8 @@
       "id": "partition-size",
       "n": 17,
       "session": 2,
-      "title": "Too fine is slow too: a partition per day makes many small files",
-      "text": "Lab 2.2 · stretch Too fine is slow too: a partition per day makes many small files 373 files thirteen months by admission day, about 3,300 rows each A query over all months took 0.9 s by day and 0.5 s by month. Every file has a fixed cost: open it, read its footer, list it. Choose the coarsest partition that still prunes the common filters.",
+      "title": "Would one partition per day be better still?",
+      "text": "How fine? Would one partition per day be better still? 373 files thirteen months by admission day, about 3,300 rows each Reading all months took 0.9 s by day, 0.5 s by month. Every file has a fixed cost: listing, opening, reading its footer. Choose the coarsest partition that still prunes the common filters.",
       "href": "../slides/day2.html#partition-size"
     },
     {
@@ -582,7 +600,7 @@
       "n": 18,
       "session": 2,
       "title": "A row has two dates: when it happened and when it arrived",
-      "text": "Arrival and event A row has two dates: when it happened and when it arrived Landing area by delivery day: day=2026-01-03/ → Curated table by admission month: admit_month=2025-12/ and 2026-01/ Landing follows arrival: easy to load, replay and audit. Curated follows the event, which the study filters on. One delivery can touch several partitions, some of them closed.",
+      "text": "Arrival and event A row has two dates: when it happened and when it arrived Landing area by delivery day: day=2026-01-03/ → Curated table by admission month: admit_month=2025-12/ and 2026-01/ Landing follows arrival: easy to load, replay and audit. Curated follows the event, which the study filters on. So one delivery can touch several partitions, some of them closed.",
       "href": "../slides/day2.html#two-clocks"
     },
     {
@@ -590,8 +608,8 @@
       "id": "touched",
       "n": 19,
       "session": 2,
-      "title": "Before you load, list the partitions each delivery touches",
-      "text": "Lab 2.2 · step 2 Before you load, list the partitions each delivery touches Delivered Admission month Rows New Replace Most days late 3 January 2025-12 3,300 3,300 0 33 5 January 2025-11 700 700 0 65 6 January 2025-12 170 0 170 36 Each day 2026-01 3,300 3,300 0 1 New rows change counts, replacing rows change values: both reopen a released month.",
+      "title": "List the partitions each delivery touches",
+      "text": "Before you load List the partitions each delivery touches Delivered Admission month Rows Most days late New Replace 3 January 2025-12 3,300 33 3,300 0 5 January 2025-11 700 65 700 0 6 January 2025-12 170 36 0 170 Each day 2026-01 3,300 1 3,300 0 New rows change counts, replacing rows change values: both reopen a released month.",
       "href": "../slides/day2.html#touched"
     },
     {
@@ -600,7 +618,7 @@
       "n": 20,
       "session": 2,
       "title": "Rewrite only the partitions a delivery touches",
-      "text": "Lab 2.2 · step 3 Rewrite only the partitions a delivery touches for m in touched_months: rows = pl.concat([partition(table, m), new.filter(pl.col(\"admit_month\") == m)]) rows = rows.sort(\"delivered_day\").unique(KEY, keep=\"last\") # newest delivery wins rows.write_delta(table, mode=\"overwrite\", delta_write_options={ \"predicate\": f\"admit_month = '{m}'\", \"partition_by\": [\"admit_month\"]}) After six deliveries, 3 of 13 partitions changed and 10 kept their fingerprint. A delivery applied again changes nothing.",
+      "text": "One month at a time Rewrite only the partitions a delivery touches for m in touched_months: rows = pl.concat([partition(table, m), new.filter(pl.col(\"admit_month\") == m)]) rows = rows.sort(\"delivered_day\").unique(KEY, keep=\"last\") # newest delivery wins rows.write_delta(table, mode=\"overwrite\", delta_write_options={ \"predicate\": f\"admit_month = '{m}'\", \"partition_by\": [\"admit_month\"]}) After six deliveries, 3 of 13 partitions changed and 10 kept their fingerprint. A delivery applied again changes nothing.",
       "href": "../slides/day2.html#rewrite-touched"
     },
     {
@@ -608,8 +626,8 @@
       "id": "closed-months",
       "n": 21,
       "session": 2,
-      "title": "Late rows meet released figures: wait, or restate",
-      "text": "A rule for late rows Late rows meet released figures: wait, or restate Wait for a window Release a month once its rows have had, say, 45 days to arrive. Release, then restate Release on time; list each changed figure in the next release: old value, new value, reason. Either way, write the rule into the contract.",
+      "title": "December's figure is already out. What do you do with it?",
+      "text": "A rule for late rows December's figure is already out. What do you do with it? Release, then restate Release on time; list each changed figure in the next release: old value, new value, reason. Or wait for a window Release a month once its rows have had, say, 45 days to arrive. Either way, write the rule into the contract.",
       "href": "../slides/day2.html#closed-months"
     },
     {
@@ -617,8 +635,8 @@
       "id": "backfill",
       "n": 22,
       "session": 2,
-      "title": "A fixed job must run again over every month: a backfill",
-      "text": "Reprocessing history A fixed job must run again over every month: a backfill The job counted both the admission and the discharge day; the contract says the difference. So every stay in 13 months is one day too long. Recompute one partition at a time, oldest first, logging each after it is written. 5.463 → 4.463 mean length of stay in days, before and after the backfill",
+      "title": "The job is fixed. What about the thirteen months it already wrote?",
+      "text": "A bug in the length of stay The job is fixed. What about the thirteen months it already wrote? The job counted both the admission and the discharge day: every stay is one day too long. Running a fixed job again over past periods is a backfill. One partition at a time, oldest first, each logged after it is written. 5.463 → 4.463 mean length of stay in days, before and after",
       "href": "../slides/day2.html#backfill"
     },
     {
@@ -626,8 +644,8 @@
       "id": "backfill-resume",
       "n": 23,
       "session": 2,
-      "title": "A backfill will stop half-way; the re-run must resume, not restart",
-      "text": "Lab 2.2 · step 4 A backfill will stop half-way; the re-run must resume, not restart run 1 January to July 2025 written and logged August worker lost before the write run 2 reads the log, skips 7 months, recomputes 6 check every month's fingerprint equals an uninterrupted backfill Safe because each partition is replaced whole in one commit, and logged only after it.",
+      "title": "The backfill stops in August. How much does the second run redo?",
+      "text": "When the worker is lost The backfill stops in August. How much does the second run redo? run 1 January to July 2025 written and logged August worker lost before the write run 2 reads the log, skips 7 months, recomputes 6 check every month's fingerprint equals an uninterrupted backfill Safe because each partition is replaced whole in one commit, and logged only after it.",
       "href": "../slides/day2.html#backfill-resume"
     },
     {
@@ -635,8 +653,8 @@
       "id": "written-not-found",
       "n": 24,
       "session": 2,
-      "title": "A file in the table's folder is not a file in the table",
-      "text": "Lab 2.2 · step 5 A file in the table's folder is not a file in the table Curated encounters, after the backfill Files Parquet files in the folder 37 In the current table 13 Replaced, waiting for vacuum 23 Never in the table's log 1 job wrote February into admit_month=2026-02/: \"success\" study February: 0 rows glob February: 3,300 rows; whole folder: 2,926,856 rows, not 1,223,824 fix rows appended through the table's writer: February visible",
+      "title": "The job wrote February. Why does the study see no rows?",
+      "text": "After the backfill The job wrote February. Why does the study see no rows? job wrote February into admit_month=2026-02/: \"success\" study February: 0 rows glob reading the folder: February 3,300 rows; all months 2,926,856, not 1,223,824 Parquet files in the table's folder 37 In the current table 13 Replaced, waiting for clean-up 23 Never in the table's log 1 A table format, here Delta, keeps a log of the files that make up the table. Readers trust the log, not the folder. The fix: append the rows through the table's writer.",
       "href": "../slides/day2.html#written-not-found"
     },
     {
@@ -645,7 +663,7 @@
       "n": 25,
       "session": 2,
       "title": "Compare what the metadata lists with what the folder holds",
-      "text": "Diagnose, then register Compare what the metadata lists with what the folder holds What you find Register it by Files copied in, or a job that stopped before its commit (a table format such as Delta) Writing the rows through the table's writer, so a commit lists them A new folder the catalog has no partition for (a Hive-style catalog) ALTER TABLE … ADD PARTITION, or MSCK REPAIR TABLE for every new folder month=2026-1 beside month=2026-01 Fixing the writer's format: a filter on 2026-01 finds none of its rows",
+      "text": "Diagnose, then register Compare what the metadata lists with what the folder holds Tables without a log rely on a catalogue, which lists each table's partitions. What you find The cure Files the table's log never mentions Write the rows through the table's writer, so a commit lists them A new folder the catalogue does not list Register it: ALTER TABLE … ADD PARTITION, or MSCK REPAIR TABLE for every new folder month=2026-1 beside month=2026-01 Fix the writer's format: a filter on 2026-01 finds none of its rows",
       "href": "../slides/day2.html#register-partitions"
     },
     {
@@ -681,7 +699,7 @@
       "n": 29,
       "session": 3,
       "title": "\"What was the patient dispensed at discharge?\"",
-      "text": "The study's question \"What was the patient dispensed at discharge?\" H3's pharmacy system keeps only the current dispensing lines. A corrected quantity overwrites the old one. A cancelled line disappears. A copy every evening Shows the end of each day. Changes between copies, and lines created and cancelled in between, are lost.",
+      "text": "The study's question \"What was the patient dispensed at discharge?\" H3's pharmacy system has one row per dispensing line. A corrected quantity overwrites the old one. A cancelled line disappears. A copy every evening? It misses every change between copies, and lines created and cancelled in between. Reading the database's own log of changes instead is change data capture (CDC).",
       "href": "../slides/day2.html#discharge-question"
     },
     {
@@ -689,8 +707,8 @@
       "id": "reload-or-capture",
       "n": 30,
       "session": 3,
-      "title": "Copied every 15 minutes, the table is cheaper to follow through its log",
-      "text": "Recall from DS-202 Copied every 15 minutes, the table is cheaper to follow through its log One day, 96 copies Rows read Deletes seen Full reload each time 46,272,005 all Query on an updated-at column 6,171 0 of 129 Log-based change data capture 6,436 events 129 of 129 One simulated day of a 480,000-line table: 4,416 inserts, 1,891 updates, 129 deletes.",
+      "title": "A copy every 15 minutes, made in three ways",
+      "text": "The price of a fresh copy A copy every 15 minutes, made in three ways One day, 96 copies Rows read Deletes seen Full reload each time 46,272,005 all Query on an updated-at column 6,171 0 of 129 Change data capture from the log 6,436 events 129 of 129 One simulated day of a 480,000-line table: 4,416 inserts, 1,891 updates, 129 deletes.",
       "href": "../slides/day2.html#reload-or-capture"
     },
     {
@@ -699,7 +717,7 @@
       "n": 31,
       "session": 3,
       "title": "From the database log to a partitioned stream",
-      "text": "Change data capture at scale From the database log to a partitioned stream Database log every committed change, in order → Connector turns changes into events → Topic 3 partitions, by line → Consumer builds the tables Ordered per partition One line's events go to one partition, in order; there is no order across partitions. At least once After a restart, some events arrive twice. Kept for a while A consumer away longer than the retention period loses events.",
+      "text": "From the source to your table From the database log to a partitioned stream Database log every committed change, in order → Connector turns changes into events → Topic 3 partitions, by line → Consumer builds the tables Ordered per partition Each partition numbers its events one by one: the offset. There is no order across partitions. At least once While events are kept, none is skipped. After a restart some arrive twice. Kept for a while A consumer away longer than the retention period loses events.",
       "href": "../slides/day2.html#stream-shape"
     },
     {
@@ -707,8 +725,8 @@
       "id": "change-event",
       "n": 32,
       "session": 3,
-      "title": "Each event says where it sits in the log, what changed, and the row after",
-      "text": "Lab 2.3 · the data Each event says where it sits in the log, what changed, and the row after lsn op line_id atc_code quantity commit_ts partition · offset 1000311 c H3-RX-0200155 N02BE01 30 00:16:57 1 · 109 1000778 u H3-RX-0200155 N02BE01 58 00:46:00 1 · 269 1001493 d H3-RX-0200155 01:28:58 1 · 502 lsn , the log sequence number: unique and increasing, in commit order. op : c insert, u update, d delete; a delete carries no row.",
+      "title": "What happened to this dispensing line?",
+      "text": "Three events of one line What happened to this dispensing line? lsn op line_id atc_code quantity commit_ts partition · offset 1000311 c H3-RX-0200155 N02BE01 30 00:16:57 1 · 109 1000778 u H3-RX-0200155 N02BE01 58 00:46:00 1 · 269 1001493 d H3-RX-0200155 01:28:58 1 · 502 lsn , the log sequence number: unique and increasing, in commit order. op : c insert, u update, d delete; a delete carries no row. Dispensed, quantity corrected, then cancelled.",
       "href": "../slides/day2.html#change-event"
     },
     {
@@ -717,7 +735,7 @@
       "n": 33,
       "session": 3,
       "title": "Drop repeats by log position, then apply in log order",
-      "text": "Lab 2.3 · steps 1 and 2 Drop repeats by log position, then apply in log order One day of H3's stream Events or lines Events received 23,717 Events delivered twice after a restart 200 Events that arrived after a newer event of the same line 44 Lines wrong if the last event to arrive wins 22 In log order, the last event of each line by lsn decides: 211,092 current lines.",
+      "text": "Repeats and order Drop repeats by log position, then apply in log order One day of H3's stream Events or lines Events received 23,717 Events delivered twice after a restart 200 Events that arrived after a newer event of the same line 44 Lines wrong if the last event to arrive wins 22 In log order, the last event of each line by lsn decides: 211,092 current lines.",
       "href": "../slides/day2.html#log-order"
     },
     {
@@ -725,8 +743,8 @@
       "id": "deletes",
       "n": 34,
       "session": 3,
-      "title": "A delete is a cancelled dispensing: keep it, as an end",
-      "text": "The change a timed copy never sees A delete is a cancelled dispensing: keep it, as an end 1,706 lines cancelled during the day An updated-at query cannot see a row that no longer exists. Kept by mistake, a cancelled line adds a medicine the patient never took. In the history, a delete closes the line's last version and opens nothing.",
+      "title": "1,706 dispensing lines were cancelled in one day",
+      "text": "Cancelled lines 1,706 dispensing lines were cancelled in one day Kept by mistake, a cancelled line adds a medicine the patient never took. In the history, a delete closes the line's last version and opens nothing.",
       "href": "../slides/day2.html#deletes"
     },
     {
@@ -734,8 +752,8 @@
       "id": "history-table",
       "n": 35,
       "session": 3,
-      "title": "A history table: one row per version, valid from and valid to",
-      "text": "Lab 2.3 · step 3 A history table: one row per version, valid from and valid to line_id atc_code quantity valid_from valid_to H3-RX-0200155 N02BE01 30 00:16:57 00:46:00 H3-RX-0200155 N02BE01 58 00:46:00 01:28:58 The day gives 221,811 versions of 212,789 lines. The open versions, with no valid_to, are exactly the current table: 211,092 lines.",
+      "title": "A history table keeps every version, valid from and valid to",
+      "text": "One row per version A history table keeps every version, valid from and valid to line_id atc_code quantity valid_from valid_to H3-RX-0200155 N02BE01 30 00:16:57 00:46:00 H3-RX-0200155 N02BE01 58 00:46:00 01:28:58 The open versions, with no valid_to, are exactly the current table: 211,092 lines of 221,811 versions.",
       "href": "../slides/day2.html#history-table"
     },
     {
@@ -744,7 +762,7 @@
       "n": 36,
       "session": 3,
       "title": "An as-of query: what was true at 14:00 on 7 January?",
-      "text": "Lab 2.3 · step 4 An as-of query: what was true at 14:00 on 7 January? hist.filter((pl.col(\"valid_from\") <= ts) & (pl.col(\"valid_to\").is_null() | (pl.col(\"valid_to\") > ts))) H3's dispensing lines Lines Total quantity At 14:00 206,411 6,202,052 At the end of the day 211,092 6,340,222",
+      "text": "One moment An as-of query: what was true at 14:00 on 7 January? hist.filter((pl.col(\"valid_from\") <= ts) & (pl.col(\"valid_to\").is_null() | (pl.col(\"valid_to\") > ts))) H3's dispensing lines Lines Total quantity At the end of the day 211,092 6,340,222 At 14:00 206,411 6,202,052",
       "href": "../slides/day2.html#as-of"
     },
     {
@@ -752,8 +770,8 @@
       "id": "reconcile",
       "n": 37,
       "session": 3,
-      "title": "Reconcile with a snapshot: the log and the copy disagree",
-      "text": "Lab 2.3 · step 5 Reconcile with a snapshot: the log and the copy disagree Evening snapshot against the log's table Lines Only in the snapshot 224 Only in the table built from the log 25 Values differ 105 partitions 0, 1 offsets with no jump partition 2 offsets 3,228 to 3,710 never received: 483 events Log positions may skip numbers; offsets in a partition count one by one, so a jump means lost events.",
+      "title": "The snapshot, a full copy of the source, disagrees with the log",
+      "text": "The evening check The snapshot, a full copy of the source, disagrees with the log Evening snapshot against the log's table Lines Only in the snapshot 224 Only in the table built from the log 25 Values differ 105 partitions 0, 1 offsets with no jump partition 2 offsets 3,228 to 3,710 never received: 483 events Log positions may skip numbers; offsets count one by one, so a jump means lost events.",
       "href": "../slides/day2.html#reconcile"
     },
     {
@@ -761,8 +779,8 @@
       "id": "gap-recovery",
       "n": 38,
       "session": 3,
-      "title": "A gap cannot be patched: take a new snapshot and mark the gap unknown",
-      "text": "After a gap A gap cannot be patched: take a new snapshot and mark the gap unknown 1 · Snapshot copy the table with its log position → 2 · Restart read the stream from that position → 3 · Mark history from the gap to the snapshot: unknown Unknown is not \"no change\": an as-of query inside the gap must say it cannot answer.",
+      "title": "A gap cannot be patched: start again from a new snapshot",
+      "text": "The lost events A gap cannot be patched: start again from a new snapshot 1 · Snapshot copy the table with its log position → 2 · Restart read the stream from that position → 3 · Mark history from the gap to the snapshot: unknown Unknown is not \"no change\": an as-of query inside the gap must say it cannot answer.",
       "href": "../slides/day2.html#gap-recovery"
     },
     {
@@ -771,7 +789,7 @@
       "n": 39,
       "session": 3,
       "title": "A table's versions are not a history table",
-      "text": "Two kinds of history A table's versions are not a history table Table versions (time travel) What our table held after each commit. Record the version read and the output's fingerprint, and a release can be reproduced. Vacuum removes them. History table What the source held at any moment, as ordinary rows, for as long as retention allows. Both keep personal data: a deletion request under the Personal Data Protection Law (PDPL) must reach old versions and history rows.",
+      "text": "Two kinds of history A table's versions are not a history table Table versions (time travel) What our table held after each commit. Record the version you read and the output's fingerprint, and a release can be reproduced, until vacuum deletes the replaced files. History table What the source held at any moment, as ordinary rows. Both keep personal data: a deletion request under the PDPL must reach old versions and history rows.",
       "href": "../slides/day2.html#versions-or-history"
     },
     {
@@ -807,7 +825,7 @@
       "n": 43,
       "session": 4,
       "title": "Median creatinine fell by a quarter in September, and nobody knows why",
-      "text": "Yesterday's figure Median creatinine fell by a quarter in September, and nobody knows why 2025-08 89.8 2025-09 66.5 2025-10 90.1 Median creatinine, µmol/L, all producers, from yesterday's run without gates (full lake).",
+      "text": "Yesterday's figure Median creatinine fell by a quarter in September, and nobody knows why 2025-08 89.8 2025-09 66.5 2025-10 90.1 Median creatinine, µmol/L, all producers, from yesterday's run without gates.",
       "href": "../slides/day2.html#dip"
     },
     {
@@ -816,7 +834,7 @@
       "n": 44,
       "session": 4,
       "title": "Gate each partition, so one bad delivery stops alone",
-      "text": "Lab 2.4 · step 1 Gate each partition, so one bad delivery stops alone The contract's ranges, per test: creatinine 20 to 1,500 µmol/L, glucose 1 to 60 mmol/L. A partition fails if more than 0.5% of its results fall outside. One lazy query gates all 36 partitions. Partition Rows Invalid H1, 2025-09 600,012 100,002 (16.7%) other 35 0",
+      "text": "36 gates, one query Gate each partition, so one bad delivery stops alone The contract's ranges, per test: creatinine 20 to 1,500 µmol/L, glucose 1 to 60 mmol/L. A partition fails if more than 0.5% of its results fall outside. Partition Rows Invalid H1, 2025-09 600,012 100,002 (16.7%) other 35 0 One sixth, and there are six tests: every creatinine result is out of range.",
       "href": "../slides/day2.html#gate-per-partition"
     },
     {
@@ -824,8 +842,8 @@
       "id": "quarantine",
       "n": 45,
       "session": 4,
-      "title": "Publish what passed, quarantine what failed, and say what is missing",
-      "text": "Lab 2.4 · step 2 Publish what passed, quarantine what failed, and say what is missing 35 partitions published → H1 2025-09 quarantined until H1 re-sends → September figure 90.2, from 2 producers, flagged",
+      "title": "Publish what passed, hold what failed, and say what is missing",
+      "text": "After the gate Publish what passed, hold what failed, and say what is missing 35 partitions published → H1 2025-09 in quarantine: kept apart until H1 re-sends → September figure 90.2, from 2 producers, flagged",
       "href": "../slides/day2.html#quarantine"
     },
     {
@@ -833,8 +851,8 @@
       "id": "openlineage",
       "n": 46,
       "session": 4,
-      "title": "A lineage event says which run read what and wrote what",
-      "text": "Lab 2.4 · step 3 A lineage event says which run read what and wrote what {\"eventType\": \"FAIL\", \"job\": {\"namespace\": \"consortium\", \"name\": \"consortium.labs_gate\"}, \"run\": {\"runId\": \"dba00c8e-...\", \"facets\": {\"gate\": {\"invalid\": 100002, \"rows\": 600012}}}, \"inputs\": [{\"name\": \"raw/labs/producer=H1/month=2025-09\"}], \"outputs\": [{\"name\": \"quarantine/labs/producer=H1/month=2025-09\"}]}",
+      "title": "Lineage records which run read what and wrote what",
+      "text": "One event per run Lineage records which run read what and wrote what {\"eventType\": \"FAIL\", \"job\": {\"namespace\": \"consortium\", \"name\": \"consortium.labs_gate\"}, \"run\": {\"runId\": \"dba00c8e-...\", \"facets\": {\"gate\": {\"invalid\": 100002, \"rows\": 600012}}}, \"inputs\": [{\"name\": \"raw/labs/producer=H1/month=2025-09\"}], \"outputs\": [{\"name\": \"quarantine/labs/producer=H1/month=2025-09\"}]} The format is OpenLineage, an open standard.",
       "href": "../slides/day2.html#openlineage"
     },
     {
@@ -842,8 +860,8 @@
       "id": "trace-back",
       "n": 47,
       "session": 4,
-      "title": "Walk the events backwards from the figure to the partition",
-      "text": "Lab 2.4 · step 4 Walk the events backwards from the figure to the partition start analysis/monthly_creatinine written by consortium.monthly_creatinine: 36 curated partitions written by consortium.labs_publish: 36 raw partitions; September: 3 medians H2 89.97 · H3 90.51 · H1 1.02 traced H1, September: creatinine in mg/dL under a µmol/L label",
+      "title": "Walk the events backwards from the figure",
+      "text": "From the figure to its source Walk the events backwards from the figure start analysis/monthly_creatinine written by consortium.monthly_creatinine: 36 curated partitions written by consortium.labs_publish: 36 raw partitions; September: 3 medians H2 89.97 · H3 90.51 · H1 1.02 traced H1, September: creatinine in mg/dL under a µmol/L label",
       "href": "../slides/day2.html#trace-back"
     },
     {
@@ -879,7 +897,7 @@
       "n": 51,
       "session": 4,
       "title": "Day 3: Synthesise and attack",
-      "text": "Next Day 3: Synthesise and attack The university wants a copy. Tomorrow you generate synthetic patients and encounters, measure whether the readmission model still works on them, and attack them to see what leaks.",
+      "text": "Next Day 3: Synthesise and attack The university wants a copy. Tomorrow you make artificial patients, test the readmission model on them, and attack them.",
       "href": "../slides/day2.html#next"
     },
     {
@@ -923,8 +941,8 @@
       "id": "study-tables",
       "n": 5,
       "session": 1,
-      "title": "Two related tables, split before anyone generates anything",
-      "text": "The data today Two related tables, split before anyone generates anything Table Train Holdout patients (one row each) 4,151 1,849 encounters (one row per stay) 9,156 4,102 readmitted within 30 days about 15% of stays Why a holdout Generators see only the training patients. The holdout scores utility (Lab 3.3) and is the \"never seen\" group every attack compares with (Lab 3.4).",
+      "title": "Two related tables, split before anyone copies anything",
+      "text": "The data today Two related tables, split before anyone copies anything A holdout is a set of real patients kept apart from the start. The copies are made from the training patients only. Table Train Holdout patients (one row each) 4,151 1,849 encounters (one row per stay) 9,156 4,102 readmitted within 30 days about 15% of stays What the holdout does It tests whether a copy is useful (session 3). It is also the \"never seen\" group that every attack compares with (session 4).",
       "href": "../slides/day3.html#study-tables"
     },
     {
@@ -933,7 +951,7 @@
       "n": 6,
       "session": 1,
       "title": "Synthetic data: new records drawn from a model of the real ones",
-      "text": "Words for today Synthetic data: new records drawn from a model of the real ones Fully synthetic Every record is generated. No row belongs to a real person, but the model learnt from real people. Partially synthetic Real records with some columns replaced by generated values. Closer to the truth, and closer to the people. Generator The model that learns the distributions and draws the new records. It can memorise, so its output is tested by attack.",
+      "text": "Words for today Synthetic data: new records drawn from a model of the real ones Generator The model that learns the distributions and draws the new records. Fully synthetic Every record is generated. No row belongs to a real person, but the model learnt from real people. Partially synthetic Real records with some columns replaced by generated values. Closer to the truth, and closer to the people. A generator can memorise real people, so its output is tested by attack.",
       "href": "../slides/day3.html#synthetic-terms"
     },
     {
@@ -941,8 +959,8 @@
       "id": "what-synthetic-is-for",
       "n": 7,
       "session": 1,
-      "title": "A model of the data, sampled: good at patterns, bad at individuals",
-      "text": "Synthetic data A model of the data, sampled: good at patterns, bad at individuals Good for Developing and testing code before access to real data Teaching and data challenges Patterns the generator was built to keep Not for Exact counts, especially small ones Rare groups, outliers, a named patient Relationships the generator did not model And not automatically private. Privacy is a property to measure by attack, not a property of the word.",
+      "title": "What would you use a synthetic copy for, and what not?",
+      "text": "Synthetic data at work What would you use a synthetic copy for, and what not? Good for patterns Developing and testing code before access to real data Teaching and data challenges Patterns the generator was built to keep Not for individuals Exact counts, especially small ones Rare groups, outliers, a named patient Relationships the generator did not model And not automatically private. Privacy is a property to measure by attack, not a property of the word.",
       "href": "../slides/day3.html#what-synthetic-is-for"
     },
     {
@@ -950,8 +968,8 @@
       "id": "three-options",
       "n": 8,
       "session": 1,
-      "title": "Three ways to answer a request, each with its own residual risk",
-      "text": "The choice Three ways to answer a request, each with its own residual risk Option The requester gets Residual risk Synthetic file rows drawn from a model of the data leaks if the generator memorises; analysis biased where it loses relations De-identified extract real rows, identifiers removed, minimum columns still personal data; unique records can be found Query service answers to approved queries, never rows outputs can disclose (small cells, differencing); needs people to review",
+      "title": "Three ways to answer a request for data",
+      "text": "The choice Three ways to answer a request for data Residual risk is the risk that remains after the protection. Option The requester gets Residual risk Synthetic file rows drawn from a model of the data leaks if the generator memorises; analysis biased where it loses relations De-identified extract real rows, identifiers removed, minimum columns still personal data; unique records can be found Query service answers to approved queries, never rows small counts and subtraction can disclose; needs people to review",
       "href": "../slides/day3.html#three-options"
     },
     {
@@ -959,8 +977,8 @@
       "id": "rare-cells",
       "n": 9,
       "session": 1,
-      "title": "Small cells are off by more than their own size",
-      "text": "Lab 3.1 · step 2 Small cells are off by more than their own size Real count of the cell (region × diagnosis × CKD) Cells Mean relative error Lost Invented 0 2 0 2 1 to 9 14 153% 2 0 10 to 49 45 31% 0 0 50 and more 48 10% 0 0 Encounters per cell, real training data against the reference conditional-tree file.",
+      "title": "How far off is a synthetic count?",
+      "text": "Counting in a synthetic file How far off is a synthetic count? Encounters in the real cell Cells Mean relative error Lost Invented 50 and more 48 10% 0 0 10 to 49 45 31% 0 0 1 to 9 14 153% 2 0 0 2 0 2 A cell is one region, diagnosis group and chronic kidney disease (CKD), yes or no. Real training data against the course's reference synthetic file. Small cells are off by more than their own size.",
       "href": "../slides/day3.html#rare-cells"
     },
     {
@@ -968,8 +986,8 @@
       "id": "unique-records",
       "n": 10,
       "session": 1,
-      "title": "A third of patients are unique on five ordinary attributes",
-      "text": "Lab 3.1 · step 3 A third of patients are unique on five ordinary attributes An acquaintance knows Patients unique sex, region 0.0% sex, year of birth, region 4.2% + nationality 11.5% + hospital group 35.1%",
+      "title": "The names are removed. How many patients are still the only match?",
+      "text": "The extract The names are removed. How many patients are still the only match? An acquaintance knows Patients unique sex, region 0.0% sex, year of birth, region 4.2% + nationality 11.5% + hospital group 35.1% Columns that identify nobody alone and somebody together are quasi-identifiers.",
       "href": "../slides/day3.html#unique-records"
     },
     {
@@ -977,8 +995,8 @@
       "id": "four-requests",
       "n": 11,
       "session": 1,
-      "title": "The course's decisions, for you to challenge",
-      "text": "Lab 3.1 · step 4 The course's decisions, for you to challenge Request Option Because Q1 university model development synthetic develop on synthetic; final fit by the consortium on real data Q2 exact renal readmissions for the ministry query service small synthetic cells are off by 153% Q3 public data challenge synthetic structure, not values; must pass attacks with margin Q4 obstetric patients with CKD extract actual patients of a rare group; agreement and minimum columns",
+      "title": "Four requests: the course's decisions, for you to challenge",
+      "text": "Which option, and why Four requests: the course's decisions, for you to challenge Request Option Because Q1 university model development synthetic develop on synthetic; final fit by the consortium on real data Q2 exact renal readmissions for the ministry query service small synthetic cells are off by 153% Q3 public data challenge synthetic structure, not values; must pass attacks with margin Q4 obstetric patients with CKD extract actual patients of a rare group; agreement and minimum columns",
       "href": "../slides/day3.html#four-requests"
     },
     {
@@ -1013,8 +1031,8 @@
       "id": "relation-lost",
       "n": 15,
       "session": 2,
-      "title": "Generate the tables separately and the relation is gone",
-      "text": "Lab 3.2 · step 1 Generate the tables separately and the relation is gone Encounters per patient No heart failure Heart failure Real 2.14 3.06 Random parent for each stay 2.21 2.10 And 480 synthetic patients with no stay at all, where every real patient has at least one.",
+      "title": "Give each synthetic stay to a random synthetic patient. What changes?",
+      "text": "Two tables, generated apart Give each synthetic stay to a random synthetic patient. What changes? Encounters per patient No heart failure Heart failure (HF) Real 2.14 3.06 Random patient for each stay 2.21 2.10 And 480 synthetic patients with no stay at all, where every real patient has at least one. Every stay still points to a patient that exists: referential integrity holds. The relation is gone all the same.",
       "href": "../slides/day3.html#relation-lost"
     },
     {
@@ -1022,8 +1040,8 @@
       "id": "two-generators",
       "n": 16,
       "session": 2,
-      "title": "A floor, and one that conditions each column on the ones before it",
-      "text": "Two generators A floor, and one that conditions each column on the ones before it Independent baseline Every column drawn from its own distribution. Perfect marginals, no relationships. The floor any generator must beat. Conditional trees Column by column: a tree fitted on the columns before it, a value copied from a random real row of the same leaf (at least 25 rows). The CART method of synthpop. Both run on a laptop CPU in seconds. SDV's HMASynthesizer is the stretch, in Colab.",
+      "title": "Two generators: a floor and a contender",
+      "text": "What the lab compares Two generators: a floor and a contender Independent baseline Every column drawn from its own distribution, its marginal. Perfect columns, no relationships: the floor any generator must beat. Conditional trees Column by column: a tree fitted on the columns before it, a value copied from a random real row of the same leaf (at least 25 rows). The method of the synthpop package. Both run on a laptop CPU in seconds. SDV's HMASynthesizer is the stretch, in Colab.",
       "href": "../slides/day3.html#two-generators"
     },
     {
@@ -1031,8 +1049,8 @@
       "id": "parent-then-children",
       "n": 17,
       "session": 2,
-      "title": "Draw the parent, then how many children, then each child given its parent",
-      "text": "Two tables, one generator Draw the parent, then how many children, then each child given its parent 1 · Patient sex, year of birth, conditions → 2 · Count the number of stays, given the patient → 3 · Stays each one given the patient and its place in the history The identifiers are new numbers. The links between them carry the relation.",
+      "title": "In what order would you draw a patient and the stays?",
+      "text": "Two tables, one generator In what order would you draw a patient and the stays? 1 · Patient sex, year of birth, conditions → 2 · Count the number of stays, given the patient → 3 · Stays each one given the patient and its place in the history The identifiers are new numbers. The links between them carry the relation.",
       "href": "../slides/day3.html#parent-then-children"
     },
     {
@@ -1040,8 +1058,8 @@
       "id": "tree-draw",
       "n": 18,
       "session": 2,
-      "title": "Drawing one column",
-      "text": "Lab 3.2 · step 3 Drawing one column 1 · Fit a tree: this column from the columns before it, on real rows → 2 · Drop each synthetic row into the tree: which leaf? → 3 · Copy the value of a random real row in that leaf Takeaway. The leaf size is the dial: small leaves keep relations and copy people; large leaves blur both.",
+      "title": "Drawing one column, value by value",
+      "text": "Inside the tree Drawing one column, value by value 1 · Fit a tree: this column from the columns before it, on real rows → 2 · Drop each synthetic row into the tree: which leaf? → 3 · Copy the value of a random real row in that leaf Takeaway. The leaf size is the dial: small leaves keep relations and copy people; large leaves blur both.",
       "href": "../slides/day3.html#tree-draw"
     },
     {
@@ -1049,8 +1067,8 @@
       "id": "what-each-kept",
       "n": 19,
       "session": 2,
-      "title": "The trees keep what the study needs; the baseline keeps columns",
-      "text": "Lab 3.2 · step 5 The trees keep what the study needs; the baseline keeps columns Stays per HF patient Readmission, HF ÷ not Repeat ÷ first stay Corr. CKD, creatinine Real 3.06 2.07 1.69 0.77 Independent 2.28 1.16 0.98 0.00 Conditional trees 2.95 1.91 1.54 0.77 No orphan encounters and every patient's stays numbered 1..n, in both files.",
+      "title": "What did each generator keep?",
+      "text": "The study's relations What did each generator keep? Stays per HF patient Readmission, HF ÷ not Repeat ÷ first stay Corr. CKD, creatinine Real 3.06 2.07 1.69 0.77 Independent 2.28 1.16 0.98 0.00 Conditional trees 2.95 1.91 1.54 0.77 In both files every stay has a patient, and each patient's stays are numbered 1 to n. The baseline keeps columns; the trees keep what the study needs, a little weaker.",
       "href": "../slides/day3.html#what-each-kept"
     },
     {
@@ -1085,8 +1103,8 @@
       "id": "utility-ladder",
       "n": 23,
       "session": 3,
-      "title": "Utility evidence, from weakest to strongest",
-      "text": "Three levels of evidence Utility evidence, from weakest to strongest Level Measure Blind to 1 · Column by column distance between marginal distributions every relation 2 · Pairs of columns gap between correlation matrices the analysis 3 · The analysis itself train on synthetic, test on a real holdout; the study's estimate little that matters to this requester Report all three. Decide on the third.",
+      "title": "Three levels of evidence, from weakest to strongest",
+      "text": "Is the copy any good? Three levels of evidence, from weakest to strongest Fidelity: how alike the data look. Utility: whether the analysis gives the same answer. Level Measure Blind to 1 · Column by column distance between marginal distributions every relation 2 · Pairs of columns gap between correlation matrices the analysis 3 · The analysis itself a model trained on the copy, tested on real patients; the study's estimate little that matters to this requester Report all three. Decide on the third.",
       "href": "../slides/day3.html#utility-ladder"
     },
     {
@@ -1094,8 +1112,8 @@
       "id": "fidelity-vs-fitness",
       "n": 24,
       "session": 3,
-      "title": "Fidelity scores say the baseline is nearly perfect",
-      "text": "Lab 3.3 · step 1 Fidelity scores say the baseline is nearly perfect Mean marginal distance Correlation gap Independent 0.015 0.064 Conditional trees 0.010 0.013 Vendor 0.000 0.000 Kolmogorov-Smirnov for numbers, total variation distance for categories; 0 is identical. Fidelity asks how alike the columns look, not whether the analysis gives the same answer.",
+      "title": "How alike do the copies look?",
+      "text": "Levels 1 and 2, measured How alike do the copies look? Mean marginal distance Correlation gap Independent 0.015 0.064 Conditional trees 0.010 0.013 Vendor: a file bought as \"synthetic\" 0.000 0.000 0 is identical. Kolmogorov-Smirnov distance for numbers, total variation distance for categories. On columns alone the baseline looks nearly perfect. Looking alike is not yet giving the same answer.",
       "href": "../slides/day3.html#fidelity-vs-fitness"
     },
     {
@@ -1103,8 +1121,8 @@
       "id": "tstr",
       "n": 25,
       "session": 3,
-      "title": "Train on synthetic, test on the real holdout",
-      "text": "Lab 3.3 · steps 2 and 3 Train on synthetic, test on the real holdout Model trained on AUC on the real holdout Gap to real Real training data (TRTR) 0.706 0 Independent 0.665 0.041 Conditional trees 0.705 0.001 Vendor 0.706 0.000 AUC is the area under the curve of true against false alarms: 0.5 is guessing, 1.0 is perfect. The gap to real is the price of training on synthetic data, for this model.",
+      "title": "Does the readmission model still work?",
+      "text": "Level 3: the study's model Does the readmission model still work? Train on synthetic, test on real (TSTR): fit on the copy, score on the real holdout. Real to real (TRTR) is the ceiling. Recap. AUC: how well a model ranks patients by risk. 0.5 is guessing, 1.0 is perfect. Model trained on AUC on the real holdout Gap to real Real training data (TRTR) 0.706 0 Independent 0.665 0.041 Conditional trees 0.705 0.001 Vendor 0.706 0.000 The gap is the price of training on synthetic data, for this model.",
       "href": "../slides/day3.html#tstr"
     },
     {
@@ -1112,8 +1130,8 @@
       "id": "study-estimate",
       "n": 26,
       "session": 3,
-      "title": "The study's own number: does heart failure double the risk?",
-      "text": "Lab 3.3 · step 4 The study's own number: does heart failure double the risk? Data Risk ratio, HF vs not 95% interval Real 2.07 1.84 to 2.33 Independent 1.16 0.96 to 1.41 Conditional trees 1.91 1.68 to 2.17 The baseline would publish \"no clear effect\". Its interval includes 1.",
+      "title": "Does heart failure still double the risk?",
+      "text": "Level 3: the study's number Does heart failure still double the risk? The risk ratio: the readmission rate with heart failure, divided by the rate without. Data Risk ratio 95% interval Real 2.07 1.84 to 2.33 Independent 1.16 0.96 to 1.41 Conditional trees 1.91 1.68 to 2.17 The baseline would publish \"no clear effect\". Its interval includes 1.",
       "href": "../slides/day3.html#study-estimate"
     },
     {
@@ -1158,7 +1176,7 @@
       "n": 31,
       "session": 4,
       "title": "Two attacks, both against a group the generator never saw",
-      "text": "Privacy by attack Two attacks, both against a group the generator never saw Distance to closest record (DCR) For each synthetic record: is the nearest real record a member (training) or a non-member (holdout)? No copying: about 0.5. Membership inference For each real record: score \"was in training\" by its distance to the nearest synthetic record. AUC 0.5 is guessing, 1.0 is certainty. Members are a random 1,849 of the training patients, as many as the holdout.",
+      "text": "Privacy by attack Two attacks, both against a group the generator never saw Members: 1,849 training patients drawn at random, as many as the holdout has. Non-members: the holdout. Distance to closest record (DCR) For each synthetic record: is the nearest real record a member? No copying: about half the time, 0.5. Membership inference For each real record: guess \"was in training\" from its distance to the nearest synthetic record. AUC 0.5 is guessing, 1.0 is certainty.",
       "href": "../slides/day3.html#attacks"
     },
     {
@@ -1166,8 +1184,8 @@
       "id": "twins",
       "n": 32,
       "session": 4,
-      "title": "Exact twins prove little; the difference from the holdout does",
-      "text": "Lab 3.4 · step 1 Exact twins prove little; the difference from the holdout does 27% of members have an exact twin in the trees' patient table 21% of non-members, never seen by the generator, have one too So never count matches alone: compare members with non-members.",
+      "title": "27% of members have an exact twin. Is that a leak?",
+      "text": "The first number 27% of members have an exact twin. Is that a leak? 27% of members have an exact twin in the trees' patient table 21% of non-members, never seen by the generator, have one too Never count matches alone: compare members with non-members.",
       "href": "../slides/day3.html#twins"
     },
     {
@@ -1175,8 +1193,8 @@
       "id": "attack-results",
       "n": 33,
       "session": 4,
-      "title": "Per table: the trees pass narrowly, the vendor fails outright",
-      "text": "Lab 3.4 · steps 2 to 5 Per table: the trees pass narrowly, the vendor fails outright Generator Table DCR share Membership AUC Passes Independent patients / encounters 0.49 / 0.50 0.52 / 0.51 yes Trees patients / encounters 0.52 / 0.50 0.55 / 0.51 yes Vendor patients / encounters 0.69 / 0.72 0.90 / 1.00 no Thresholds set by the release board before the results: DCR share ≤ 0.55, AUC ≤ 0.60.",
+      "title": "The consortium's release board set its limits first. Which files pass?",
+      "text": "Table by table The consortium's release board set its limits first. Which files pass? Limits: DCR share at most 0.55, membership AUC at most 0.60, on every table. Generator Table DCR share Membership AUC Passes Independent patients / encounters 0.49 / 0.50 0.52 / 0.51 yes Trees patients / encounters 0.52 / 0.50 0.55 / 0.51 yes Vendor patients / encounters 0.69 / 0.72 0.90 / 1.00 no",
       "href": "../slides/day3.html#attack-results"
     },
     {
@@ -1184,8 +1202,8 @@
       "id": "vendor",
       "n": 34,
       "session": 4,
-      "title": "\"Fully synthetic, privacy-safe\": 90% of real stays are still there",
-      "text": "Lab 3.4 · step 4 \"Fully synthetic, privacy-safe\": 90% of real stays are still there New identifiers V000001… 1% noise on creatinine and glucose Everything else: the real rows Measured 90% of real training encounters have a vendor record within 0.05 in scaled distance. Membership AUC on encounters: 1.00. \"Synthetic\" names a process, not a property. Ask for the method, the holdout and the attack results per table, or run them yourself.",
+      "title": "How did the vendor make this file?",
+      "text": "The label said \"fully synthetic, privacy-safe\" How did the vendor make this file? Measured 90% of real training encounters have a vendor record within 0.05 in scaled distance. Membership AUC on encounters: 1.00. The real rows New identifiers V000001… 1% noise on creatinine and glucose \"Synthetic\" names a process, not a property. Ask for the method, the holdout and the attack results per table, or run them yourself.",
       "href": "../slides/day3.html#vendor"
     },
     {
@@ -1193,8 +1211,8 @@
       "id": "two-promises",
       "n": 35,
       "session": 4,
-      "title": "Measured attacks or a privacy budget: two different promises",
-      "text": "A formal guarantee Measured attacks or a privacy budget: two different promises Measured attacks (today) These attacks failed on this file. A stronger attacker, or a rare patient, may still succeed. A generator trained with differential privacy A bound, ε, on what any one patient can change, whatever the attack. Rare cells and relations lose accuracy first. A synthetic release from such a generator spends budget like any other release. Tomorrow's ledger counts it.",
+      "title": "Measured attacks and a formal guarantee are different promises",
+      "text": "What can you promise a patient? Measured attacks and a formal guarantee are different promises Measured attacks (today) These attacks failed on this file. A stronger attacker, or a rare patient, may still succeed. A generator trained with differential privacy Noise added by rule sets a limit, ε (epsilon), on what any one patient can change, whatever the attack. Rare cells and relations lose accuracy first. Day 4 session 2 works with this limit.",
       "href": "../slides/day3.html#two-promises"
     },
     {
@@ -1230,7 +1248,7 @@
       "n": 39,
       "session": 4,
       "title": "Day 4: Protect and decide",
-      "text": "Next Day 4: Protect and decide Encounter sequences, monthly statistics under one budget, a rate pooled without pooling records, and the release decision for the university.",
+      "text": "Next Day 4: Protect and decide How much a history of stays gives away, monthly statistics that protect every patient, a rate pooled without pooling records, and the release decision for the university.",
       "href": "../slides/day3.html#next"
     },
     {
@@ -1275,7 +1293,7 @@
       "n": 5,
       "session": 1,
       "title": "On one table, 4% of patients are unique",
-      "text": "The usual estimate On one table, 4% of patients are unique 4.2% of 4,151 patients unique on sex, year of birth and region Recap from DS-309 Uniqueness and k-anonymity on a single table. Today the table has a history attached: stays, months, diagnoses.",
+      "text": "The usual estimate On one table, 4% of patients are unique 4.2% of 4,151 patients unique on sex, year of birth and region But the extract has a history attached Stays, months, diagnoses. A longitudinal record follows one person over time.",
       "href": "../slides/day4.html#single-table"
     },
     {
@@ -1301,8 +1319,8 @@
       "id": "risk-by-known",
       "n": 8,
       "session": 1,
-      "title": "Two known stays, with sex and birth year, single out 97% of the patients who have them",
-      "text": "Lab 4.1 · step 3 Two known stays, with sex and birth year, single out 97% of the patients who have them Known stays (month, diagnosis) Patients with that many Stays only + sex, year of birth 1 4,151 0.0% 40.1% 2 2,809 12.4% 96.6% 3 1,395 90.5% 100%",
+      "title": "How many known stays single out a patient?",
+      "text": "Measured on 4,151 patients How many known stays single out a patient? Known stays (month, diagnosis) Patients with that many Unique on stays only + sex, year of birth 1 4,151 0.0% 40.1% 2 2,809 12.4% 96.6% 3 1,395 90.5% 100% Two stays, sex and year of birth find 97% of the patients who have two.",
       "href": "../slides/day4.html#risk-by-known"
     },
     {
@@ -1310,8 +1328,8 @@
       "id": "levers",
       "n": 9,
       "session": 1,
-      "title": "Coarsening helps; truncation made it worse",
-      "text": "Lab 4.1 · step 4 Coarsening helps; truncation made it worse Release Adversary knows Unique as is sex, year of birth, 2 stays 96.6% coarsened: decade, quarter sex, decade, 2 stays 20.6% coarsened sex, decade, 3 stays 78.0% coarsened, at most 2 stays sex, decade, 2 stays 47.2% Truncation dropped 24% of the stays, the repeat stays where readmissions happen.",
+      "title": "Two ways to change a history before release",
+      "text": "Lowering the risk Two ways to change a history before release Coarsening: wider values, a decade for a year, a quarter for a month. Truncation: at most so many stays per patient. Release Adversary knows Unique as is sex, year of birth, 2 stays 96.6% coarsened sex, decade, 2 stays 20.6% coarsened sex, decade, 3 stays 78.0% coarsened, at most 2 stays sex, decade, 2 stays 47.2% Other patients' later stays were the crowd a person hid in. Truncation dropped 24% of the stays, and made it worse. Measure every change.",
       "href": "../slides/day4.html#levers"
     },
     {
@@ -1346,8 +1364,8 @@
       "id": "dp-recap",
       "n": 13,
       "session": 2,
-      "title": "Noise calibrated to how much one person can change the answer",
-      "text": "Recap from DS-309 Noise calibrated to how much one person can change the answer Privacy unit : whose presence is hidden (here: a patient). Contribution bound : the most one unit changes the statistic. Laplace scale = bound ÷ ε; expected absolute error = scale. New today Many releases, not one: how their budgets combine (sequential and parallel composition), and a ledger that enforces the total.",
+      "title": "Four words of differential privacy",
+      "text": "Before the year of releases Four words of differential privacy The privacy unit is whose presence is hidden: here, a patient. The contribution bound is the most one unit can change the statistic. Laplace noise is random error added to the result. Its expected size is the bound ÷ ε. The privacy budget is the total ε you allow: less ε, more noise, more privacy. New today: many releases under one budget.",
       "href": "../slides/day4.html#dp-recap"
     },
     {
@@ -1355,8 +1373,8 @@
       "id": "contribution",
       "n": 14,
       "session": 2,
-      "title": "Count readmitted patients, not readmitted stays",
-      "text": "Lab 4.2 · step 1 Count readmitted patients, not readmitted stays Stays One patient had up to 3 readmitted stays in a month: the noise would need to cover 3. Patients Each patient moves each month's count by at most 1: about 140 to 200 a month in 2025. The bound is the sensitivity: the noise is scaled to it, so a smaller bound means less noise for the same ε.",
+      "title": "A dashboard of readmissions: count the stays, or the patients?",
+      "text": "Before any noise A dashboard of readmissions: count the stays, or the patients? Stays One patient had up to 3 readmitted stays in a month: the noise would need to cover 3. Patients Each patient moves each month's count by at most 1: about 140 to 200 a month in 2025. This bound is the statistic's sensitivity: the noise is scaled to it, so a smaller bound means less noise for the same ε.",
       "href": "../slides/day4.html#contribution"
     },
     {
@@ -1364,8 +1382,8 @@
       "id": "sequential",
       "n": 15,
       "session": 2,
-      "title": "Sequential composition: releases about the same people add up",
-      "text": "Composition · 1 Sequential composition: releases about the same people add up The rule If the same patients can be in every release, the budgets add: ε₁ + ε₂ + … + εₖ. In Lab 4.2 Twelve monthly counts at ε = 1/12 each cost ε = 1 for the year. A thirteenth release needs more budget. The rule holds whatever the releases are: counts, means, a model, a synthetic table.",
+      "title": "Each monthly count costs ε = 1/12. What does the year cost?",
+      "text": "Twelve releases Each monthly count costs ε = 1/12. What does the year cost? The sum Twelve counts cost ε = 1. A patient can be in several of them. A thirteenth release needs more budget. Sequential composition If the same patients can be in every release, the budgets add: ε₁ + ε₂ + … + εₖ. The rule does not depend on the statistic: counts, means, a trained model.",
       "href": "../slides/day4.html#sequential"
     },
     {
@@ -1373,8 +1391,8 @@
       "id": "parallel",
       "n": 16,
       "session": 2,
-      "title": "Parallel composition: disjoint groups of people cost the largest share, not the sum",
-      "text": "Composition · 2 Parallel composition: disjoint groups of people cost the largest share, not the sum One month's counts, each at ε = 1/12 Who is in them Total ε By region of residence, 7 counts each patient in exactly one 1/12 By hospital group, 3 counts 1,533 of 7,021 patients (22%) seen at two or three groups 3/12 Disjoint means disjoint in people, not in rows. Fix the groups before you look at the data.",
+      "title": "What do seven counts cost, if nobody is in two of them?",
+      "text": "One month, split into groups What do seven counts cost, if nobody is in two of them? One month's counts, each at ε = 1/12 Who is in them Total ε By region of residence, 7 counts each patient in exactly one 1/12 By hospital group, 3 counts 1,533 of 7,021 patients (22%) seen at two or three groups 3/12 Parallel composition: disjoint groups of people cost the largest share, not the sum. Disjoint in people, not in rows. Fix the groups before you look at the data.",
       "href": "../slides/day4.html#parallel"
     },
     {
@@ -1382,8 +1400,8 @@
       "id": "ledger",
       "n": 17,
       "session": 2,
-      "title": "One budget, two allocations, a ledger that refuses",
-      "text": "Lab 4.2 · steps 2 and 3 One budget, two allocations, a ledger that refuses Allocation of ε = 1 for 2025 Releases ε each Expected error A: monthly counts 12 1/12 12 patients (about 7%) B: quarterly counts 4 1/4 4 patients (under 1%) refused: everything at once needs ε=1.0000, 0.9167 left",
+      "title": "Twelve monthly counts or four quarterly ones, for the same ε = 1",
+      "text": "One budget for 2025 Twelve monthly counts or four quarterly ones, for the same ε = 1 Allocation Releases ε each Expected error A: monthly counts 12 1/12 12 patients (about 7%) B: quarterly counts 4 1/4 4 patients (under 1%) A ledger charges every release and refuses one that would overspend: refused: everything at once needs ε=1.0000, 0.9167 left",
       "href": "../slides/day4.html#ledger"
     },
     {
@@ -1391,8 +1409,8 @@
       "id": "error-budget",
       "n": 18,
       "session": 2,
-      "title": "Error falls as one over the budget",
-      "text": "Lab 4.2 · step 4 Error falls as one over the budget Yearly ε 0.1 0.25 0.5 1 2 4 Mean absolute error, monthly count (measured) 118.9 48.7 24.4 11.4 6.1 3.0 Expected: 12 ÷ ε 120 48 24 12 6 3 200 repetitions of the twelve releases per budget. The lab plots it to error_budget.png.",
+      "title": "The board wants half the error. What does it cost?",
+      "text": "Twelve monthly counts, measured The board wants half the error. What does it cost? Yearly ε 0.1 0.25 0.5 1 2 4 Mean absolute error, monthly count 118.9 48.7 24.4 11.4 6.1 3.0 Expected: 12 ÷ ε 120 48 24 12 6 3 200 repetitions of the twelve releases per budget. The lab plots it to error_budget.png. Error falls as one over the budget.",
       "href": "../slides/day4.html#error-budget"
     },
     {
@@ -1400,8 +1418,8 @@
       "id": "averaging",
       "n": 19,
       "session": 2,
-      "title": "Free re-releases undo the noise",
-      "text": "Lab 4.2 · step 5 Free re-releases undo the noise Nightly copies of January, averaged Estimate 1 158.0 10 154.2 365 155.5 true value 154 Charged to the ledger Twelve nights at ε = 1/12, then refused. Or store the first noisy value and serve it again: that costs nothing.",
+      "title": "January is recomputed every night with fresh noise. What can a reader do?",
+      "text": "A dashboard that refreshes January is recomputed every night with fresh noise. What can a reader do? The true count, never published, is 154. The first night showed 158.0. Nightly copies of January, averaged Estimate 1 158.0 10 154.2 365 155.5 Charged to the ledger Twelve nights at ε = 1/12, then refused. Or store the first noisy value and serve it again: that costs nothing.",
       "href": "../slides/day4.html#averaging"
     },
     {
@@ -1409,8 +1427,8 @@
       "id": "every-release",
       "n": 20,
       "session": 2,
-      "title": "Every answer that leaves the data is charged, whatever it is called",
-      "text": "What counts as a release Every answer that leaves the data is charged, whatever it is called A dashboard that recomputes a past month. A re-run after a bug fix. A synthetic table from a generator trained with differential privacy. One extra question from the ministry. The ledger is the release register Who asked, what, ε, the date. If a release is not in it, the guarantee no longer holds.",
+      "title": "Which of these four spend budget?",
+      "text": "What counts as a release Which of these four spend budget? A dashboard that recomputes a past month. A re-run after a bug fix. A synthetic table from a generator trained with differential privacy. One extra question from the ministry. All four Every new answer that leaves the data is charged, whatever it is called. The ledger is the release register: who asked, what, ε, the date. If a release is not in it, the guarantee no longer holds.",
       "href": "../slides/day4.html#every-release"
     },
     {
@@ -1455,7 +1473,7 @@
       "n": 25,
       "session": 3,
       "title": "Masks that cancel in the sum",
-      "text": "Lab 4.3 · steps 2 and 3 Masks that cancel in the sum 1 · Agree each pair of sites shares a random mask → 2 · Mask add masks with later sites, subtract with earlier ones → 3 · Sum the aggregator adds three random-looking numbers: the masks cancel Result. 2,023 readmitted of 13,258 stays: 15.26%, exact, and no site's count was ever seen.",
+      "text": "Secure aggregation, step by step Masks that cancel in the sum 1 · Agree each pair of sites shares a random mask → 2 · Mask add masks with later sites, subtract with earlier ones → 3 · Sum the aggregator adds three random-looking numbers: the masks cancel Result. 2,023 readmitted of 13,258 stays: 15.26%, exact, and no site's count was ever seen.",
       "href": "../slides/day4.html#shares-masks"
     },
     {
@@ -1463,8 +1481,8 @@
       "id": "dropout",
       "n": 26,
       "session": 3,
-      "title": "A site drops out after agreeing its masks",
-      "text": "Lab 4.3 · step 4 A site drops out after agreeing its masks Two masked values arrive; hospital group H1's masks are left in the sum. The survivors reveal the masks they shared with H1; the aggregator removes them: 1,369. The rule that follows Once recovery starts, a late value from H1 is refused: its masks are now known, so it could be unmasked alone.",
+      "title": "H1 agrees its masks, then goes silent. Can the sum be read?",
+      "text": "A site is lost H1 agrees its masks, then goes silent. Can the sum be read? No: two masked values arrive, and H1's masks are left in the sum. The survivors reveal the masks they shared with H1; the aggregator removes them: 1,369. A late value is refused Once recovery starts, H1's masks are known, so its value could be unmasked alone.",
       "href": "../slides/day4.html#dropout"
     },
     {
@@ -1472,8 +1490,8 @@
       "id": "output-reveals",
       "n": 27,
       "session": 3,
-      "title": "The total is exact, so subtraction works",
-      "text": "Lab 4.3 · step 5 The total is exact, so subtraction works Two sites collude Total 2,023 minus H2's 688 and H3's 681: H1's 654, exactly. A small subgroup Obstetric stays followed by readmission: total 17. The other two subtract theirs: H1 had 2. Protect the output too: minimum sites and people per cell, and noise on the published total (the stretch adds Laplace noise, ε = 0.5).",
+      "title": "The exact total is published: 2,023. What can H2 and H3 work out?",
+      "text": "After the protocol The exact total is published: 2,023. What can H2 and H3 work out? Two sites collude Total 2,023 minus H2's 688 and H3's 681: H1's 654, exactly. A small subgroup Obstetric stays followed by readmission: total 17. The other two subtract theirs: H1 had 2. Protect the output too: minimum sites and people per cell, and noise on the published total (the stretch adds Laplace noise, ε = 0.5).",
       "href": "../slides/day4.html#output-reveals"
     },
     {
@@ -1518,7 +1536,7 @@
       "n": 32,
       "session": 4,
       "title": "The university's request, as it arrived",
-      "text": "Lab 4.4 · step 1 The university's request, as it arrived Purpose a 30-day readmission model for a thesis and papers; \"may later be offered to hospitals\" Data all patient and encounter columns, record level, 2025 Access a shared drive, open to the group's students; 24 months Approval institutional approval not attached; sent by email, not on the request form",
+      "text": "On the board's table The university's request, as it arrived Purpose a 30-day readmission model for a thesis and papers; \"may later be offered to hospitals\" Data all patient and encounter columns, record level, 2025 Access a shared drive, open to the group's students; 24 months Approval institutional approval not attached; sent by email, not on the request form",
       "href": "../slides/day4.html#the-request"
     },
     {
@@ -1527,7 +1545,7 @@
       "n": 33,
       "session": 4,
       "title": "What the request is tested against",
-      "text": "The national frameworks What the request is tested against Data Sharing Policy: eight principles Data sharing culture, single source of truth, legitimate purpose, authorized access, transparency, collective accountability, data security, ethical data use. Secondary use: the applicant Legitimate purpose, not profit-oriented; the minimum necessary data; to the data source entity; an academic applicant through the institution with written approval; the request form. And the Personal Data Protection Law (PDPL): health data is sensitive; pseudonymised data remains personal data.",
+      "text": "The national frameworks What the request is tested against Secondary use: using data for a purpose other than the one it was collected for. Secondary use: the applicant Legitimate purpose, not profit-oriented; the minimum necessary data; to the data source entity; an academic applicant through the institution with written approval; the request form. Data Sharing Policy: eight principles Data sharing culture, single source of truth, legitimate purpose, authorized access, transparency, collective accountability, data security, ethical data use. And the Personal Data Protection Law (PDPL): health data is sensitive; pseudonymised data remains personal data.",
       "href": "../slides/day4.html#national-rules"
     },
     {
@@ -1535,8 +1553,8 @@
       "id": "checklist",
       "n": 34,
       "session": 4,
-      "title": "Five requirements fail before any question of method",
-      "text": "Lab 4.4 · step 2 Five requirements fail before any question of method Rule Status Academic applicant applies through the institution, with written approval not met Minimum necessary data (all columns requested; the model needs eleven features) not met Complete request form not met Authorized access, data security (a shared drive open to students) not met Legitimate purpose, transparency, collective accountability, ethical use condition",
+      "title": "The request against the rules",
+      "text": "Rule by rule The request against the rules Rule Status Academic applicant applies through the institution, with written approval not met Minimum necessary data (all columns requested; the model needs eleven features) not met Complete request form not met Authorized access, data security (a shared drive open to students) not met Legitimate purpose, transparency, collective accountability, ethical use condition Five requirements fail before any question of method.",
       "href": "../slides/day4.html#checklist"
     },
     {
@@ -1544,8 +1562,8 @@
       "id": "decision",
       "n": 35,
       "session": 4,
-      "title": "Conditional approval, with every number behind it",
-      "text": "Lab 4.4 · steps 3 and 4 Conditional approval, with every number behind it Method : the synthetic pair for development; the final model fitted by the consortium on real data from the group's code. Why not an extract : 97% unique at two known stays. Utility : AUC 0.705 against 0.706; risk ratio 1.91 inside 1.84 to 2.33. Residual risk : membership AUC 0.55 and 0.51, under 0.60. Conditions and approver Resubmission on the form, with institutional and ethics approval; an agreement naming users, purpose and term; no onward sharing; deletion confirmed. Approver: the consortium director; adviser: the data protection officer.",
+      "title": "Which method, at what risk, and on what conditions?",
+      "text": "The board decides Which method, at what risk, and on what conditions? Method : the synthetic pair for development; the final model fitted by the consortium on real data from the group's code. Why not an extract : 97% unique at two known stays. Utility : AUC 0.705 against 0.706; risk ratio 1.91 inside 1.84 to 2.33. Residual risk : membership AUC 0.55 and 0.51, under 0.60. Conditional approval Resubmission on the form, with institutional and ethics approval; an agreement naming users, purpose and term; no onward sharing; deletion confirmed. Approver: the consortium director; adviser: the data protection officer. Written down with every number, this is the release decision record.",
       "href": "../slides/day4.html#decision"
     },
     {
@@ -1671,7 +1689,7 @@
       "n": 10,
       "session": 0,
       "title": "Keep going",
-      "text": "After the course Keep going Your project stays yours: keep it reproducible and add the next improvement you named today Next in the Academy: DS-405 has no successor in the catalog yet; DS-309 and DS-311 remain the references for single-table privacy and contracts At work: pick one release your organisation made this year and write its decision record as in Lab 4.4",
+      "text": "After the course Keep going Your project stays yours: keep it reproducible and add the next improvement you named today Next in the Academy: DS-309 goes deeper into privacy on a single table, DS-311 into data contracts and gates At work: pick one release your organisation made this year and write its decision record as in Lab 4.4",
       "href": "../slides/capstone.html#what-next"
     },
     {

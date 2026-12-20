@@ -1,7 +1,7 @@
 ---
 course: "Data Preparation at Scale: Contracts, Synthetic Data and Privacy"
 code: "DS-405"
-version: "2027.3.0"
+version: "2027.4.0"
 deck: "day4"
 day: 4
 language: "en"
@@ -61,7 +61,7 @@ Course map: Day 4 of 4, session 1 of 4
 
 **4.2%** of 4,151 patients unique on sex, year of birth and region
 
-- **Recap from DS-309.** Uniqueness and k-anonymity on a single table. Today the table has a history attached: stays, months, diagnoses.
+- **But the extract has a history attached.** Stays, months, diagnoses. A longitudinal record follows one person over time.
 
 #### [day4#what-they-know] A relative knows your stays, not your record
 
@@ -81,28 +81,32 @@ Course map: Day 4 of 4, session 1 of 4
 
 - **So measure it.** Count how many patients match what an adversary could know, for one, two and three known stays.
 
-#### [day4#risk-by-known] Two known stays, with sex and birth year, single out 97% of the patients who have them
+#### [day4#risk-by-known] How many known stays single out a patient?
 
-*Lab 4.1 · step 3*
+*Measured on 4,151 patients*
 
-| Known stays (month, diagnosis) | Patients with that many | Stays only | + sex, year of birth |
+| Known stays (month, diagnosis) | Patients with that many | Unique on stays only | + sex, year of birth |
 | --- | --- | --- | --- |
 | 1 | 4,151 | 0.0% | 40.1% |
 | 2 | 2,809 | 12.4% | 96.6% |
 | 3 | 1,395 | 90.5% | 100% |
 
-#### [day4#levers] Coarsening helps; truncation made it worse
+Two stays, sex and year of birth find 97% of the patients who have two.
 
-*Lab 4.1 · step 4*
+#### [day4#levers] Two ways to change a history before release
+
+*Lowering the risk*
+
+Coarsening: wider values, a decade for a year, a quarter for a month. Truncation: at most so many stays per patient.
 
 | Release | Adversary knows | Unique |
 | --- | --- | --- |
 | as is | sex, year of birth, 2 stays | 96.6% |
-| coarsened: decade, quarter | sex, decade, 2 stays | 20.6% |
+| coarsened | sex, decade, 2 stays | 20.6% |
 | coarsened | sex, decade, 3 stays | 78.0% |
 | coarsened, at most 2 stays | sex, decade, 2 stays | 47.2% |
 
-Truncation dropped 24% of the stays, the repeat stays where readmissions happen.
+Other patients' later stays were the crowd a person hid in. Truncation dropped 24% of the stays, and made it worse. Measure every change.
 
 #### [day4#check-longitudinal] Which number to report
 
@@ -143,84 +147,92 @@ Measure re-identification risk when encounter sequences act as quasi-identifiers
 
 Course map: Day 4 of 4, session 2 of 4
 
-#### [day4#dp-recap] Noise calibrated to how much one person can change the answer
+#### [day4#dp-recap] Four words of differential privacy
 
-*Recap from DS-309*
+*Before the year of releases*
 
-- **Privacy unit**: whose presence is hidden (here: a patient).
-- **Contribution bound**: the most one unit changes the statistic.
-- **Laplace scale** = bound ÷ ε; expected absolute error = scale.
+- The privacy unit is whose presence is hidden: here, a patient.
+- The contribution bound is the most one unit can change the statistic.
+- Laplace noise is random error added to the result. Its expected size is the bound ÷ ε.
+- The privacy budget is the total ε you allow: less ε, more noise, more privacy.
 
-- **New today.** Many releases, not one: how their budgets combine (sequential and parallel composition), and a ledger that enforces the total.
+New today: many releases under one budget.
 
-#### [day4#contribution] Count readmitted patients, not readmitted stays
+#### [day4#contribution] A dashboard of readmissions: count the stays, or the patients?
 
-*Lab 4.2 · step 1*
+*Before any noise*
 
 - **Stays.** One patient had up to **3** readmitted stays in a month: the noise would need to cover 3.
 - **Patients.** Each patient moves each month's count by at most **1**: about 140 to 200 a month in 2025.
 
-The bound is the sensitivity: the noise is scaled to it, so a smaller bound means less noise for the same ε.
+This bound is the statistic's sensitivity: the noise is scaled to it, so a smaller bound means less noise for the same ε.
 
-#### [day4#sequential] Sequential composition: releases about the same people add up
+#### [day4#sequential] Each monthly count costs ε = 1/12. What does the year cost?
 
-*Composition · 1*
+*Twelve releases*
 
-- **The rule.** If the same patients can be in every release, the budgets add: ε₁ + ε₂ + … + εₖ.
-- **In Lab 4.2.** Twelve monthly counts at ε = 1/12 each cost ε = 1 for the year. A thirteenth release needs more budget.
+- **The sum.** Twelve counts cost ε = 1. A patient can be in several of them. A thirteenth release needs more budget.
+- **Sequential composition.** If the same patients can be in every release, the budgets add: ε₁ + ε₂ + … + εₖ.
 
-The rule holds whatever the releases are: counts, means, a model, a synthetic table.
+The rule does not depend on the statistic: counts, means, a trained model.
 
-#### [day4#parallel] Parallel composition: disjoint groups of people cost the largest share, not the sum
+#### [day4#parallel] What do seven counts cost, if nobody is in two of them?
 
-*Composition · 2*
+*One month, split into groups*
 
 | One month's counts, each at ε = 1/12 | Who is in them | Total ε |
 | --- | --- | --- |
 | By region of residence, 7 counts | each patient in exactly one | 1/12 |
 | By hospital group, 3 counts | 1,533 of 7,021 patients (22%) seen at two or three groups | 3/12 |
 
-Disjoint means disjoint in people, not in rows. Fix the groups before you look at the data.
+Parallel composition: disjoint groups of people cost the largest share, not the sum.
 
-#### [day4#ledger] One budget, two allocations, a ledger that refuses
+Disjoint in people, not in rows. Fix the groups before you look at the data.
 
-*Lab 4.2 · steps 2 and 3*
+#### [day4#ledger] Twelve monthly counts or four quarterly ones, for the same ε = 1
 
-| Allocation of ε = 1 for 2025 | Releases | ε each | Expected error |
+*One budget for 2025*
+
+| Allocation | Releases | ε each | Expected error |
 | --- | --- | --- | --- |
 | A: monthly counts | 12 | 1/12 | 12 patients (about 7%) |
 | B: quarterly counts | 4 | 1/4 | 4 patients (under 1%) |
+
+A ledger charges every release and refuses one that would overspend:
 
 ```
 # file: ledger
 refused: everything at once needs ε=1.0000, 0.9167 left
 ```
 
-#### [day4#error-budget] Error falls as one over the budget
+#### [day4#error-budget] The board wants half the error. What does it cost?
 
-*Lab 4.2 · step 4*
+*Twelve monthly counts, measured*
 
 | Yearly ε | 0.1 | 0.25 | 0.5 | 1 | 2 | 4 |
 | --- | --- | --- | --- | --- | --- | --- |
-| Mean absolute error, monthly count (measured) | 118.9 | 48.7 | 24.4 | 11.4 | 6.1 | 3.0 |
+| Mean absolute error, monthly count | 118.9 | 48.7 | 24.4 | 11.4 | 6.1 | 3.0 |
 | Expected: 12 ÷ ε | 120 | 48 | 24 | 12 | 6 | 3 |
 
 200 repetitions of the twelve releases per budget. The lab plots it to error_budget.png.
 
-#### [day4#averaging] Free re-releases undo the noise
+Error falls as one over the budget.
 
-*Lab 4.2 · step 5*
+#### [day4#averaging] January is recomputed every night with fresh noise. What can a reader do?
+
+*A dashboard that refreshes*
+
+The true count, never published, is 154. The first night showed 158.0.
 
 | Nightly copies of January, averaged | Estimate |
 | --- | --- |
 | 1 | 158.0 |
 | 10 | 154.2 |
 | 365 | 155.5 |
-| true value | 154 |
 
 - **Charged to the ledger.** Twelve nights at ε = 1/12, then refused. Or store the first noisy value and serve it again: that costs nothing.
 
-#### [day4#every-release] Every answer that leaves the data is charged, whatever it is called
+#### [day4#every-release] Which of these four spend budget?
 
 *What counts as a release*
 
@@ -229,7 +241,9 @@ refused: everything at once needs ε=1.0000, 0.9167 left
 - A synthetic table from a generator trained with differential privacy.
 - One extra question from the ministry.
 
-- **The ledger is the release register.** Who asked, what, ε, the date. If a release is not in it, the guarantee no longer holds.
+- **All four.** Every new answer that leaves the data is charged, whatever it is called.
+
+**The ledger is the release register:** who asked, what, ε, the date. If a release is not in it, the guarantee no longer holds.
 
 #### [day4#check-budget] The nightly dashboard
 
@@ -281,7 +295,7 @@ Course map: Day 4 of 4, session 3 of 4
 
 #### [day4#shares-masks] Masks that cancel in the sum
 
-*Lab 4.3 · steps 2 and 3*
+*Secure aggregation, step by step*
 
 1. **1 · Agree** each pair of sites shares a random mask
 2. **2 · Mask** add masks with later sites, subtract with earlier ones
@@ -289,18 +303,18 @@ Course map: Day 4 of 4, session 3 of 4
 
 > **Result.** 2,023 readmitted of 13,258 stays: 15.26%, exact, and no site's count was ever seen.
 
-#### [day4#dropout] A site drops out after agreeing its masks
+#### [day4#dropout] H1 agrees its masks, then goes silent. Can the sum be read?
 
-*Lab 4.3 · step 4*
+*A site is lost*
 
-- Two masked values arrive; hospital group H1's masks are left in the sum.
+- No: two masked values arrive, and H1's masks are left in the sum.
 - The survivors reveal the masks they shared with H1; the aggregator removes them: 1,369.
 
-- **The rule that follows.** Once recovery starts, a late value from H1 is refused: its masks are now known, so it could be unmasked alone.
+- **A late value is refused.** Once recovery starts, H1's masks are known, so its value could be unmasked alone.
 
-#### [day4#output-reveals] The total is exact, so subtraction works
+#### [day4#output-reveals] The exact total is published: 2,023. What can H2 and H3 work out?
 
-*Lab 4.3 · step 5*
+*After the protocol*
 
 - **Two sites collude.** Total 2,023 minus H2's 688 and H3's 681: H1's 654, exactly.
 - **A small subgroup.** Obstetric stays followed by readmission: total 17. The other two subtract theirs: H1 had 2.
@@ -360,7 +374,7 @@ Course map: Day 4 of 4, session 4 of 4
 
 #### [day4#the-request] The university's request, as it arrived
 
-*Lab 4.4 · step 1*
+*On the board's table*
 
 | Purpose | a 30-day readmission model for a thesis and papers; "may later be offered to hospitals" |
 | --- | --- |
@@ -372,14 +386,16 @@ Course map: Day 4 of 4, session 4 of 4
 
 *The national frameworks*
 
-- **Data Sharing Policy: eight principles.** Data sharing culture, single source of truth, legitimate purpose, authorized access, transparency, collective accountability, data security, ethical data use.
+Secondary use: using data for a purpose other than the one it was collected for.
+
 - **Secondary use: the applicant.** Legitimate purpose, not profit-oriented; the minimum necessary data; to the data source entity; an academic applicant through the institution with written approval; the request form.
+- **Data Sharing Policy: eight principles.** Data sharing culture, single source of truth, legitimate purpose, authorized access, transparency, collective accountability, data security, ethical data use.
 
 And the Personal Data Protection Law (PDPL): health data is sensitive; pseudonymised data remains personal data.
 
-#### [day4#checklist] Five requirements fail before any question of method
+#### [day4#checklist] The request against the rules
 
-*Lab 4.4 · step 2*
+*Rule by rule*
 
 | Rule | Status |
 | --- | --- |
@@ -389,16 +405,20 @@ And the Personal Data Protection Law (PDPL): health data is sensitive; pseudonym
 | Authorized access, data security (a shared drive open to students) | not met |
 | Legitimate purpose, transparency, collective accountability, ethical use | condition |
 
-#### [day4#decision] Conditional approval, with every number behind it
+Five requirements fail before any question of method.
 
-*Lab 4.4 · steps 3 and 4*
+#### [day4#decision] Which method, at what risk, and on what conditions?
+
+*The board decides*
 
 - **Method**: the synthetic pair for development; the final model fitted by the consortium on real data from the group's code.
 - **Why not an extract**: 97% unique at two known stays.
 - **Utility**: AUC 0.705 against 0.706; risk ratio 1.91 inside 1.84 to 2.33.
 - **Residual risk**: membership AUC 0.55 and 0.51, under 0.60.
 
-- **Conditions and approver.** Resubmission on the form, with institutional and ethics approval; an agreement naming users, purpose and term; no onward sharing; deletion confirmed. Approver: the consortium director; adviser: the data protection officer.
+- **Conditional approval.** Resubmission on the form, with institutional and ethics approval; an agreement naming users, purpose and term; no onward sharing; deletion confirmed. Approver: the consortium director; adviser: the data protection officer.
+
+Written down with every number, this is the release decision record.
 
 #### [day4#check-decision] The decision
 

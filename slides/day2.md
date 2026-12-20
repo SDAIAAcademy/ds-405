@@ -1,7 +1,7 @@
 ---
 course: "Data Preparation at Scale: Contracts, Synthetic Data and Privacy"
 code: "DS-405"
-version: "2027.3.0"
+version: "2027.4.0"
 deck: "day2"
 day: 2
 language: "en"
@@ -55,7 +55,7 @@ Data Science Track · 4 teaching days + capstone day · 4 sessions · 4 labs · 
 
 Course map: Day 2 of 4, session 1 of 4
 
-#### [day2#the-lake] Thirty million rows in 88 MB of partitioned Parquet
+#### [day2#the-lake] One year from three producers: how big is it on disk?
 
 *The data today*
 
@@ -66,6 +66,8 @@ Course map: Day 2 of 4, session 1 of 4
 | pharmacy | 7,200,144 |
 | total | 30,000,600 |
 
+**88 MB**
+
 ```
 # file: data/lake/raw
 labs/producer=H2/month=2025-01/part-0.parquet
@@ -74,18 +76,20 @@ labs/producer=H2/month=2025-02/part-0.parquet
 labs/producer=H1/month=2025-12/part-0.parquet
 ```
 
-#### [day2#rows-vs-columns] A query that needs three columns should read three columns
+Each folder, here one producer and one month, is a partition.
 
-*Columnar files*
+#### [day2#rows-vs-columns] The query needs three columns. What does each file make you read?
 
-- **A row file (CSV).** Every row is read whole to find three fields in it. Types are guessed on every read.
-- **A column file (Parquet).** Columns stored apart, typed and compressed, with statistics per block: a reader skips what it does not need.
+*Inside a file*
 
-Partitions add a third skip: whole files, by the values in the folder names.
+- **A CSV file.** Stored by row: every row is read, whole.
+- **A Parquet file.** Stored by column, typed and compressed: three are read. Statistics per row group, a block of rows, let a reader skip blocks.
 
-#### [day2#lazy-plans] A lazy query is a plan the optimiser can push into the scan
+Partitions add a third skip: whole files, by their folder names.
 
-*Lab 2.1 · step 2*
+#### [day2#lazy-plans] A lazy query is a plan: nothing runs until you collect it
+
+*The plan of a query*
 
 ```
 # file: q.explain()
@@ -95,25 +99,26 @@ simple π 2/2 ["encounter_id", "value"]
   SELECTION: (col("month") == "2025-09") & (col("test_code") == "CREAT")
 ```
 
-- **3 of 36 files** opened: the month filter pruned the rest.
+- **3 of 36 files** opened: the month filter ruled out the rest.
 - **4 of 8 columns** read: the select and the filter need no more.
+- Moving filters and column lists into the file scan is pushdown.
 
-#### [day2#eager-vs-lazy] Same answer: 40 times faster, a 25th of the memory
+#### [day2#eager-vs-lazy] The eager script needs 2.7 GB. How much does the lazy query need?
 
-*Lab 2.1 · steps 1, 4 and 5*
+*The same question, four ways*
 
 | Query on 30 million rows | Seconds | Peak memory, MB |
 | --- | --- | --- |
-| Eager script (pandas, reads everything) | 19.6 | 2,693 |
+| Eager script (pandas, reads everything first) | 19.6 | 2,693 |
 | Lazy query (Polars) | 0.58 | 391 |
-| Lazy, streaming engine | 0.47 | 112 |
+| Lazy query, run in batches | 0.47 | 112 |
 | DuckDB SQL, same files (stretch) | 1.70 | 198 |
 
-One run on a 14-thread laptop with 34 GB of memory. Your numbers will differ; the order will not.
+One run, 14-thread laptop, 34 GB of memory. Your numbers will differ; the order will not.
 
 #### [day2#same-result-first] A faster query with another answer is a bug
 
-*Lab 2.1 · step 4*
+*Before you celebrate*
 
 - Compare every key and value, with a tolerance stated for floats.
 - Watch joins: an inner join on a filtered side silently drops rows.
@@ -121,13 +126,13 @@ One run on a 14-thread laptop with 34 GB of memory. Your numbers will differ; th
 
 - **Already in the output.** H1, September: mean highest creatinine **1.57**, other months about 140. Lab 2.4 finds out why.
 
-#### [day2#streaming] Streaming processes the files in batches, so memory stays flat
+#### [day2#streaming] Streaming runs the plan on one batch of rows at a time
 
 *Larger than memory*
 
 1. **Scan** a batch of row groups
 2. **Filter and project** in the batch
-3. **Partial aggregates** kept, batch dropped
+3. **Partial aggregates** kept, batch dropped: memory stays flat
 
 > **Not every operation streams.** A global sort or a wide join may fall back to memory. Check the plan, and measure at full size once.
 
@@ -178,11 +183,13 @@ Course map: Day 2 of 4, session 2 of 4
 - **5 January.** H3 sends 700 November encounters, up to 65 days late.
 - **6 January.** H2 corrects the discharge dates of 170 December encounters.
 
-December was released on 2 January. Which parts of 1.2 million rows must change, and only those?
+December was released on 2 January. How do you update only the right months in 1.2 million rows?
 
-#### [day2#recall-idempotent] Idempotent loads are the starting point, not the topic
+#### [day2#recall-idempotent] A load runs twice by mistake. What is in the table?
 
-*Recall from DS-202*
+*Loading*
+
+> **Recap.** A load is idempotent when running it twice leaves the same table as running it once.
 
 | Load | Run twice | A late correction |
 | --- | --- | --- |
@@ -190,27 +197,27 @@ December was released on 2 January. Which parts of 1.2 million rows must change,
 | Overwrite the delivery's partition | same table | sits beside the original |
 | Merge on the business key | same table | replaces the original |
 
-The proof is as before: load every day twice and compare fingerprints. New at scale: **which partitions** a load rewrites.
+The proof: equal fingerprints, a hash of the table's content, after one load and after two.
 
-#### [day2#partition-filter] Partition on the column your queries filter on
+#### [day2#partition-filter] December 2025, from a year stored in two ways
 
-*Lab 2.2 · step 1*
+*Reading one month*
 
 | Query: admissions in December 2025 | Files opened | Rows read |
 | --- | --- | --- |
 | Table partitioned by ward | 5 | 1,200,024 |
 | Table partitioned by admission month | 1 | 100,002 |
 
-A reader skips a folder only when the filter names its column: ask users how they filter first.
+Partition pruning: a reader skips a folder only when the filter names its column. So partition on the column your users filter on.
 
-#### [day2#partition-size] Too fine is slow too: a partition per day makes many small files
+#### [day2#partition-size] Would one partition per day be better still?
 
-*Lab 2.2 · stretch*
+*How fine?*
 
 **373 files** thirteen months by admission day, about 3,300 rows each
 
-- A query over all months took 0.9 s by day and 0.5 s by month.
-- Every file has a fixed cost: open it, read its footer, list it.
+- Reading all months took 0.9 s by day, 0.5 s by month.
+- Every file has a fixed cost: listing, opening, reading its footer.
 - Choose the coarsest partition that still prunes the common filters.
 
 #### [day2#two-clocks] A row has two dates: when it happened and when it arrived
@@ -222,24 +229,24 @@ A reader skips a folder only when the filter names its column: ask users how the
 
 - Landing follows arrival: easy to load, replay and audit.
 - Curated follows the event, which the study filters on.
-- One delivery can touch several partitions, some of them closed.
+- So one delivery can touch several partitions, some of them closed.
 
-#### [day2#touched] Before you load, list the partitions each delivery touches
+#### [day2#touched] List the partitions each delivery touches
 
-*Lab 2.2 · step 2*
+*Before you load*
 
-| Delivered | Admission month | Rows | New | Replace | Most days late |
+| Delivered | Admission month | Rows | Most days late | New | Replace |
 | --- | --- | --- | --- | --- | --- |
-| 3 January | 2025-12 | 3,300 | 3,300 | 0 | 33 |
-| 5 January | 2025-11 | 700 | 700 | 0 | 65 |
-| 6 January | 2025-12 | 170 | 0 | 170 | 36 |
-| Each day | 2026-01 | 3,300 | 3,300 | 0 | 1 |
+| 3 January | 2025-12 | 3,300 | 33 | 3,300 | 0 |
+| 5 January | 2025-11 | 700 | 65 | 700 | 0 |
+| 6 January | 2025-12 | 170 | 36 | 0 | 170 |
+| Each day | 2026-01 | 3,300 | 1 | 3,300 | 0 |
 
 New rows change counts, replacing rows change values: both reopen a released month.
 
 #### [day2#rewrite-touched] Rewrite only the partitions a delivery touches
 
-*Lab 2.2 · step 3*
+*One month at a time*
 
 ```python
 # file: Lab 2.2
@@ -252,28 +259,28 @@ for m in touched_months:
 
 After six deliveries, 3 of 13 partitions changed and 10 kept their fingerprint. A delivery applied again changes nothing.
 
-#### [day2#closed-months] Late rows meet released figures: wait, or restate
+#### [day2#closed-months] December's figure is already out. What do you do with it?
 
 *A rule for late rows*
 
-- **Wait for a window.** Release a month once its rows have had, say, 45 days to arrive.
 - **Release, then restate.** Release on time; list each changed figure in the next release: old value, new value, reason.
+- **Or wait for a window.** Release a month once its rows have had, say, 45 days to arrive.
 
 Either way, write the rule into the contract.
 
-#### [day2#backfill] A fixed job must run again over every month: a backfill
+#### [day2#backfill] The job is fixed. What about the thirteen months it already wrote?
 
-*Reprocessing history*
+*A bug in the length of stay*
 
-- The job counted both the admission and the discharge day; the contract says the difference.
-- So every stay in 13 months is one day too long.
-- Recompute one partition at a time, oldest first, logging each after it is written.
+- The job counted both the admission and the discharge day: every stay is one day too long.
+- Running a fixed job again over past periods is a backfill.
+- One partition at a time, oldest first, each logged after it is written.
 
-**5.463 → 4.463** mean length of stay in days, before and after the backfill
+**5.463 → 4.463** mean length of stay in days, before and after
 
-#### [day2#backfill-resume] A backfill will stop half-way; the re-run must resume, not restart
+#### [day2#backfill-resume] The backfill stops in August. How much does the second run redo?
 
-*Lab 2.2 · step 4*
+*When the worker is lost*
 
 - run 1: January to July 2025 written and logged
 - August: worker lost before the write
@@ -282,31 +289,34 @@ Either way, write the rule into the contract.
 
 Safe because each partition is replaced whole in one commit, and logged only after it.
 
-#### [day2#written-not-found] A file in the table's folder is not a file in the table
+#### [day2#written-not-found] The job wrote February. Why does the study see no rows?
 
-*Lab 2.2 · step 5*
-
-| Curated encounters, after the backfill | Files |
-| --- | --- |
-| Parquet files in the folder | 37 |
-| In the current table | 13 |
-| Replaced, waiting for vacuum | 23 |
-| Never in the table's log | 1 |
+*After the backfill*
 
 - job: wrote February into `admit_month=2026-02/`: "success"
 - study: February: 0 rows
-- glob: February: 3,300 rows; whole folder: 2,926,856 rows, not 1,223,824
-- fix: rows appended through the table's writer: February visible
+- glob: reading the folder: February 3,300 rows; all months 2,926,856, not 1,223,824
+
+| Parquet files in the table's folder | 37 |
+| --- | --- |
+| In the current table | 13 |
+| Replaced, waiting for clean-up | 23 |
+| Never in the table's log | 1 |
+
+- A table format, here Delta, keeps a log of the files that make up the table. Readers trust the log, not the folder.
+- The fix: append the rows through the table's writer.
 
 #### [day2#register-partitions] Compare what the metadata lists with what the folder holds
 
 *Diagnose, then register*
 
-| What you find | Register it by |
+Tables without a log rely on a catalogue, which lists each table's partitions.
+
+| What you find | The cure |
 | --- | --- |
-| Files copied in, or a job that stopped before its commit (a table format such as Delta) | Writing the rows through the table's writer, so a commit lists them |
-| A new folder the catalog has no partition for (a Hive-style catalog) | `ALTER TABLE … ADD PARTITION`, or `MSCK REPAIR TABLE` for every new folder |
-| `month=2026-1` beside `month=2026-01` | Fixing the writer's format: a filter on 2026-01 finds none of its rows |
+| Files the table's log never mentions | Write the rows through the table's writer, so a commit lists them |
+| A new folder the catalogue does not list | Register it: `ALTER TABLE … ADD PARTITION`, or `MSCK REPAIR TABLE` for every new folder |
+| `month=2026-1` beside `month=2026-01` | Fix the writer's format: a filter on 2026-01 finds none of its rows |
 
 #### [day2#check-backfill] Resume the backfill
 
@@ -351,40 +361,42 @@ Course map: Day 2 of 4, session 3 of 4
 
 *The study's question*
 
-- H3's pharmacy system keeps only the current dispensing lines.
+- H3's pharmacy system has one row per dispensing line.
 - A corrected quantity overwrites the old one.
 - A cancelled line disappears.
 
-- **A copy every evening.** Shows the end of each day. Changes between copies, and lines created and cancelled in between, are lost.
+- **A copy every evening?** It misses every change between copies, and lines created and cancelled in between.
 
-#### [day2#reload-or-capture] Copied every 15 minutes, the table is cheaper to follow through its log
+Reading the database's own log of changes instead is change data capture (CDC).
 
-*Recall from DS-202*
+#### [day2#reload-or-capture] A copy every 15 minutes, made in three ways
+
+*The price of a fresh copy*
 
 | One day, 96 copies | Rows read | Deletes seen |
 | --- | --- | --- |
 | Full reload each time | 46,272,005 | all |
 | Query on an updated-at column | 6,171 | 0 of 129 |
-| Log-based change data capture | 6,436 events | 129 of 129 |
+| Change data capture from the log | 6,436 events | 129 of 129 |
 
 One simulated day of a 480,000-line table: 4,416 inserts, 1,891 updates, 129 deletes.
 
 #### [day2#stream-shape] From the database log to a partitioned stream
 
-*Change data capture at scale*
+*From the source to your table*
 
 1. **Database log** every committed change, in order
 2. **Connector** turns changes into events
 3. **Topic** 3 partitions, by line
 4. **Consumer** builds the tables
 
-- **Ordered per partition.** One line's events go to one partition, in order; there is no order across partitions.
-- **At least once.** After a restart, some events arrive twice.
+- **Ordered per partition.** Each partition numbers its events one by one: the offset. There is no order across partitions.
+- **At least once.** While events are kept, none is skipped. After a restart some arrive twice.
 - **Kept for a while.** A consumer away longer than the retention period loses events.
 
-#### [day2#change-event] Each event says where it sits in the log, what changed, and the row after
+#### [day2#change-event] What happened to this dispensing line?
 
-*Lab 2.3 · the data*
+*Three events of one line*
 
 | lsn | op | line_id | atc_code | quantity | commit_ts | partition · offset |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -394,10 +406,11 @@ One simulated day of a 480,000-line table: 4,416 inserts, 1,891 updates, 129 del
 
 - **lsn**, the log sequence number: unique and increasing, in commit order.
 - **op**: c insert, u update, d delete; a delete carries no row.
+- Dispensed, quantity corrected, then cancelled.
 
 #### [day2#log-order] Drop repeats by log position, then apply in log order
 
-*Lab 2.3 · steps 1 and 2*
+*Repeats and order*
 
 | One day of H3's stream | Events or lines |
 | --- | --- |
@@ -408,30 +421,27 @@ One simulated day of a 480,000-line table: 4,416 inserts, 1,891 updates, 129 del
 
 In log order, the last event of each line by lsn decides: 211,092 current lines.
 
-#### [day2#deletes] A delete is a cancelled dispensing: keep it, as an end
+#### [day2#deletes] 1,706 dispensing lines were cancelled in one day
 
-*The change a timed copy never sees*
+*Cancelled lines*
 
-**1,706** lines cancelled during the day
-
-- An updated-at query cannot see a row that no longer exists.
 - Kept by mistake, a cancelled line adds a medicine the patient never took.
 - In the history, a delete closes the line's last version and opens nothing.
 
-#### [day2#history-table] A history table: one row per version, valid from and valid to
+#### [day2#history-table] A history table keeps every version, valid from and valid to
 
-*Lab 2.3 · step 3*
+*One row per version*
 
 | line_id | atc_code | quantity | valid_from | valid_to |
 | --- | --- | --- | --- | --- |
 | H3-RX-0200155 | N02BE01 | 30 | 00:16:57 | 00:46:00 |
 | H3-RX-0200155 | N02BE01 | 58 | 00:46:00 | 01:28:58 |
 
-The day gives 221,811 versions of 212,789 lines. The open versions, with no valid_to, are exactly the current table: 211,092 lines.
+The open versions, with no valid_to, are exactly the current table: 211,092 lines of 221,811 versions.
 
 #### [day2#as-of] An as-of query: what was true at 14:00 on 7 January?
 
-*Lab 2.3 · step 4*
+*One moment*
 
 ```python
 # file: Lab 2.3
@@ -441,12 +451,12 @@ hist.filter((pl.col("valid_from") <= ts) &
 
 | H3's dispensing lines | Lines | Total quantity |
 | --- | --- | --- |
-| At 14:00 | 206,411 | 6,202,052 |
 | At the end of the day | 211,092 | 6,340,222 |
+| At 14:00 | 206,411 | 6,202,052 |
 
-#### [day2#reconcile] Reconcile with a snapshot: the log and the copy disagree
+#### [day2#reconcile] The snapshot, a full copy of the source, disagrees with the log
 
-*Lab 2.3 · step 5*
+*The evening check*
 
 | Evening snapshot against the log's table | Lines |
 | --- | --- |
@@ -457,11 +467,11 @@ hist.filter((pl.col("valid_from") <= ts) &
 - partitions 0, 1: offsets with no jump
 - partition 2: offsets 3,228 to 3,710 never received: 483 events
 
-Log positions may skip numbers; offsets in a partition count one by one, so a jump means lost events.
+Log positions may skip numbers; offsets count one by one, so a jump means lost events.
 
-#### [day2#gap-recovery] A gap cannot be patched: take a new snapshot and mark the gap unknown
+#### [day2#gap-recovery] A gap cannot be patched: start again from a new snapshot
 
-*After a gap*
+*The lost events*
 
 1. **1 · Snapshot** copy the table with its log position
 2. **2 · Restart** read the stream from that position
@@ -473,10 +483,10 @@ Unknown is not "no change": an as-of query inside the gap must say it cannot ans
 
 *Two kinds of history*
 
-- **Table versions (time travel).** What *our table* held after each commit. Record the version read and the output's fingerprint, and a release can be reproduced. Vacuum removes them.
-- **History table.** What *the source* held at any moment, as ordinary rows, for as long as retention allows.
+- **Table versions (time travel).** What *our table* held after each commit. Record the version you read and the output's fingerprint, and a release can be reproduced, until vacuum deletes the replaced files.
+- **History table.** What *the source* held at any moment, as ordinary rows.
 
-Both keep personal data: a deletion request under the Personal Data Protection Law (PDPL) must reach old versions and history rows.
+Both keep personal data: a deletion request under the PDPL must reach old versions and history rows.
 
 #### [day2#check-cdc] A replayed batch
 
@@ -526,32 +536,33 @@ Course map: Day 2 of 4, session 4 of 4
 | 2025-09 | 66.5 |
 | 2025-10 | 90.1 |
 
-Median creatinine, µmol/L, all producers, from yesterday's run without gates (full lake).
+Median creatinine, µmol/L, all producers, from yesterday's run without gates.
 
 #### [day2#gate-per-partition] Gate each partition, so one bad delivery stops alone
 
-*Lab 2.4 · step 1*
+*36 gates, one query*
 
 - The contract's ranges, per test: creatinine 20 to 1,500 µmol/L, glucose 1 to 60 mmol/L.
 - A partition fails if more than 0.5% of its results fall outside.
-- One lazy query gates all 36 partitions.
 
 | Partition | Rows | Invalid |
 | --- | --- | --- |
 | H1, 2025-09 | 600,012 | 100,002 (16.7%) |
 | other 35 |  | 0 |
 
-#### [day2#quarantine] Publish what passed, quarantine what failed, and say what is missing
+One sixth, and there are six tests: every creatinine result is out of range.
 
-*Lab 2.4 · step 2*
+#### [day2#quarantine] Publish what passed, hold what failed, and say what is missing
+
+*After the gate*
 
 1. **35 partitions** published
-2. **H1 2025-09** quarantined until H1 re-sends
+2. **H1 2025-09** in quarantine: kept apart until H1 re-sends
 3. **September figure** 90.2, from 2 producers, flagged
 
-#### [day2#openlineage] A lineage event says which run read what and wrote what
+#### [day2#openlineage] Lineage records which run read what and wrote what
 
-*Lab 2.4 · step 3*
+*One event per run*
 
 ```json
 // file: artifacts/D2_4/today.jsonl
@@ -562,9 +573,11 @@ Median creatinine, µmol/L, all producers, from yesterday's run without gates (f
  "outputs": [{"name": "quarantine/labs/producer=H1/month=2025-09"}]}
 ```
 
-#### [day2#trace-back] Walk the events backwards from the figure to the partition
+The format is OpenLineage, an open standard.
 
-*Lab 2.4 · step 4*
+#### [day2#trace-back] Walk the events backwards from the figure
+
+*From the figure to its source*
 
 - start: `analysis/monthly_creatinine`
 - written by: `consortium.monthly_creatinine`: 36 curated partitions
@@ -609,4 +622,4 @@ Run blocking rules per partition of the lake, quarantine what fails, emit lineag
 
 *Next*
 
-The university wants a copy. Tomorrow you generate synthetic patients and encounters, measure whether the readmission model still works on them, and attack them to see what leaks.
+The university wants a copy. Tomorrow you make artificial patients, test the readmission model on them, and attack them.

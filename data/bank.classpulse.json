@@ -63,9 +63,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000,
-      "slide": 11
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000,
+      "slide": 13
     },
     {
       "id": "check-contract-q1",
@@ -99,19 +99,19 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000,
-      "slide": 21
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000,
+      "slide": 23
     },
     {
       "id": "check-linkage-q1",
       "type": "single",
-      "prompt": "On a new quarter, true pairs score at least 0.86 and look-alike strangers at most 0.82. Which Dice threshold do you set?",
+      "prompt": "On a new quarter, true pairs score at least 0.86 and strangers at most 0.82. Which Dice threshold do you set?",
       "options": [
         "0.75, so that no true pair is missed",
         "1.00, so that only identical filters link",
         "0.84, between the highest stranger and the lowest true pair",
-        "0.80, the value that worked last quarter"
+        "0.80, the highest score of a stranger last quarter"
       ],
       "key": {
         "indices": [
@@ -125,19 +125,19 @@
       "scored": true,
       "timer": 30,
       "displayMode": "full",
-      "explanation": "The threshold belongs in the gap of this quarter's scores, from 0.82 to 0.86. Last quarter's 0.80 now links strangers; 1.00 drops every typing error.",
+      "explanation": "The threshold belongs in the gap of this quarter's scores, from 0.82 to 0.86. At 0.80 this quarter's strangers link too; 1.00 drops every typing error.",
       "misconceptions": [
-        "Keeps every true pair but also links the look-alike strangers above 0.75",
+        "Keeps every true pair but also links the strangers above 0.75",
         "Falls back to exact matching and loses every pair with a typing error",
         "",
-        "Copies last quarter's value, which now links the strangers who score up to 0.82"
+        "Stops at last quarter's strangers, while this quarter's score up to 0.82"
       ],
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000,
-      "slide": 34
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000,
+      "slide": 36
     },
     {
       "id": "check-breaking-q1",
@@ -171,9 +171,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000,
-      "slide": 43
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000,
+      "slide": 45
     },
     {
       "id": "review-day1-q1",
@@ -207,8 +207,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000,
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000,
       "slide": 3
     },
     {
@@ -243,8 +243,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000,
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000,
       "slide": 11
     },
     {
@@ -279,8 +279,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000,
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000,
       "slide": 26
     },
     {
@@ -315,8 +315,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000,
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000,
       "slide": 40
     },
     {
@@ -351,8 +351,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000,
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000,
       "slide": 48
     },
     {
@@ -387,8 +387,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000,
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000,
       "slide": 3
     },
     {
@@ -413,7 +413,7 @@
       "scored": true,
       "timer": 30,
       "displayMode": "full",
-      "explanation": "Counts must come from the real data; but a public count of 1 or 2 can identify someone, so outputs are protected too. Day 4 session 2 does this with a privacy budget.",
+      "explanation": "Counts must come from the real data; but a public count of 1 or 2 can identify someone, so outputs are protected too. Day 4 session 2 shows how.",
       "misconceptions": [
         "Gives counts that are model draws, wrong most in the small cells a dashboard shows",
         "Hands patient-level rows to someone who needs only totals",
@@ -423,8 +423,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000,
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000,
       "slide": 12
     },
     {
@@ -459,8 +459,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000,
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000,
       "slide": 20
     },
     {
@@ -495,8 +495,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000,
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000,
       "slide": 28
     },
     {
@@ -531,8 +531,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000,
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000,
       "slide": 36
     },
     {
@@ -567,8 +567,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000,
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000,
       "slide": 3
     },
     {
@@ -603,8 +603,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000,
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000,
       "slide": 10
     },
     {
@@ -639,8 +639,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000,
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000,
       "slide": 21
     },
     {
@@ -675,8 +675,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000,
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000,
       "slide": 29
     },
     {
@@ -711,8 +711,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000,
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000,
       "slide": 36
     },
     {
@@ -747,8 +747,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d1-dx-join",
@@ -782,8 +782,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d1-freshness",
@@ -817,8 +817,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d1-what-in-contract",
@@ -852,8 +852,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d1-key-custody",
@@ -887,8 +887,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d1-linkage-report",
@@ -922,8 +922,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d1-hidden-unit",
@@ -957,8 +957,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d1-new-code",
@@ -992,8 +992,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d2-pushdown",
@@ -1027,8 +1027,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d2-memory",
@@ -1062,8 +1062,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d2-append-retry",
@@ -1097,8 +1097,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d2-proof",
@@ -1132,8 +1132,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d2-capture-or-reload",
@@ -1167,8 +1167,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d2-time-travel",
@@ -1202,8 +1202,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d2-vacuum",
@@ -1237,8 +1237,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d2-written-not-found",
@@ -1247,7 +1247,7 @@
       "options": [
         "The table's log does not list the file, so it is not in this table",
         "The Parquet file is damaged, so table readers skip it without an error",
-        "The March rows failed their gate and the pipeline quarantined them",
+        "The March rows failed their gate and the pipeline held them back",
         "The table reads an older version by default, from before February"
       ],
       "key": {
@@ -1272,8 +1272,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d2-per-partition",
@@ -1307,8 +1307,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d2-lineage",
@@ -1342,8 +1342,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d3-rare-group",
@@ -1377,8 +1377,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d3-small-counts",
@@ -1412,8 +1412,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d3-university-plan",
@@ -1447,8 +1447,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d3-relation",
@@ -1482,8 +1482,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d3-leaf",
@@ -1517,8 +1517,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d3-tstr",
@@ -1552,8 +1552,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d3-estimate",
@@ -1587,8 +1587,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d3-vendor",
@@ -1622,8 +1622,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d3-holdout",
@@ -1657,8 +1657,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d4-sequences",
@@ -1692,8 +1692,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d4-truncation",
@@ -1727,8 +1727,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d4-bound",
@@ -1762,8 +1762,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d4-error",
@@ -1797,8 +1797,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d4-rerelease",
@@ -1832,8 +1832,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d4-subtraction",
@@ -1867,8 +1867,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d4-dropout",
@@ -1902,8 +1902,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d4-decision",
@@ -1937,8 +1937,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d4-residual",
@@ -1972,8 +1972,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d1-birth-calendar",
@@ -2007,8 +2007,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d1-unmapped-code",
@@ -2042,8 +2042,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d1-dice-choice",
@@ -2077,8 +2077,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d1-harden-encoding",
@@ -2113,8 +2113,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d1-version-notice",
@@ -2148,8 +2148,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d2-faster-different",
@@ -2183,8 +2183,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d2-partition-column",
@@ -2218,8 +2218,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d2-late-restate",
@@ -2253,8 +2253,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d2-cdc-last-event",
@@ -2288,8 +2288,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d2-offset-gap",
@@ -2323,8 +2323,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d2-distribution-gate",
@@ -2358,13 +2358,13 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d3-small-ward",
       "type": "single",
-      "prompt": "The quality team of one hospital group asks the consortium for monthly readmission counts for a small ward, about 6 readmissions a month, to check against its own records. The team already holds its own patients' records, needs exact numbers, and works inside the consortium. The ward's stays are already in the consortium's curated tables, refreshed monthly. The options are a synthetic copy of the ward's stays, a de-identified extract of the stays, a query service run by the consortium, and counts with Laplace noise at epsilon 0.1, whose expected error is 10 patients. Which option fits the request best?",
+      "prompt": "The quality team of one hospital group asks the consortium for monthly readmission counts for a small ward, about 6 readmissions a month, to check against its own records. The team already holds its own patients' records, needs exact numbers, and works inside the consortium. The ward's stays are already in the consortium's curated tables, refreshed monthly. The options are a synthetic copy of the ward's stays, a de-identified extract of the stays, a query service run by the consortium, and counts with random noise added for privacy (Laplace noise at epsilon 0.1), whose expected error is 10 patients. Which option fits the request best?",
       "options": [
         "A synthetic copy of the ward's stays, because no row in it belongs to a real patient",
         "A de-identified extract of the ward's stays, so the team can count the readmissions itself each month",
@@ -2393,8 +2393,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d3-child-relation",
@@ -2428,8 +2428,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d3-utility-pick",
@@ -2463,8 +2463,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d3-attack-actions",
@@ -2499,8 +2499,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d4-coarsen-pass",
@@ -2534,8 +2534,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d4-composition-year",
@@ -2569,8 +2569,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d4-ledger-left",
@@ -2604,8 +2604,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d4-subtract-total",
@@ -2639,8 +2639,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     },
     {
       "id": "q-d4-university-decision",
@@ -2674,8 +2674,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797340919000,
-      "updatedAt": 1797340919000
+      "createdAt": 1797731875000,
+      "updatedAt": 1797731875000
     }
   ]
 }

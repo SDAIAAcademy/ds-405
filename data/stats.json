@@ -2,25 +2,25 @@
   "v": 1,
   "engine": "1.1.1",
   "build": {
-    "at": "2026-12-15T13:21:59Z",
-    "version": "2027.3.0",
-    "commit": "4e164d8"
+    "at": "2026-12-20T01:57:55Z",
+    "version": "2027.4.0",
+    "commit": "68312fb"
   },
   "lang": "en",
   "dir": "ltr",
   "totals": {
     "decks": 5,
-    "slides": 186,
-    "words": 11890,
-    "notes": 165,
+    "slides": 188,
+    "words": 12477,
+    "notes": 167,
     "notes_ratio": 0.89,
     "activities": 19,
     "styles": 8,
     "slide_minutes": null,
     "components": {
-      "cards": 87,
+      "cards": 86,
       "pills": 0,
-      "callouts": 35,
+      "callouts": 39,
       "tables": 48,
       "code": 10,
       "tokens": 0,
@@ -39,10 +39,10 @@
       "figures": 0,
       "matrices": 0,
       "timers": 2,
-      "columns": 77,
+      "columns": 74,
       "images": 0,
       "drawings": 16,
-      "fragments": 10
+      "fragments": 436
     },
     "minutes": 800
   },
@@ -52,17 +52,17 @@
       "kind": "day",
       "label": "Day 1",
       "title": "Contract the producers",
-      "slides": 46,
-      "words": 2954,
-      "notes": 41,
-      "notes_ratio": 0.89,
+      "slides": 48,
+      "words": 3287,
+      "notes": 43,
+      "notes_ratio": 0.9,
       "activities": 4,
       "styles": 0,
       "slide_minutes": null,
       "components": {
         "cards": 20,
         "pills": 0,
-        "callouts": 10,
+        "callouts": 12,
         "tables": 12,
         "code": 4,
         "tokens": 0,
@@ -81,10 +81,10 @@
         "figures": 0,
         "matrices": 0,
         "timers": 0,
-        "columns": 23,
+        "columns": 22,
         "images": 0,
         "drawings": 4,
-        "fragments": 0
+        "fragments": 111
       },
       "minutes": 200,
       "sessions": [
@@ -92,10 +92,10 @@
           "n": 1,
           "label": "Session 1",
           "title": "Preparation breaks where producers disagree",
-          "slides": 10,
-          "words": 679,
-          "notes": 9,
-          "notes_ratio": 0.9,
+          "slides": 11,
+          "words": 833,
+          "notes": 10,
+          "notes_ratio": 0.91,
           "activities": 1,
           "styles": 0,
           "slide_minutes": null,
@@ -124,7 +124,7 @@
             "columns": 7,
             "images": 0,
             "drawings": 1,
-            "fragments": 0
+            "fragments": 26
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -134,7 +134,7 @@
           "label": "Session 2",
           "title": "One contract, three producers",
           "slides": 10,
-          "words": 613,
+          "words": 639,
           "notes": 9,
           "notes_ratio": 0.9,
           "activities": 1,
@@ -162,10 +162,10 @@
             "figures": 0,
             "matrices": 0,
             "timers": 0,
-            "columns": 4,
+            "columns": 3,
             "images": 0,
             "drawings": 1,
-            "fragments": 0
+            "fragments": 24
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -175,7 +175,7 @@
           "label": "Session 3",
           "title": "Privacy-preserving linkage across producers",
           "slides": 13,
-          "words": 903,
+          "words": 976,
           "notes": 12,
           "notes_ratio": 0.92,
           "activities": 1,
@@ -184,7 +184,7 @@
           "components": {
             "cards": 5,
             "pills": 0,
-            "callouts": 1,
+            "callouts": 3,
             "tables": 5,
             "code": 0,
             "tokens": 0,
@@ -206,7 +206,7 @@
             "columns": 8,
             "images": 0,
             "drawings": 1,
-            "fragments": 0
+            "fragments": 31
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -216,7 +216,7 @@
           "label": "Session 4",
           "title": "Versions and breaking changes",
           "slides": 11,
-          "words": 613,
+          "words": 679,
           "notes": 10,
           "notes_ratio": 0.91,
           "activities": 1,
@@ -247,7 +247,7 @@
             "columns": 4,
             "images": 0,
             "drawings": 1,
-            "fragments": 0
+            "fragments": 30
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -260,7 +260,7 @@
       "label": "Day 2",
       "title": "Prepare at scale",
       "slides": 51,
-      "words": 3341,
+      "words": 3350,
       "notes": 46,
       "notes_ratio": 0.9,
       "activities": 5,
@@ -269,7 +269,7 @@
       "components": {
         "cards": 17,
         "pills": 0,
-        "callouts": 6,
+        "callouts": 7,
         "tables": 14,
         "code": 5,
         "tokens": 0,
@@ -288,10 +288,10 @@
         "figures": 0,
         "matrices": 0,
         "timers": 0,
-        "columns": 19,
+        "columns": 18,
         "images": 0,
         "drawings": 4,
-        "fragments": 0
+        "fragments": 119
       },
       "minutes": 200,
       "sessions": [
@@ -300,7 +300,7 @@
           "label": "Session 1",
           "title": "Columnar files and lazy execution",
           "slides": 9,
-          "words": 556,
+          "words": 578,
           "notes": 8,
           "notes_ratio": 0.89,
           "activities": 1,
@@ -314,7 +314,7 @@
             "code": 2,
             "tokens": 0,
             "flows": 1,
-            "stats": 0,
+            "stats": 1,
             "bars": 0,
             "meters": 0,
             "agendas": 0,
@@ -331,7 +331,7 @@
             "columns": 4,
             "images": 0,
             "drawings": 1,
-            "fragments": 0
+            "fragments": 22
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -341,7 +341,7 @@
           "label": "Session 2",
           "title": "Partitions, late data and backfills",
           "slides": 15,
-          "words": 1043,
+          "words": 1070,
           "notes": 14,
           "notes_ratio": 0.93,
           "activities": 1,
@@ -350,7 +350,7 @@
           "components": {
             "cards": 5,
             "pills": 0,
-            "callouts": 1,
+            "callouts": 2,
             "tables": 5,
             "code": 1,
             "tokens": 0,
@@ -372,7 +372,7 @@
             "columns": 6,
             "images": 0,
             "drawings": 1,
-            "fragments": 0
+            "fragments": 53
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -382,7 +382,7 @@
           "label": "Session 3",
           "title": "Change data capture at scale",
           "slides": 14,
-          "words": 990,
+          "words": 952,
           "notes": 13,
           "notes_ratio": 0.93,
           "activities": 1,
@@ -396,7 +396,7 @@
             "code": 1,
             "tokens": 0,
             "flows": 2,
-            "stats": 1,
+            "stats": 0,
             "bars": 0,
             "meters": 0,
             "agendas": 0,
@@ -410,10 +410,10 @@
             "figures": 0,
             "matrices": 0,
             "timers": 0,
-            "columns": 6,
+            "columns": 5,
             "images": 0,
             "drawings": 1,
-            "fragments": 0
+            "fragments": 31
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -423,7 +423,7 @@
           "label": "Session 4",
           "title": "Gates and lineage at scale",
           "slides": 10,
-          "words": 499,
+          "words": 497,
           "notes": 9,
           "notes_ratio": 0.9,
           "activities": 1,
@@ -454,7 +454,7 @@
             "columns": 3,
             "images": 0,
             "drawings": 1,
-            "fragments": 0
+            "fragments": 13
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -467,7 +467,7 @@
       "label": "Day 3",
       "title": "Synthesise and attack",
       "slides": 39,
-      "words": 2576,
+      "words": 2705,
       "notes": 34,
       "notes_ratio": 0.87,
       "activities": 5,
@@ -476,7 +476,7 @@
       "components": {
         "cards": 17,
         "pills": 0,
-        "callouts": 9,
+        "callouts": 10,
         "tables": 12,
         "code": 0,
         "tokens": 0,
@@ -498,7 +498,7 @@
         "columns": 14,
         "images": 0,
         "drawings": 4,
-        "fragments": 5
+        "fragments": 103
       },
       "minutes": 200,
       "sessions": [
@@ -507,7 +507,7 @@
           "label": "Session 1",
           "title": "When synthetic data fits",
           "slides": 10,
-          "words": 677,
+          "words": 732,
           "notes": 9,
           "notes_ratio": 0.9,
           "activities": 1,
@@ -538,7 +538,7 @@
             "columns": 4,
             "images": 0,
             "drawings": 1,
-            "fragments": 0
+            "fragments": 31
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -548,7 +548,7 @@
           "label": "Session 2",
           "title": "Generating related tables",
           "slides": 8,
-          "words": 523,
+          "words": 553,
           "notes": 7,
           "notes_ratio": 0.88,
           "activities": 1,
@@ -579,7 +579,7 @@
             "columns": 3,
             "images": 0,
             "drawings": 1,
-            "fragments": 5
+            "fragments": 27
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -589,7 +589,7 @@
           "label": "Session 3",
           "title": "Utility is measured against the analysis",
           "slides": 8,
-          "words": 513,
+          "words": 561,
           "notes": 7,
           "notes_ratio": 0.88,
           "activities": 1,
@@ -598,7 +598,7 @@
           "components": {
             "cards": 0,
             "pills": 0,
-            "callouts": 2,
+            "callouts": 3,
             "tables": 4,
             "code": 0,
             "tokens": 0,
@@ -620,7 +620,7 @@
             "columns": 1,
             "images": 0,
             "drawings": 1,
-            "fragments": 0
+            "fragments": 24
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -630,7 +630,7 @@
           "label": "Session 4",
           "title": "Privacy is measured by attack",
           "slides": 10,
-          "words": 612,
+          "words": 608,
           "notes": 9,
           "notes_ratio": 0.9,
           "activities": 1,
@@ -661,7 +661,7 @@
             "columns": 6,
             "images": 0,
             "drawings": 1,
-            "fragments": 0
+            "fragments": 21
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -674,14 +674,14 @@
       "label": "Day 4",
       "title": "Protect and decide",
       "slides": 39,
-      "words": 2585,
+      "words": 2705,
       "notes": 34,
       "notes_ratio": 0.87,
       "activities": 5,
       "styles": 0,
       "slide_minutes": null,
       "components": {
-        "cards": 24,
+        "cards": 23,
         "pills": 0,
         "callouts": 8,
         "tables": 9,
@@ -702,10 +702,10 @@
         "figures": 0,
         "matrices": 0,
         "timers": 0,
-        "columns": 18,
+        "columns": 17,
         "images": 0,
         "drawings": 4,
-        "fragments": 5
+        "fragments": 93
       },
       "minutes": 200,
       "sessions": [
@@ -714,7 +714,7 @@
           "label": "Session 1",
           "title": "Disclosure risk in longitudinal records",
           "slides": 8,
-          "words": 479,
+          "words": 515,
           "notes": 7,
           "notes_ratio": 0.88,
           "activities": 1,
@@ -745,7 +745,7 @@
             "columns": 4,
             "images": 0,
             "drawings": 1,
-            "fragments": 0
+            "fragments": 16
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -755,14 +755,14 @@
           "label": "Session 2",
           "title": "Privacy budgets over many releases",
           "slides": 11,
-          "words": 736,
+          "words": 796,
           "notes": 10,
           "notes_ratio": 0.91,
           "activities": 1,
           "styles": 0,
           "slide_minutes": null,
           "components": {
-            "cards": 7,
+            "cards": 6,
             "pills": 0,
             "callouts": 1,
             "tables": 4,
@@ -783,10 +783,10 @@
             "figures": 0,
             "matrices": 0,
             "timers": 0,
-            "columns": 6,
+            "columns": 5,
             "images": 0,
             "drawings": 1,
-            "fragments": 0
+            "fragments": 35
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -796,7 +796,7 @@
           "label": "Session 3",
           "title": "Analysis without pooling records",
           "slides": 8,
-          "words": 525,
+          "words": 524,
           "notes": 7,
           "notes_ratio": 0.88,
           "activities": 1,
@@ -827,7 +827,7 @@
             "columns": 4,
             "images": 0,
             "drawings": 1,
-            "fragments": 5
+            "fragments": 24
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -837,7 +837,7 @@
           "label": "Session 4",
           "title": "The release decision",
           "slides": 9,
-          "words": 604,
+          "words": 629,
           "notes": 8,
           "notes_ratio": 0.89,
           "activities": 1,
@@ -868,7 +868,7 @@
             "columns": 4,
             "images": 0,
             "drawings": 1,
-            "fragments": 0
+            "fragments": 18
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -881,7 +881,7 @@
       "label": "Capstone",
       "title": "Capstone: a release package and its defence",
       "slides": 11,
-      "words": 434,
+      "words": 430,
       "notes": 10,
       "notes_ratio": 0.91,
       "activities": 0,
@@ -912,7 +912,7 @@
         "columns": 3,
         "images": 0,
         "drawings": 0,
-        "fragments": 0
+        "fragments": 10
       },
       "minutes": null,
       "sessions": []
@@ -925,6 +925,7 @@
       "level": "Performance",
       "slides": [
         "day1#consortium-case",
+        "day1#course-assumes",
         "day1#duties",
         "day1#four-kinds",
         "day1#profile-first",
