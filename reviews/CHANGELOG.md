@@ -1,5 +1,12 @@
 # Changes
 
+## 2027.5.0 (2026-12-20)
+
+The course promises only what it has. No topic, lab, data, outcome or answer changes.
+
+- Removed: the supervised entry and exit checks, which had no paper in the course. Their 20% of the marks goes to the other two parts in proportion: the capstone rubric is now 75% (was 60%) and the live defence 25% (was 20%). The points inside the rubric are unchanged, and so is passing: 70% overall and at least 60% on the capstone rubric. AI stays off for the first contract (Lab 1.2).
+- Replaced: "guided pre-work", which had no file, with a short list in the README of what to revise before Day 1.
+
 ## 2027.4.1 (2026-12-20)
 
 Corrections after every figure was compared with the full run of the labs. No answer key, dataset or computation changes.

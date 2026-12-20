@@ -9,7 +9,7 @@ Contract and link several data producers, prepare 30 million rows idempotently o
 
 Participants run data preparation for a fictional health data consortium (the case organisation): three hospital groups send encounter, laboratory and pharmacy extracts (about 30 million synthetic rows) for a readmission study, and a university partner wants a copy. They contract the producers and link their patients without sharing identifiers, rebuild preparation as an incremental pipeline over partitioned columnar tables with late data, backfills and change data capture, generate and attack synthetic versions, spend one privacy budget across many releases, compare privacy-enhancing methods for four requests, and write a release decision a privacy officer could sign. Single-table contracts and gated pipelines come from DS-311; de-identification and differential privacy for counts from DS-309; idempotent loads from DS-202.
 
-**Format:** Intensive: 4 teaching days of four sessions and a capstone day, with guided pre-work and a tracked follow-up task
+**Format:** Intensive: 4 teaching days of four sessions and a capstone day, with a short revision list before Day 1 and a tracked follow-up task
 
 **Course page:** https://sdaiaacademy.github.io/ds-405/
 <!-- /academy:title -->
@@ -85,9 +85,13 @@ A release package for one of three data requests (contracts, pipeline, protected
 
 The three requests: **R-A**, the university partner's copy for readmission modelling; **R-B**, a teaching dataset for a public data challenge; **R-C**, monthly readmission statistics for a ministry dashboard. Each participant chooses one.
 
-**Assessment.** Supervised entry and exit checks of fundamentals without AI assistance (20%); the capstone rubric: contracts and pipeline 25, synthetic data validation 25, privacy method and risk 25, release decision 15, reproducibility 10 (60%); the live defence of the release decision (20%). Passing: 70% overall and at least 60% on the capstone rubric. In the defence the participant re-runs one attack on a table the assessor chooses; run logs and commit history are the evidence of authorship.
+**Assessment.** The capstone rubric: contracts and pipeline 25, synthetic data validation 25, privacy method and risk 25, release decision 15, reproducibility 10 (75%); the live defence of the release decision (25%). Passing: 70% overall and at least 60% on the capstone rubric. In the defence the participant re-runs one attack on a table the assessor chooses; run logs and commit history are the evidence of authorship.
 
-**AI use.** AI off for the supervised checks and the first contract (Lab 1.2). In the other labs an AI tutor may explain errors but writes no generator or attack code. AI is allowed in full for the capstone, which is defended live.
+**AI use.** AI off for the first contract (Lab 1.2). In the other labs an AI tutor may explain errors but writes no generator or attack code. AI is allowed in full for the capstone, which is defended live.
+
+## Before Day 1
+
+Revise four topics the course assumes: SQL window functions, cleaning data with a data-frame library, data contracts and quality gates for one table (DS-311), and de-identification and differential privacy for counts (DS-309). Run `labs/00_setup_check.ipynb` once. Then try some questions on the [practice page](https://sdaiaacademy.github.io/ds-405/practice.html) as a self-check: no marks.
 
 ## Prerequisites
 
