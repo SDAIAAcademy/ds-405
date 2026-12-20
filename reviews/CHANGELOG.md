@@ -12,6 +12,9 @@ Pacing: one idea at a time, each term explained before it is used. No slide, che
 - Changed: the closing slide names the two courses that go deeper, DS-309 and DS-311.
 - Changed: the README's outcomes and prerequisites match `course.json`.
 - Changed: the text of Labs 1.2, 1.3 and 2.3 no longer refers to other courses or to checks outside the course.
+- Fixed: `codes-differ` (day 1) said that a join on the raw code returns only H2's rows; 322 rows of H3 match too, and the study loses 59.6% of its rows, not two thirds.
+- Fixed: `hidden-change` (day 1) gives the creatinine factor as 88.4; `keyed-hash` (day 1) says that the missed pairs have two digits swapped; one wrong option of `check-linkage` (day 1) no longer contradicts the session.
+- Changed: one printed check message in Lab 2.2 no longer refers to another course.
 - Changed: two practice questions use plain words for terms taught later (`q-d2-written-not-found`, `q-d3-small-ward`).
 
 ## 2027.3.0 (2026-12-14)

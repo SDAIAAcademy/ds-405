@@ -30,7 +30,7 @@
     <div class="stat center"><div class="big">4.2%</div><div class="lbl">of 4,151 patients unique on sex, year of birth and region</div></div>
     <div class="card c-teal flat frag"><h4>But the extract has a history attached</h4><p class="small mb0">Stays, months, diagnoses. A <dfn data-term="longitudinal record|longitudinal">longitudinal record</dfn> follows one person over time.</p></div>
   </div>
-  <aside class="notes"><p>The figure is the one from Day 3's extract. Press 1: what that figure leaves out. The question of the session: is 4% the right number to report for an extract that includes every patient's stays? The lab answers it on the same 4,151 training patients. Depth on uniqueness in a single table, and k-anonymity, is in DS-309.</p></aside>
+  <aside class="notes"><p>The figure is the one from Day 3's extract. Press 1: what that figure leaves out. The question of the session, left open: how far off is 4% for an extract that includes every patient's stays? The lab answers it on the same 4,151 training patients. Depth on uniqueness in a single table, and k-anonymity, is in DS-309.</p></aside>
 </section>
 
 <section class="slide" id="what-they-know" data-label="What they know" data-lo="LO3">
@@ -140,7 +140,7 @@
     <div class="card c-teal frag" data-frag="a"><h4>The sum</h4><p class="small mb0">Twelve counts cost ε = 1. A patient can be in several of them. A thirteenth release needs more budget.</p></div>
     <div class="card c-navy frag" data-frag="b"><h4><dfn>Sequential composition</dfn></h4><p class="small mb0">If the same patients can be in every release, the budgets add: ε₁ + ε₂ + … + εₖ.</p></div>
   </div>
-  <p class="small mt frag" data-frag="c">The rule holds whatever the releases are: counts, means, a model, a synthetic table.</p>
+  <p class="small mt frag" data-frag="c">The rule does not depend on the statistic: counts, means, a trained model.</p>
   <aside class="notes"><p>Ask the heading; some will say 1/12. Press 1: the sum, and why. Press 2: the rule and its name. Press 3: how far it reaches.</p><p>This is the basic composition theorem (Dwork and Roth, chapter 3). Tighter accounting exists, such as zero-concentrated differential privacy in the stretch, but the plain sum is always safe and easy to audit. Monthly counts are not disjoint: a patient readmitted in March and again in July is in two counts, and before the data are seen nobody knows who will be in which month.</p></aside>
 </section>
 
@@ -212,7 +212,7 @@
     <div class="card c-coral flat frag" data-frag="a"><h4>All four</h4><p class="small mb0">Every new answer that leaves the data is charged, whatever it is called.</p></div>
   </div>
   <p class="small mt frag" data-frag="b"><b>The ledger is the release register:</b> who asked, what, ε, the date. If a release is not in it, the guarantee no longer holds.</p>
-  <aside class="notes"><p>The first line is the case just seen; ask about the other three. Press 1: all of them. Press 2: the register.</p><p>The guarantee covers everything released from the same data about the same people. A stored release served again costs nothing; a new computation always costs. A Day 2 backfill that recomputes a released statistic is a new release unless the old noisy value is kept.</p></aside>
+  <aside class="notes"><p>The first line is the case just seen. Ask: is any of the other three free? Press 1: none. Press 2: the register.</p><p>The guarantee covers everything released from the same data about the same people. A stored release served again costs nothing; a new computation always costs. A Day 2 backfill that recomputes a released statistic is a new release unless the old noisy value is kept.</p></aside>
 </section>
 
 <section class="slide" id="check-budget" data-label="Checkpoint" data-lo="LO4">

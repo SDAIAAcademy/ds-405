@@ -106,9 +106,9 @@
     <div class="card c-coral"><h4>H1</h4><p class="small mb0"><code>i50.9</code>: lower case</p></div>
   </div>
   <p class="small mt">ICD-10 is the international list of diagnosis codes.</p>
-  <p class="small frag" data-frag="a">A join on the raw code returns H2's rows only. Nothing errors; the study shrinks by two thirds.</p>
+  <p class="small frag" data-frag="a">A join on the raw code returns H2's rows and a few of H3's. Nothing errors; the study loses six rows in ten.</p>
   <p class="small frag" data-frag="b"><b>Compare the shape of codes, not only their values:</b> every letter as A, every digit as 9, so <code>I50.9</code> is <code>A99.9</code>.</p>
-  <aside class="notes"><p>Ask: you join these columns to the ICD-10 list; what comes back, and does anything fail? Press 1: H2's rows only, with no error. Press 2: shape profiling finds it in seconds.</p><p>Shape profiling: replace letters with A and digits with 9 and count the distinct shapes per producer. It finds format drift in identifiers, postcodes and codes. Dispositions, how a stay ended, are worse: H3's 1 to 4 and H1's 01 to 04 carry no meaning without the producer's code list.</p></aside>
+  <aside class="notes"><p>Ask: you join these columns to the ICD-10 list; what comes back, and does anything fail? Press 1: H2's rows, a few of H3's, and no error. Press 2: shape profiling finds it in seconds.</p><p>The raw join keeps 4,172 of 10,318 rows. All 3,850 of H2 match; 322 of H3 match because their code, <code>O80</code>, has no dot to lose; none of H1 does. Shape profiling: replace letters with A and digits with 9 and count the distinct shapes per producer. It finds format drift in identifiers, postcodes and codes. Dispositions, how a stay ended, are worse: H3's 1 to 4 and H1's 01 to 04 carry no meaning without the producer's code list.</p></aside>
 </section>
 
 <section class="slide" id="register" data-label="The list" data-lo="LO1">
@@ -153,14 +153,14 @@
 <section class="slide" id="contract-promises" data-label="Promises" data-lo="LO1">
   <div class="kicker">What a contract must say</div>
   <h2>H1 sends pounds, and a contract of columns and types says nothing</h2>
-  <div class="card c-coral flat"><p class="small mb0">Pounds are numbers too. A contract must promise more than its columns.</p></div>
+  <div class="card c-coral flat"><p class="small mb0">The <b>schema</b>, the names, types, required fields and keys, is only a start: pounds pass all of it.</p></div>
   <div class="mt"><ul class="bullets small">
     <li class="frag" data-frag="b"><b>Meaning:</b> code sets, units, plausible ranges.</li>
     <li class="frag" data-frag="b"><b>Quality:</b> rules every delivery must pass.</li>
     <li class="frag" data-frag="c"><b>Service:</b> how recent and how often.</li>
     <li class="frag" data-frag="c"><b>People:</b> the owner, the consumers, who approves a change.</li>
   </ul></div>
-  <aside class="notes"><p>Start from the card. Ask: besides its columns, what else should a feed promise you? Write the answers up. Press 1: meaning and quality. Press 2: service and people.</p><p>Then the question of the session: with three producers, where do their differences live? Answer: in the contract, per producer, in clauses everyone can read.</p></aside>
+  <aside class="notes"><p>Tell this one. Start from the card: a weight in pounds has the right name and the right type. Press 1: meaning, which would have stopped the pounds, and quality. Press 2: service and people.</p><p>With three producers, their differences live in the contract, per producer, in clauses everyone can read.</p></aside>
 </section>
 
 <section class="slide" id="odcs-anatomy" data-label="ODCS" data-lo="LO1">
@@ -294,11 +294,11 @@ H1:
   <div class="cols cols-2 mt">
     <div class="stat center frag" data-frag="a"><div class="big">1,939 of 1,953</div><div class="lbl">true pairs found, and no false one</div></div>
     <ul class="bullets small">
-      <li class="frag" data-frag="b">The 14 missed pairs have a mistyped digit.</li>
-      <li class="frag" data-frag="b">One other digit gives a completely different code: a hash knows "equal", never "almost equal".</li>
+      <li class="frag" data-frag="b">In all 14 missed pairs, two neighbouring digits are swapped.</li>
+      <li class="frag" data-frag="b">The swap gives a completely different code: a hash knows "equal", never "almost equal".</li>
     </ul>
   </div>
-  <aside class="notes"><p>Read the recap. Ask for a guess. Press 1: 1,939. Ask: what happened to the other 14? Press 2: typing errors, and why a hash cannot forgive them.</p><p>Step 1 of Lab 1.3 runs the exact key (HMAC-SHA-256 under a project key) and only reads the score: precision 1.000, recall 0.993. The rest of the session is about what an exact key cannot do, and how to do it without moving identifiers. SDAIA's guideline on anonymisation and pseudonymisation asks that the extra information needed to re-identify is kept apart: here that is the key and the encodings. The recap is all the room needs; depth on pseudonyms is in FN-106 and DS-309.</p></aside>
+  <aside class="notes"><p>Read the recap. Ask for a guess. Press 1: 1,939. Ask: what happened to the other 14? Press 2: a typing error in every one, and why a hash cannot forgive them.</p><p>Step 1 of Lab 1.3 runs the exact key (HMAC-SHA-256 under a project key) and only reads the score: precision 1.000, recall 0.993. The rest of the session is about what an exact key cannot do, and how to do it without moving identifiers. SDAIA's guideline on anonymisation and pseudonymisation asks that the extra information needed to re-identify is kept apart: here that is the key and the encodings. The recap is all the room needs; depth on pseudonyms is in FN-106 and DS-309.</p></aside>
 </section>
 
 <section class="slide" id="separation" data-label="Separation" data-lo="LO1">
@@ -367,7 +367,7 @@ H1:
     </table>
   </div>
   <p class="small mt-s frag" data-frag="b">True pairs score 0.88 or more. Look-alike strangers stop at 0.80. 0.85 sits in the gap.</p>
-  <aside class="notes"><p>Explain the Dice formula and the recap. Press 1: four thresholds. Ask each table to choose one and say what it costs. Press 2: why 0.85.</p><p>Blocking: the producers send a keyed hash of the birth year beside each filter, and the linkage unit compares only filters in the same block: 395,737 comparisons instead of 38.4 million. Blocking on birth year assumes the year is typed correctly; a real linkage runs a second pass with another blocking key. On real data there is no clean gap: the threshold is chosen from a clerical review of a sample of pairs near it, and the expected false and missed links are reported to the study.</p></aside>
+  <aside class="notes"><p>Explain the Dice formula and the recap. Press 1: four thresholds. Let each table read what 0.75 and 1.00 cost. Ask: 0.85 makes no mistake here; what would you look at to know how safe it is? Press 2: the scores on each side of it.</p><p>Blocking: the producers send a keyed hash of the birth year beside each filter, and the linkage unit compares only filters in the same block: 395,737 comparisons instead of 38.4 million. Blocking on birth year assumes the year is typed correctly; a real linkage runs a second pass with another blocking key. On real data there is no clean gap: the threshold is chosen from a clerical review of a sample of pairs near it, and the expected false and missed links are reported to the study.</p></aside>
 </section>
 
 <section class="slide" id="match-rates" data-label="Match rates" data-lo="LO1">
@@ -436,9 +436,9 @@ H1:
       <div class="opt" data-why="Keeps every true pair but also links the look-alike strangers above 0.75">0.75, so that no true pair is missed</div>
       <div class="opt" data-why="Falls back to exact matching and loses every pair with a typing error">1.00, so that only identical filters link</div>
       <div class="opt" data-ok>0.84, between the highest stranger and the lowest true pair</div>
-      <div class="opt" data-why="Copies last quarter's value, which now links the strangers who score up to 0.82">0.80, the value that worked last quarter</div>
+      <div class="opt" data-why="Stops at last quarter's strangers, while this quarter's score up to 0.82">0.80, the highest score of a stranger last quarter</div>
     </div>
-    <div class="callout tip why"><b>Why.</b> The threshold belongs in the gap of this quarter's scores, from 0.82 to 0.86. Last quarter's 0.80 now links strangers; 1.00 drops every typing error.</div>
+    <div class="callout tip why"><b>Why.</b> The threshold belongs in the gap of this quarter's scores, from 0.82 to 0.86. At 0.80 this quarter's strangers link too; 1.00 drops every typing error.</div>
   </div>
   <aside class="notes"><p>Answer: C. Ask what they would do if the two ranges overlapped, as they do on real data: review a sample of pairs near the threshold by hand, choose by the cost of a missed readmission against a merged history, and report the expected errors.</p></aside>
 </section>
@@ -480,12 +480,12 @@ H1:
 </section>
 
 <section class="slide" id="hidden-change" data-label="Creatinine" data-lo="LO1">
-  <div class="kicker">Beyond the column names</div>
+  <div class="kicker">Two extracts of H3, compared</div>
   <h2>One column removed, one added. What did H3 really do?</h2>
   <div class="cols cols-2">
     <div class="trace s">
       <div class="ev result"><b>schema diff</b><span><code>Creatinine_mgdl</code> removed, <code>Creatinine</code> added</span></div>
-      <div class="ev guard frag" data-frag="a"><b>values</b><span>median 1.00 becomes 89.3: ratio 89.3, the mg/dL-to-µmol/L factor</span></div>
+      <div class="ev guard frag" data-frag="a"><b>values</b><span>median 1.00 becomes 89.3: close to 88.4, the mg/dL-to-µmol/L factor</span></div>
       <div class="ev final frag" data-frag="b"><b>finding</b><span>renamed and unit changed: two breaking changes</span></div>
     </div>
     <div class="callout warn small frag" data-frag="c"><b>The worse case.</b> Had H3 kept the old name, every type check would pass and creatinine would jump 88-fold.</div>
@@ -504,8 +504,9 @@ H1:
   "version_bump": {"breaking": "major", "additive": "minor"},
   "parallel_run_days": 30,
 }</code></pre>
-  <p class="small mt-s frag">A breaking change also needs approval: the data board and the owner of the study.</p>
-  <aside class="notes"><p>Read the policy line by line. For thirty days both versions are delivered; the slide after next shows how. Press 1: the approvers.</p><p>The numbers (60 days, 14 days, 30 days of parallel run) are the course's choice for the case, not a standard. Participants may choose others and defend them. The approvers in the reference: the consortium data board chaired by the consortium director, the owner of the consuming study, and the data protection officer when a personal-data field changes.</p></aside>
+  <p class="small mt-s"><code>parallel_run_days</code>: for 30 days both versions are delivered.</p>
+  <p class="small frag">A breaking change also needs approval: the data board and the owner of the study.</p>
+  <aside class="notes"><p>Read the policy line by line. The last line has its meaning under the code; the slide after next shows how it works. Press 1: the approvers.</p><p>The numbers (60 days, 14 days, 30 days of parallel run) are the course's choice for the case, not a standard. Participants may choose others and defend them. The approvers in the reference: the consortium data board chaired by the consortium director, the owner of the consuming study, and the data protection officer when a personal-data field changes.</p></aside>
 </section>
 
 <section class="slide" id="h3-v2-decision" data-label="H3's extract" data-lo="LO1">
@@ -515,12 +516,12 @@ H1:
     <tr><th>Change found</th><th>Class</th></tr>
     <tr><td><code>DOB</code>: 600 of 600 values no longer dd/mm/yyyy</td><td class="frag" data-frag="a">breaking</td></tr>
     <tr><td><code>DischargeStatus</code>: new value 5</td><td class="frag" data-frag="a">breaking</td></tr>
-    <tr><td><code>Creatinine_mgdl</code> renamed <code>Creatinine</code></td><td class="frag" data-frag="a">breaking</td></tr>
-    <tr><td><code>Creatinine</code> now in µmol/L</td><td class="frag" data-frag="a">breaking</td></tr>
+    <tr><td><code>Creatinine_mgdl</code> renamed <code>Creatinine</code></td><td>breaking</td></tr>
+    <tr><td><code>Creatinine</code> now in µmol/L</td><td>breaking</td></tr>
     <tr><td><code>Nationality</code> added</td><td class="frag" data-frag="b">additive</td></tr>
   </table>
   <p class="small mt frag" data-frag="c">Four breaking changes make contract 2.0.0: 60 days' notice, approval by the data board and the study owner, 30 days of both versions.</p>
-  <aside class="notes"><p>Ask each table to apply the policy to the five rows. Press 1: the first four. Press 2: Nationality, which the policy calls additive. Press 3: the decision.</p><p>From the course's run of Lab 1.4, step 4. Nationality is additive for the schema, but it is a new personal-data field: the data protection officer should see it even though the policy calls it additive. Ask the room whether the policy should say so.</p></aside>
+  <aside class="notes"><p>The two creatinine rows are the case just settled. Ask each table to apply the policy to the other three. Press 1: the date format and the new code. Press 2: Nationality, which the policy calls additive. Press 3: the decision.</p><p>From the course's run of Lab 1.4, step 4. Nationality is additive for the schema, but it is a new personal-data field: the data protection officer should see it even though the policy calls it additive. Ask the room whether the policy should say so.</p></aside>
 </section>
 
 <section class="slide" id="parallel-run" data-label="After the decision" data-lo="LO1">

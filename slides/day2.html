@@ -48,11 +48,11 @@ labs/producer=H1/month=2025-12/part-0.parquet</code></pre>
   <div class="kicker">Inside a file</div>
   <h2>The query needs three columns. What does each file make you read?</h2>
   <div class="cols cols-2">
-    <div class="card c-navy flat"><h4>A row file (CSV)</h4><p class="small mb0 frag" data-frag="a">Every row, whole.</p></div>
-    <div class="card c-navy flat"><h4>A column file (<dfn>Parquet</dfn>)</h4><p class="small mb0 frag" data-frag="b">Three columns: each is stored apart, typed and compressed. Statistics per <dfn>row group</dfn>, a block of rows, let a reader skip blocks.</p></div>
+    <div class="card c-navy flat"><h4>A CSV file</h4><p class="small mb0 frag" data-frag="a">Stored by row: every row is read, whole.</p></div>
+    <div class="card c-navy flat"><h4>A <dfn>Parquet</dfn> file</h4><p class="small mb0 frag" data-frag="b">Stored by column, typed and compressed: three are read. Statistics per <dfn>row group</dfn>, a block of rows, let a reader skip blocks.</p></div>
   </div>
-  <p class="small mt frag" data-frag="c">Partitions add a third skip: whole files, by the values in the folder names.</p>
-  <aside class="notes"><p>Ask the heading, for the CSV first. Press 1: every row. Press 2: three columns, and blocks that cannot match. Press 3: whole files. So there are three skips: columns (projection), blocks inside a file (statistics), files (partitions). The lab measures what they are worth on this lake.</p></aside>
+  <p class="small mt frag" data-frag="c">Partitions add a third skip: whole files, by their folder names.</p>
+  <aside class="notes"><p>Ask the heading for the CSV: can the reader skip the columns it does not need? Press 1: no, every row is read whole. Press 2: the other format, told: three columns, and blocks that cannot match. Press 3: whole files. So there are three skips: columns (projection), blocks inside a file (statistics), files (partitions). The lab measures what they are worth on this lake.</p></aside>
 </section>
 
 <section class="slide" id="lazy-plans" data-label="Plans" data-lo="LO2">
@@ -80,7 +80,7 @@ labs/producer=H1/month=2025-12/part-0.parquet</code></pre>
     <tr><td>Lazy query, run in batches</td><td class="num frag" data-frag="b">0.47</td><td class="num frag" data-frag="b">112</td></tr>
     <tr><td>DuckDB SQL, same files (stretch)</td><td class="num frag" data-frag="b">1.70</td><td class="num frag" data-frag="b">198</td></tr>
   </table>
-  <p class="caption">One run on a 14-thread laptop with 34 GB of memory. Your numbers will differ; the order will not.</p>
+  <p class="caption">One run, 14-thread laptop, 34 GB of memory. Your numbers will differ; the order will not.</p>
   <aside class="notes"><p>Ask for a guess in megabytes. Press 1: 391. Press 2: the same plan in batches, and DuckDB. Best case, the same answer comes 40 times faster with a 25th of the memory.</p><p>Measured with U.measure, which samples the process's resident memory every few milliseconds (tracemalloc would miss memory held by Arrow and Polars). Single runs, not averages: say so. The point is the shape: the eager script's peak grows with the lake; the batch run's does not. On a laptop with 8 GB the eager script at full size is close to failing.</p></aside>
 </section>
 
@@ -108,7 +108,7 @@ labs/producer=H1/month=2025-12/part-0.parquet</code></pre>
     <div class="arrow frag" data-frag="a">→</div>
     <div class="step c-purple frag" data-frag="a"><b>Partial aggregates</b>kept, batch dropped: memory stays flat</div>
   </div>
-  <div class="callout note small mt frag" data-frag="b"><b>Not every operation streams.</b> A global sort or a wide join may fall back to memory.</div>
+  <div class="callout note small mt frag" data-frag="b"><b>Not every operation streams.</b> A global sort or a wide join may fall back to memory. Check the plan, and measure at full size once.</div>
   <aside class="notes"><p>Ask: to compute a monthly mean, what must be kept when a batch is finished? Press 1: the sums and counts so far, not the rows. Press 2: the limit.</p><p>collect(engine="streaming") in Polars; DuckDB spills to disk when its memory limit is reached. Both are named in the tool slot as interchangeable. Sources: the Polars user guide pages on the lazy API and streaming.</p></aside>
 </section>
 
@@ -143,7 +143,7 @@ labs/producer=H1/month=2025-12/part-0.parquet</code></pre>
     <div class="card c-amber frag"><h4>5 January</h4><p class="small mb0">H3 sends 700 November encounters, up to 65 days late.</p></div>
     <div class="card c-purple frag"><h4>6 January</h4><p class="small mb0">H2 corrects the discharge dates of 170 December encounters.</p></div>
   </div>
-  <p class="small mt frag">December was released on 2 January. Which months must change, and only those?</p>
+  <p class="small mt frag">December was released on 2 January. How do you change only the right rows of 1.2 million?</p>
   <aside class="notes"><p>Presses 1 and 2: the next two deliveries. Press 3: the question of the session; leave it open.</p><p>All three are planted in data/lake/landing/encounters, one folder per delivery day. Each day also brings about 3,300 on-time January rows. Late rows are normal in health data: coding finishes after discharge, and a hospital group catches up after a system change. This is not a delivery that arrives late: the delivery is on time, and some of its rows belong to closed months.</p></aside>
 </section>
 
@@ -179,7 +179,7 @@ labs/producer=H1/month=2025-12/part-0.parquet</code></pre>
   <div class="cols cols-2">
     <div class="stat center frag" data-frag="a"><div class="big">373 files</div><div class="lbl">thirteen months by admission day, about 3,300 rows each</div></div>
     <ul class="bullets small">
-      <li class="frag" data-frag="b">A query over all months took 0.9 s by day and 0.5 s by month.</li>
+      <li class="frag" data-frag="b">All months took 0.9 s by day, 0.5 s by month.</li>
       <li class="frag" data-frag="b">Every file has a fixed cost: list it, open it, read its footer.</li>
       <li class="frag" data-frag="c">Choose the coarsest partition that still prunes the common filters.</li>
     </ul>
@@ -214,7 +214,7 @@ labs/producer=H1/month=2025-12/part-0.parquet</code></pre>
     <tr><td>Each day</td><td>2026-01</td><td class="num">3,300</td><td class="num">1</td><td class="num frag" data-frag="a">3,300</td><td class="num frag" data-frag="a">0</td></tr>
   </table>
   <p class="small mt-s frag" data-frag="b">New rows change counts, replacing rows change values: both reopen a released month.</p>
-  <aside class="notes"><p>Ask: after these deliveries, for which months does the number of encounters change, and for which only the values? Press 1: new rows and replaced rows. Press 2: both kinds matter.</p><p>Full-size output of Lab 2.2 step 2, with the six January lines folded into the last row. "Replace" means the encounter is already in the table: H2's corrected discharge dates. The report is cheap: it reads the delivery and one key column of the table. Keep it in the run log; it is the list of figures that may need restating.</p></aside>
+  <aside class="notes"><p>Ask: one line of this table leaves its month's count as it was; which? Press 1: the third, the 170 rows of 6 January, which only replace others. Press 2: what each kind changes, and why both matter.</p><p>Full-size output of Lab 2.2 step 2, with the six January lines folded into the last row. "Replace" means the encounter is already in the table: H2's corrected discharge dates. The report is cheap: it reads the delivery and one key column of the table. Keep it in the run log; it is the list of figures that may need restating.</p></aside>
 </section>
 
 <section class="slide" id="rewrite-touched" data-label="Rewrite" data-lo="LO2">
@@ -237,7 +237,7 @@ labs/producer=H1/month=2025-12/part-0.parquet</code></pre>
     <div class="card c-teal frag"><h4>Or wait for a window</h4><p class="small mb0">Release a month once its rows have had, say, 45 days to arrive.</p></div>
   </div>
   <p class="small mt-s frag">Either way, write the rule into the contract.</p>
-  <aside class="notes"><p>Ask the heading. Press 1: restate it, openly. Press 2: the other policy, for next time. Press 3: whichever you choose is a clause.</p><p>Waiting means figures come later and rarely change; restating means loading late rows anyway. The consortium released December on 2 January, so this week means a restatement. The 45 days is an example, not a standard: set the window from the measured delays (step 2 gives the largest per delivery). Never drop late rows silently: if one group's late rows are always missing, the readmission rate is biased. Streaming engines call the same idea a watermark with allowed lateness.</p></aside>
+  <aside class="notes"><p>Ask the heading: correct it without a word, correct it openly, or leave it? Press 1: restate it, openly. Press 2: the other policy, for next time. Press 3: whichever you choose is a clause.</p><p>Waiting means figures come later and rarely change; restating means loading late rows anyway. The consortium released December on 2 January, so this week means a restatement. The 45 days is an example, not a standard: set the window from the measured delays (step 2 gives the largest per delivery). Never drop late rows silently: if one group's late rows are always missing, the readmission rate is biased. Streaming engines call the same idea a watermark with allowed lateness.</p></aside>
 </section>
 
 <section class="slide" id="backfill" data-label="One day too long" data-lo="LO2">
@@ -245,7 +245,7 @@ labs/producer=H1/month=2025-12/part-0.parquet</code></pre>
   <h2>The job is fixed. What about the thirteen months it already wrote?</h2>
   <div class="cols cols-2">
     <ul class="bullets small">
-      <li>The job counted the admission day and the discharge day. Every stay is one day too long.</li>
+      <li>The job counted both the admission and the discharge day: every stay is one day too long.</li>
       <li class="frag" data-frag="a">Running a fixed job again over past periods is a <dfn>backfill</dfn>.</li>
       <li class="frag" data-frag="b">One partition at a time, oldest first, each logged after it is written.</li>
     </ul>
@@ -300,7 +300,7 @@ labs/producer=H1/month=2025-12/part-0.parquet</code></pre>
     <tr><td>A new folder the catalogue does not list</td><td class="frag" data-frag="b">Register it: <code>ALTER TABLE … ADD PARTITION</code>, or <code>MSCK REPAIR TABLE</code> for every new folder</td></tr>
     <tr><td><code>month=2026-1</code> beside <code>month=2026-01</code></td><td class="frag" data-frag="c">Fix the writer's format: a filter on 2026-01 finds none of its rows</td></tr>
   </table>
-  <aside class="notes"><p>Press 1: the case just seen. Press 2: the same trouble without a log, so someone must tell the catalogue. Ask: a query for 2026-01 misses the rows of the third line; why? Press 3: the spelling of the value.</p><p>Check the folder against the metadata first, then the partition value's spelling. A job that stopped before its commit leaves the same trace as files copied in. Spark's documentation, for Hive-style tables: partitions of a table created over existing data are not registered automatically; REPAIR TABLE adds them, ALTER TABLE ADD PARTITION adds one, and both clear the table's cached data. The misspelt folder is computed by the day2_examples script. Lab 2.2 step 5 finds the stray file and registers it through the writer.</p></aside>
+  <aside class="notes"><p>Press 1: the case just seen. Press 2: the same trouble without a log, so someone must tell the catalogue. Point at the two spellings in the third line. Ask: you could rename this folder by hand; what must be fixed so that it does not come back? Press 3: the writer's format, and what it costs until then.</p><p>Check the folder against the metadata first, then the partition value's spelling. A job that stopped before its commit leaves the same trace as files copied in. Spark's documentation, for Hive-style tables: partitions of a table created over existing data are not registered automatically; REPAIR TABLE adds them, ALTER TABLE ADD PARTITION adds one, and both clear the table's cached data. The misspelt folder is computed by the day2_examples script. Lab 2.2 step 5 finds the stray file and registers it through the writer.</p></aside>
 </section>
 
 <section class="slide" id="check-backfill" data-label="Checkpoint" data-lo="LO2">
@@ -316,7 +316,7 @@ labs/producer=H1/month=2025-12/part-0.parquet</code></pre>
     </div>
     <div class="callout tip why"><b>Why.</b> Each logged month was committed whole before its log line; the eighth never was, so replacing it is safe.</div>
   </div>
-  <aside class="notes"><p>Answer: C. Then ask what changes if the log were written before the commit: the eighth month might be logged and never fixed, and only a fingerprint check would show it.</p></aside>
+  <aside class="notes"><p>Answer: C. Remind the room why the order matters: with the log line written before the commit, the eighth month might be logged and never fixed, and only a fingerprint check would show it.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-2-2" data-auto="lab" data-lab="2.2">
@@ -331,14 +331,14 @@ labs/producer=H1/month=2025-12/part-0.parquet</code></pre>
   <h2>"What was the patient dispensed at discharge?"</h2>
   <div class="cols cols-2">
     <ul class="bullets small">
-      <li>H3's pharmacy system keeps only the current dispensing lines.</li>
-      <li>A corrected quantity overwrites the old one.</li>
-      <li>A cancelled line disappears.</li>
+      <li>H3's pharmacy system has one row per dispensing line.</li>
+      <li class="frag" data-frag="a">A corrected quantity overwrites the old one.</li>
+      <li class="frag" data-frag="a">A cancelled line disappears.</li>
     </ul>
-    <div class="card c-navy tint"><h4>A copy every evening?</h4><p class="small mb0 frag" data-frag="a">It misses every change between copies, and lines created and cancelled in between.</p></div>
+    <div class="card c-navy tint"><h4>A copy every evening?</h4><p class="small mb0 frag" data-frag="b">It misses every change between copies, and lines created and cancelled in between.</p></div>
   </div>
-  <p class="small mt frag" data-frag="b">Reading the database's own log of changes instead is <dfn data-term="change data capture|CDC">change data capture</dfn> (CDC).</p>
-  <aside class="notes"><p>Ask: a line is created and cancelled in the same afternoon; what does an evening copy show of it? Press 1: nothing, and what else it misses. Press 2: the other way, and its name.</p><p>Readmission studies need the medicines at discharge, not at the end of the day. This session runs change data capture at scale and builds history from it.</p></aside>
+  <p class="small mt frag" data-frag="c">Reading the database's own log of changes instead is <dfn data-term="change data capture|CDC">change data capture</dfn> (CDC).</p>
+  <aside class="notes"><p>Ask: a patient went home at noon, and the table is copied every evening; can you answer the study's question from the copy? Press 1: what the system does to its own rows in the meantime. Press 2: so what the copy misses. Press 3: the other way, and its name.</p><p>Readmission studies need the medicines at discharge, not at the end of the day. This session runs change data capture at scale and builds history from it.</p></aside>
 </section>
 
 <section class="slide" id="reload-or-capture" data-label="Three copies" data-lo="LO2">
@@ -368,7 +368,7 @@ labs/producer=H1/month=2025-12/part-0.parquet</code></pre>
   </div>
   <div class="cols cols-3 gap-s mt">
     <div class="card c-teal frag"><h4>Ordered per partition</h4><p class="small mb0">Each partition numbers its events one by one: the <dfn>offset</dfn>. There is no order across partitions.</p></div>
-    <div class="card c-amber frag"><h4><dfn data-term="at least once|at-least-once delivery">At least once</dfn></h4><p class="small mb0">No event is skipped, but after a restart some arrive twice.</p></div>
+    <div class="card c-amber frag"><h4><dfn data-term="at least once|at-least-once delivery">At least once</dfn></h4><p class="small mb0">While events are kept, none is skipped. After a restart some arrive twice.</p></div>
     <div class="card c-coral frag"><h4>Kept for a while</h4><p class="small mb0">A consumer away longer than the retention period loses events.</p></div>
   </div>
   <aside class="notes"><p>Walk the flow: one dispensing line always goes to the same partition. Then one press per property; each comes back as a fault in the next slides. Press 1: order. Press 2: repeats. Press 3: loss.</p><p>After a restart the consumer reads again from its last saved position, which is why some events arrive twice. The usual open-source chain is Debezium reading the database log into Apache Kafka. The course installs neither; the lab's stream is simulated with the same properties. Kafka's documentation: a topic is divided into totally ordered partitions, and delivery is at least once by default. Each partition numbers its events with an offset, and the consumer saves the offset it has reached.</p></aside>
@@ -497,7 +497,7 @@ labs/producer=H1/month=2025-12/part-0.parquet</code></pre>
     </div>
     <div class="callout tip why"><b>Why.</b> The repeats are old events that arrive late. Drop repeats by lsn and apply in log order.</div>
   </div>
-  <aside class="notes"><p>Answer: B. In the lab, 22 lines were wrong this way. Ask what a merge that skips events at or below the lsn already applied would do: it ignores the repeats.</p></aside>
+  <aside class="notes"><p>Answer: B. In the lab, 22 lines were wrong this way. A merge that skips events at or below the lsn already applied ignores the repeats.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-2-3" data-auto="lab" data-lab="2.3">
@@ -610,6 +610,6 @@ labs/producer=H1/month=2025-12/part-0.parquet</code></pre>
 <section class="slide dark" id="next" data-label="Next">
   <div class="kicker">Next</div>
   <h2>Day 3: Synthesise and attack</h2>
-  <p class="lead">The university wants a copy. Tomorrow you make artificial patients and stays, measure whether the readmission model still works on them, and attack them to see what leaks.</p>
+  <p class="lead">The university wants a copy. Tomorrow you make artificial patients, test the readmission model on them, and attack them.</p>
   <aside class="notes"><p>Day 3 uses the study tables in labs/data/study, committed with the course: no lake needed. Delete labs/artifacts if disks are full; the Day 2 lake can be deleted too (consortium_lake.py writes it again).</p></aside>
 </section>

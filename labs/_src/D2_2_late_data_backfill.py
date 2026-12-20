@@ -231,7 +231,7 @@ try:
     apply(TABLE, DAYS[-1])
 except NotImplementedError:
     apply_safety_net(TABLE, DAYS[-1])
-U.check(fingerprints(TABLE) == once, "re-applying a delivery changes nothing (the idempotence of DS-202, now per partition)")
+U.check(fingerprints(TABLE) == once, "re-applying a delivery changes nothing (the load is idempotent, partition by partition)")
 
 # %% [markdown]
 # ## 4 · A backfill that survives a crash (7')

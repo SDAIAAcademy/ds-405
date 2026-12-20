@@ -48,7 +48,7 @@
     <div class="card c-amber frag"><h4>Partially synthetic</h4><p class="small mb0">Real records with some columns replaced by generated values. Closer to the truth, and closer to the people.</p></div>
   </div>
   <p class="small mt frag">A generator can memorise real people, so its output is tested by attack.</p>
-  <aside class="notes"><p>Press 1 and press 2: the two kinds. Ask: in a fully synthetic file no row is a real person; could it still give someone away? Press 3: yes, if the model memorised.</p><p>Use the dictionary's term, synthetic data, for both kinds, and say which kind every time. The vendor file of session 4 is neither: it is real rows with new identifiers and 1% noise. DS-309 covers de-identification and differential privacy for counts; synthetic data is taught here from the start.</p></aside>
+  <aside class="notes"><p>Press 1 and press 2: the two kinds. Ask: in a fully synthetic file no row is a real person; how could it still give someone away? Press 3: the model may have memorised them.</p><p>Use the dictionary's term, synthetic data, for both kinds, and say which kind every time. The vendor file of session 4 is neither: it is real rows with new identifiers and 1% noise. DS-309 covers de-identification and differential privacy for counts; synthetic data is taught here from the start.</p></aside>
 </section>
 
 <section class="slide" id="what-synthetic-is-for" data-label="Uses" data-lo="LO5">
@@ -254,7 +254,7 @@
   </table>
   <p class="caption">0 is identical. Kolmogorov-Smirnov distance for numbers, total variation distance for categories.</p>
   <p class="small frag" data-frag="c">On columns alone the baseline looks nearly perfect. Looking alike is not yet giving the same answer.</p>
-  <aside class="notes"><p>Read the first column for the two generators: almost equal. Ask: which of the two will have the larger correlation gap, and why? Press 1. Press 2: a third file, from a vendor, at exactly zero; let the room wonder. Press 3: the limit of looks.</p><p>Marginals alone rank the baseline close to the trees. The correlation gap separates them, but neither number says whether the study's answer survives. Do not explain the vendor's zero yet: session 4 does.</p></aside>
+  <aside class="notes"><p>Read the first column for the two generators: almost equal. Ask for a guess: the baseline draws every column alone, and 0 is identical; how large is its correlation gap? Press 1: 0.064, about five times the trees'. Press 2: a third file, from a vendor, at exactly zero; let the room wonder. Press 3: the limit of looks.</p><p>Marginals alone rank the baseline close to the trees. The correlation gap separates them, but neither number says whether the study's answer survives. Do not explain the vendor's zero yet: session 4 does.</p></aside>
 </section>
 
 <section class="slide" id="tstr" data-label="The model" data-lo="LO3">
@@ -327,12 +327,12 @@
 <section class="slide" id="attacks" data-label="Attacks" data-lo="LO3">
   <div class="kicker">Privacy by attack</div>
   <h2>Two attacks, both against a group the generator never saw</h2>
-  <p class="small">A member was in the training data; a non-member is in the holdout. Both groups have 1,849 patients.</p>
+  <p class="small">Members: 1,849 training patients drawn at random, as many as the holdout has. Non-members: the holdout.</p>
   <div class="cols cols-2">
     <div class="card c-teal flat"><h4><dfn data-term="distance to closest record|DCR">Distance to closest record</dfn> (DCR)</h4><p class="small mb0">For each synthetic record: is the nearest real record a member? <span class="frag" data-frag="a">No copying: about half the time, 0.5.</span></p></div>
     <div class="card c-purple flat frag" data-frag="b"><h4><dfn>Membership inference</dfn></h4><p class="small mb0">For each real record: guess "was in training" from its distance to the nearest synthetic record. AUC 0.5 is guessing, 1.0 is certainty.</p></div>
   </div>
-  <aside class="notes"><p>Explain members and the first attack. Ask: if the generator copied nobody, what share of nearest records would be members? Press 1: half, because the groups are equal. Press 2: the second attack, from the other side.</p><p>Equal group sizes make 0.5 the no-leak value for both measures. Distances: each column coded and scaled by its spread in the training data, then Euclidean. Patients are compared with patients, encounters with encounters, because a generator can be safe on one table and copy the other.</p></aside>
+  <aside class="notes"><p>Explain the two groups: 1,849 of the 4,151 training patients, so that the groups are equal. Then the first attack. Ask: if the generator copied nobody, what share of nearest records would be members? Press 1: half, because the groups are equal. Press 2: the second attack, from the other side.</p><p>Equal group sizes make 0.5 the no-leak value for both measures. Distances: each column coded and scaled by its spread in the training data, then Euclidean. Patients are compared with patients, encounters with encounters, because a generator can be safe on one table and copy the other.</p></aside>
 </section>
 
 <section class="slide" id="twins" data-label="Exact twins" data-lo="LO3">
@@ -343,7 +343,7 @@
     <div class="stat center frag" data-frag="a"><div class="big">21%</div><div class="lbl">of non-members, never seen by the generator, have one too</div></div>
   </div>
   <p class="small mt frag" data-frag="b">Never count matches alone: compare members with non-members.</p>
-  <aside class="notes"><p>Take a vote on the heading. Ask what else they would need to know. Press 1: the same figure for non-members. Press 2: the rule.</p><p>Nine coarse attributes: many real people share a combination, so a synthetic patient often matches someone exactly by chance. Counting exact matches alone over-states risk for coarse tables and under-states it for detailed ones. The comparison with the holdout is what calibrates it.</p></aside>
+  <aside class="notes"><p>Take a vote on the heading. Ask for a guess: how many of the patients the generator never saw have a twin too? Press 1: 21%. Press 2: the rule.</p><p>Nine coarse attributes: many real people share a combination, so a synthetic patient often matches someone exactly by chance. Counting exact matches alone over-states risk for coarse tables and under-states it for detailed ones. The comparison with the holdout is what calibrates it.</p></aside>
 </section>
 
 <section class="slide" id="attack-results" data-label="Pass or fail" data-lo="LO3">
