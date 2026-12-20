@@ -2,9 +2,9 @@
   "v": 1,
   "engine": "1.1.2",
   "build": {
-    "at": "2026-12-20T09:17:16Z",
-    "version": "2027.4.1",
-    "commit": "5151797"
+    "at": "2026-12-20T13:34:24Z",
+    "version": "2027.5.0",
+    "commit": "8e61667"
   },
   "lang": "en",
   "dir": "ltr",
@@ -15,7 +15,7 @@
   "course": {
     "id": "ds-405",
     "code": "DS-405",
-    "version": "2027.4.1",
+    "version": "2027.5.0",
     "title": "Data Preparation at Scale: Contracts, Synthetic Data and Privacy",
     "tagline": "Contract and link several data producers, prepare 30 million rows idempotently on a laptop, and release health data only after measuring its utility and its risk",
     "description": "Participants run data preparation for a fictional health data consortium (the case organisation): three hospital groups send encounter, laboratory and pharmacy extracts (about 30 million synthetic rows) for a readmission study, and a university partner wants a copy. They contract the producers and link their patients without sharing identifiers, rebuild preparation as an incremental pipeline over partitioned columnar tables with late data, backfills and change data capture, generate and attack synthetic versions, spend one privacy budget across many releases, compare privacy-enhancing methods for four requests, and write a release decision a privacy officer could sign. Single-table contracts and gated pipelines come from DS-311; de-identification and differential privacy for counts from DS-309; idempotent loads from DS-202.",
@@ -37,7 +37,7 @@
     "repo": "SDAIAAcademy/ds-405",
     "home": "../index.html",
     "format": "intensive",
-    "format_note": "Intensive: 4 teaching days of four sessions and a capstone day, with guided pre-work and a tracked follow-up task",
+    "format_note": "Intensive: 4 teaching days of four sessions and a capstone day, with a short revision list before Day 1 and a tracked follow-up task",
     "shape": "4 teaching days + capstone day",
     "hours": {
       "instruction": 6,

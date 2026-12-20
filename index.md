@@ -1,7 +1,7 @@
 ---
 course: "Data Preparation at Scale: Contracts, Synthetic Data and Privacy"
 code: "DS-405"
-version: "2027.4.1"
+version: "2027.5.0"
 language: "en"
 view: "trainee"
 source: "https://sdaiaacademy.github.io/ds-405/index.html"
@@ -19,7 +19,7 @@ Participants run data preparation for a fictional health data consortium (the ca
 
 **Who it is for:** Specialists. Data scientists who have completed the level 300 core and practicum, or can show equivalent work: an analysis they led from question to recommendation and defended.
 
-**Format:** Intensive: 4 teaching days of four sessions and a capstone day, with guided pre-work and a tracked follow-up task
+**Format:** Intensive: 4 teaching days of four sessions and a capstone day, with a short revision list before Day 1 and a tracked follow-up task
 
 ## The case study
 
@@ -224,4 +224,4 @@ A release package for one of three data requests (contracts, pipeline, protected
 
 SDAIA Academy · Data Science Track · Data Preparation at Scale: Contracts, Synthetic Data and Privacy
 
-Course version 2027.4.1 · engine 1.1.2 · built 2026-12-20 · commit 5151797
+Course version 2027.5.0 · engine 1.1.2 · built 2026-12-20 · commit 8e61667

@@ -1,7 +1,7 @@
 ---
 course: "Data Preparation at Scale: Contracts, Synthetic Data and Privacy"
 code: "DS-405"
-version: "2027.4.1"
+version: "2027.5.0"
 deck: "day1"
 day: 1
 language: "en"
