@@ -34,14 +34,14 @@
       <tr><td>pharmacy</td><td class="num">7,200,144</td></tr>
       <tr class="hl"><td>total</td><td class="num">30,000,600</td></tr>
     </table>
-    <div class="stat center frag" data-frag="a"><div class="big">88 MB</div></div>
+    <div class="stat center frag" data-frag="a"><div class="big">87 MB</div></div>
   </div>
   <pre class="code s mt-s frag" data-frag="b" data-file="data/lake/raw"><code>labs/producer=H2/month=2025-01/part-0.parquet
 labs/producer=H2/month=2025-02/part-0.parquet
 ...
 labs/producer=H1/month=2025-12/part-0.parquet</code></pre>
   <p class="small frag" data-frag="b">Each folder, here one producer and one month, is a <dfn>partition</dfn>.</p>
-  <aside class="notes"><p>Ask for a guess: thirty million rows, how many megabytes? Press 1: 88. Press 2: how the files lie in the lake, the folder that holds the year.</p><p>The setup cell runs consortium_lake.py with a fixed seed. On the course's laptop the full lake took about 55 seconds to write and is 88 MB on disk: Parquet compresses repeated identifiers and codes well. Quick mode writes 1 percent (299,700 rows) in about two seconds. Partitions are folders named key=value: producer and month.</p></aside>
+  <aside class="notes"><p>Ask for a guess: thirty million rows, how many megabytes? Press 1: 87. Press 2: how the files lie in the lake, the folder that holds the year.</p><p>The setup cell runs consortium_lake.py with a fixed seed. On the course's laptop the full lake took about 55 seconds to write and is 89 MB on disk with the January deliveries and the change stream; the three tables on the slide take 87 MB. Parquet compresses repeated identifiers and codes well. Quick mode writes 1 percent (299,700 rows) in about two seconds. Partitions are folders named key=value: producer and month.</p></aside>
 </section>
 
 <section class="slide" id="rows-vs-columns" data-label="Two layouts" data-lo="LO2">
