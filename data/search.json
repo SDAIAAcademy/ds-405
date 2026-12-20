@@ -1,10 +1,10 @@
 {
   "v": 1,
-  "engine": "1.1.1",
+  "engine": "1.1.2",
   "build": {
-    "at": "2026-12-20T01:57:55Z",
-    "version": "2027.4.0",
-    "commit": "68312fb"
+    "at": "2026-12-20T09:17:16Z",
+    "version": "2027.4.1",
+    "commit": "5151797"
   },
   "lang": "en",
   "dir": "ltr",
@@ -483,7 +483,7 @@
       "n": 5,
       "session": 1,
       "title": "One year from three producers: how big is it on disk?",
-      "text": "The data today One year from three producers: how big is it on disk? Table Rows encounters 1,200,024 labs (six tests, three rounds) 21,600,432 pharmacy 7,200,144 total 30,000,600 88 MB labs/producer=H2/month=2025-01/part-0.parquet labs/producer=H2/month=2025-02/part-0.parquet ... labs/producer=H1/month=2025-12/part-0.parquet Each folder, here one producer and one month, is a partition.",
+      "text": "The data today One year from three producers: how big is it on disk? Table Rows encounters 1,200,024 labs (six tests, three rounds) 21,600,432 pharmacy 7,200,144 total 30,000,600 87 MB labs/producer=H2/month=2025-01/part-0.parquet labs/producer=H2/month=2025-02/part-0.parquet ... labs/producer=H1/month=2025-12/part-0.parquet Each folder, here one producer and one month, is a partition.",
       "href": "../slides/day2.html#the-lake"
     },
     {
@@ -743,8 +743,8 @@
       "id": "deletes",
       "n": 34,
       "session": 3,
-      "title": "1,706 dispensing lines were cancelled in one day",
-      "text": "Cancelled lines 1,706 dispensing lines were cancelled in one day Kept by mistake, a cancelled line adds a medicine the patient never took. In the history, a delete closes the line's last version and opens nothing.",
+      "title": "1,706 cancellations arrived in one day",
+      "text": "Cancelled lines 1,706 cancellations arrived in one day Kept by mistake, a cancelled line adds a medicine the patient never took. In the history, a delete closes the line's last version and opens nothing.",
       "href": "../slides/day2.html#deletes"
     },
     {
@@ -852,7 +852,7 @@
       "n": 46,
       "session": 4,
       "title": "Lineage records which run read what and wrote what",
-      "text": "One event per run Lineage records which run read what and wrote what {\"eventType\": \"FAIL\", \"job\": {\"namespace\": \"consortium\", \"name\": \"consortium.labs_gate\"}, \"run\": {\"runId\": \"dba00c8e-...\", \"facets\": {\"gate\": {\"invalid\": 100002, \"rows\": 600012}}}, \"inputs\": [{\"name\": \"raw/labs/producer=H1/month=2025-09\"}], \"outputs\": [{\"name\": \"quarantine/labs/producer=H1/month=2025-09\"}]} The format is OpenLineage, an open standard.",
+      "text": "One event per run Lineage records which run read what and wrote what {\"eventType\": \"FAIL\", \"job\": {\"namespace\": \"consortium\", \"name\": \"consortium.labs_gate\"}, \"run\": {\"runId\": \"352468d2-...\", \"facets\": {\"gate\": {\"invalid\": 100002, \"rows\": 600012}}}, \"inputs\": [{\"name\": \"raw/labs/producer=H1/month=2025-09\"}], \"outputs\": [{\"name\": \"quarantine/labs/producer=H1/month=2025-09\"}]} The format is OpenLineage, an open standard.",
       "href": "../slides/day2.html#openlineage"
     },
     {
@@ -1158,7 +1158,7 @@
       "n": 29,
       "session": 3,
       "title": "Train on synthetic, test on real",
-      "text": "Lab 3.3 · 25 min Train on synthetic, test on real Train the readmission model on each synthetic dataset, test it on real holdout data, and compare with fidelity scores and the study's own estimate. Open in Colab Fidelity: marginals and correlations 6 min Train on real, test on real: the reference 5 min Train on synthetic, test on real 7 min The study's estimate on each dataset 4 min The utility report 3 min ✱ Stretch: Which feature's importance moved most, and why",
+      "text": "Lab 3.3 · 25 min Train on synthetic, test on real Train the readmission model on each synthetic dataset, test it on real holdout data, and compare with fidelity scores and the study's own estimate. Open in Colab Fidelity: marginals and correlations 6 min Train on real, test on real: the reference 5 min Train on synthetic, test on real 7 min The study's estimate on each dataset 4 min The utility report 3 min ✱ Stretch: Repeat with a gradient-boosted model and see whether the ranking changes",
       "href": "../slides/day3.html#lab-3-3"
     },
     {

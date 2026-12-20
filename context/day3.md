@@ -1,7 +1,7 @@
 ---
 course: "Data Preparation at Scale: Contracts, Synthetic Data and Privacy"
 code: "DS-405"
-version: "2027.4.0"
+version: "2027.4.1"
 deck: "day3"
 day: 3
 language: "en"
@@ -369,7 +369,7 @@ Train the readmission model on each synthetic dataset, test it on real holdout d
 - [ ] Train on synthetic, test on real (7 min)
 - [ ] The study's estimate on each dataset (4 min)
 - [ ] The utility report (3 min)
-- [ ] ✱ Stretch: Which feature's importance moved most, and why
+- [ ] ✱ Stretch: Repeat with a gradient-boosted model and see whether the ranking changes
 
 ### Session 4: Privacy is measured by attack
 

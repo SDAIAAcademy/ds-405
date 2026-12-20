@@ -1,7 +1,7 @@
 ---
 course: "Data Preparation at Scale: Contracts, Synthetic Data and Privacy"
 code: "DS-405"
-version: "2027.4.0"
+version: "2027.4.1"
 scope: "course"
 language: "en"
 view: "trainee"
@@ -674,7 +674,7 @@ Course map: Day 2 of 4, session 1 of 4
 | pharmacy | 7,200,144 |
 | total | 30,000,600 |
 
-**88 MB**
+**87 MB**
 
 ```
 # file: data/lake/raw
@@ -1029,7 +1029,7 @@ One simulated day of a 480,000-line table: 4,416 inserts, 1,891 updates, 129 del
 
 In log order, the last event of each line by lsn decides: 211,092 current lines.
 
-#### [day2#deletes] 1,706 dispensing lines were cancelled in one day
+#### [day2#deletes] 1,706 cancellations arrived in one day
 
 *Cancelled lines*
 
@@ -1176,7 +1176,7 @@ One sixth, and there are six tests: every creatinine result is out of range.
 // file: artifacts/D2_4/today.jsonl
 {"eventType": "FAIL",
  "job": {"namespace": "consortium", "name": "consortium.labs_gate"},
- "run": {"runId": "dba00c8e-...", "facets": {"gate": {"invalid": 100002, "rows": 600012}}},
+ "run": {"runId": "352468d2-...", "facets": {"gate": {"invalid": 100002, "rows": 600012}}},
  "inputs":  [{"name": "raw/labs/producer=H1/month=2025-09"}],
  "outputs": [{"name": "quarantine/labs/producer=H1/month=2025-09"}]}
 ```
@@ -1590,7 +1590,7 @@ Train the readmission model on each synthetic dataset, test it on real holdout d
 - [ ] Train on synthetic, test on real (7 min)
 - [ ] The study's estimate on each dataset (4 min)
 - [ ] The utility report (3 min)
-- [ ] ✱ Stretch: Which feature's importance moved most, and why
+- [ ] ✱ Stretch: Repeat with a gradient-boosted model and see whether the ranking changes
 
 ### Session 4: Privacy is measured by attack
 
