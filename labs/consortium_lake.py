@@ -4,7 +4,7 @@
 # ///
 """The Day 2 lake: about 30 million synthetic rows in partitioned Parquet, written on demand.
 
-    uv run python consortium_lake.py            # full size: 30 million rows (a few minutes, about 1 GB on disk)
+    uv run python consortium_lake.py            # full size: 30 million rows (a few minutes, about 90 MB on disk)
     DS405_QUICK=1 uv run python consortium_lake.py   # 1 percent: about 300,000 rows (seconds)
 
 Layout (hive partitions):

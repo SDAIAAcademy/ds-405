@@ -490,7 +490,7 @@ H1:
     </div>
     <div class="callout warn small frag" data-frag="c"><b>The worse case.</b> Had H3 kept the old name, every type check would pass and creatinine would jump 88-fold.</div>
   </div>
-  <aside class="notes"><p>A schema diff compares the column names and types of two extracts. Ask the heading, then: what would you look at next? Press 1: the values. Press 2: the finding. Press 3: the same change under the old name, which no schema diff shows.</p><p>Numbers from the course's run of Lab 1.4, step 3. Only the range rule of the contract (20 to 1,500 µmol/L) would notice in the worse case, and only for values that cross it. Day 2 adds a distribution gate for exactly this.</p></aside>
+  <aside class="notes"><p>A schema diff compares the column names and types of two extracts. Ask the heading, then: what would you look at next? Press 1: the values. Press 2: the finding. Press 3: the same change under the old name, which no schema diff shows.</p><p>Numbers from the course's run of Lab 1.4, step 3. Only the range rule of the contract (20 to 1,500 µmol/L) would notice in the worse case: the contract multiplies by 88.42 once more, so all 600 values fall outside it. Day 2 adds a distribution gate for a change of scale that stays inside the range.</p></aside>
 </section>
 
 <section class="slide" id="policy-as-data" data-label="Policy as data" data-lo="LO1">

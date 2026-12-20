@@ -1,5 +1,14 @@
 # Changes
 
+## 2027.4.1 (2026-12-20)
+
+Corrections after every figure was compared with the full run of the labs. No answer key, dataset or computation changes.
+
+- Day 1: the notes of `hidden-change` and the text of Lab 1.4 say that, if H3 kept the old column name and changed the unit, the range rule would fail on every row, not only on some values.
+- Day 2: `deletes` says that 1,706 cancellations arrived, not that 1,706 lines were cancelled, because some events of that day were lost. `openlineage` shows the run id that Lab 2.4 prints.
+- Day 2: Lab 2.2 says that only a full vacuum deletes a file the table's log never mentioned, once it is older than the retention period. The help text of `consortium_lake.py` gives the lake's size as about 90 MB, not 1 GB.
+- Day 3: the text of Lab 3.3 lists all eleven features of the study's model; diabetes and age 75 or over were missing. The stretch of Lab 3.3 in `course.json` is now the one in the notebook.
+
 ## 2027.4.0 (2026-12-20)
 
 Pacing: one idea at a time, each term explained before it is used. No slide, checkpoint or figure was removed; answer keys, outcomes and lab code are unchanged.

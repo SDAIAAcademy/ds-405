@@ -372,7 +372,8 @@ U.check(seen_after == feb.height, f"registered through the writer: {seen_after} 
 # %% [markdown]
 # 🔍 In a Hive-style catalogue the same symptom has another cure: `ALTER TABLE ... ADD PARTITION`
 # for one folder, or `MSCK REPAIR TABLE` for all of them. The stray file itself is still on disk and
-# not part of the table: a later vacuum deletes it.
+# not part of the table. A later full vacuum (`vacuum(full=True)` in this library) deletes it, once
+# it is older than the retention period; the default vacuum here leaves it.
 
 # %% [markdown]
 # ## ✱ Stretch · Partition by day and count the small files

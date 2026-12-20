@@ -115,8 +115,8 @@ U.check(fidelity["independent"]["pairwise"] > 2 * fidelity["trees"]["pairwise"],
 # ## 2 · The real baseline: train real, test real (5')
 #
 # The study's model: logistic regression on the features of `U.model_rows` (heart failure, CKD,
-# age, prior admissions, length of stay, medicines, discharge against advice, a repeat stay, and
-# CKD times length of stay). Fit it on the real training patients and score it on the holdout:
+# diabetes, age, age 75 or over, prior admissions, length of stay, medicines, discharge against
+# advice, a repeat stay, and CKD times length of stay). Fit it on the real training patients and score it on the holdout:
 # that AUC (TRTR) is the ceiling a synthetic file can reach.
 
 # %%

@@ -407,7 +407,7 @@ labs/producer=H1/month=2025-12/part-0.parquet</code></pre>
 
 <section class="slide" id="deletes" data-label="Cancelled" data-lo="LO2">
   <div class="kicker">Cancelled lines</div>
-  <h2>1,706 dispensing lines were cancelled in one day</h2>
+  <h2>1,706 cancellations arrived in one day</h2>
   <ul class="bullets">
     <li class="frag">Kept by mistake, a cancelled line adds a medicine the patient never took.</li>
     <li class="frag">In the history, a delete closes the line's last version and opens nothing.</li>
@@ -555,7 +555,7 @@ labs/producer=H1/month=2025-12/part-0.parquet</code></pre>
   <h2><dfn>Lineage</dfn> records which run read what and wrote what</h2>
   <pre class="code s" data-file="artifacts/D2_4/today.jsonl"><code class="language-json">{"eventType": "FAIL",
  "job": {"namespace": "consortium", "name": "consortium.labs_gate"},
- "run": {"runId": "dba00c8e-...", "facets": {"gate": {"invalid": 100002, "rows": 600012}}},
+ "run": {"runId": "352468d2-...", "facets": {"gate": {"invalid": 100002, "rows": 600012}}},
  "inputs":  [{"name": "raw/labs/producer=H1/month=2025-09"}],
  "outputs": [{"name": "quarantine/labs/producer=H1/month=2025-09"}]}</code></pre>
   <p class="small mt-s">The format is OpenLineage, an open standard.</p>

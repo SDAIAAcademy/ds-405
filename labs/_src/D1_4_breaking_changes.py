@@ -173,7 +173,8 @@ U.check(any(c["kind"] == "unit_change" for c in changes), "the unit change hidde
 # 🔍 Run Lab 1.2's contract on version 2 in your head: `Creatinine_mgdl` is gone, so the column map
 # fails loudly; that is good. The dangerous version is the one where H3 kept the old **name** and
 # changed the unit: every type check passes and creatinine jumps 88-fold. Only the plausible-range
-# rule of the contract (20 to 1,500 µmol/L) would notice, and only for some values.
+# rule of the contract (20 to 1,500 µmol/L) would notice. It would fail on every row, because
+# the contract multiplies by 88.42 once more.
 
 # %% [markdown]
 # ## 4 · Apply the policy: version, notice, approver (5')

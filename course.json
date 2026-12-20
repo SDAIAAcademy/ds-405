@@ -3,7 +3,7 @@
   "engine": "1",
   "id": "ds-405",
   "code": "DS-405",
-  "version": "2027.4.0",
+  "version": "2027.4.1",
   "lang": "en",
   "title": {
     "en": "Data Preparation at Scale: Contracts, Synthetic Data and Privacy",
@@ -631,7 +631,7 @@
                 "minutes": 3
               }
             ],
-            "stretch": "Which feature's importance moved most, and why"
+            "stretch": "Repeat with a gradient-boosted model and see whether the ranking changes"
           }
         },
         {
