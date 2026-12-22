@@ -1,7 +1,7 @@
 ---
 course: "Data Preparation at Scale: Contracts, Synthetic Data and Privacy"
 code: "DS-405"
-version: "2027.5.0"
+version: "2027.6.0"
 scope: "course"
 language: "en"
 view: "trainee"
@@ -2235,9 +2235,10 @@ Rehearse once, record a backup, try the demo on this screen.
 
 *After the course*
 
+- **Follow-up task, within four weeks:** pick one release your organisation made this year and write its decision record as in Lab 4.4
+- **Send the trainer** the record, with the residual risk as a measured number, or a line that says it was never measured; remove names and restricted details
 - **Your project stays yours:** keep it reproducible and add the next improvement you named today
 - **Next in the Academy:** DS-309 goes deeper into privacy on a single table, DS-311 into data contracts and gates
-- **At work:** pick one release your organisation made this year and write its decision record as in Lab 4.4
 
 #### [capstone#thanks] Thank you
 

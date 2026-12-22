@@ -2,16 +2,16 @@
   "v": 1,
   "engine": "1.1.2",
   "build": {
-    "at": "2026-12-20T13:34:24Z",
-    "version": "2027.5.0",
-    "commit": "8e61667"
+    "at": "2026-12-22T13:13:39Z",
+    "version": "2027.6.0",
+    "commit": "c71f523"
   },
   "lang": "en",
   "dir": "ltr",
   "totals": {
     "decks": 5,
     "slides": 188,
-    "words": 12479,
+    "words": 12509,
     "notes": 167,
     "notes_ratio": 0.89,
     "activities": 19,
@@ -42,7 +42,7 @@
       "columns": 74,
       "images": 0,
       "drawings": 16,
-      "fragments": 436
+      "fragments": 437
     },
     "minutes": 800
   },
@@ -881,7 +881,7 @@
       "label": "Capstone",
       "title": "Capstone: a release package and its defence",
       "slides": 11,
-      "words": 430,
+      "words": 460,
       "notes": 10,
       "notes_ratio": 0.91,
       "activities": 0,
@@ -912,7 +912,7 @@
         "columns": 3,
         "images": 0,
         "drawings": 0,
-        "fragments": 10
+        "fragments": 11
       },
       "minutes": null,
       "sessions": []

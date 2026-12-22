@@ -1,7 +1,7 @@
 ---
 course: "Data Preparation at Scale: Contracts, Synthetic Data and Privacy"
 code: "DS-405"
-version: "2027.5.0"
+version: "2027.6.0"
 language: "en"
 view: "trainee"
 source: "https://sdaiaacademy.github.io/ds-405/index.html"
@@ -224,4 +224,4 @@ A release package for one of three data requests (contracts, pipeline, protected
 
 SDAIA Academy · Data Science Track · Data Preparation at Scale: Contracts, Synthetic Data and Privacy
 
-Course version 2027.5.0 · engine 1.1.2 · built 2026-12-20 · commit 8e61667
+Course version 2027.6.0 · engine 1.1.2 · built 2026-12-22 · commit c71f523

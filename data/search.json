@@ -2,9 +2,9 @@
   "v": 1,
   "engine": "1.1.2",
   "build": {
-    "at": "2026-12-20T13:34:24Z",
-    "version": "2027.5.0",
-    "commit": "8e61667"
+    "at": "2026-12-22T13:13:39Z",
+    "version": "2027.6.0",
+    "commit": "c71f523"
   },
   "lang": "en",
   "dir": "ltr",
@@ -1689,7 +1689,7 @@
       "n": 10,
       "session": 0,
       "title": "Keep going",
-      "text": "After the course Keep going Your project stays yours: keep it reproducible and add the next improvement you named today Next in the Academy: DS-309 goes deeper into privacy on a single table, DS-311 into data contracts and gates At work: pick one release your organisation made this year and write its decision record as in Lab 4.4",
+      "text": "After the course Keep going Follow-up task, within four weeks: pick one release your organisation made this year and write its decision record as in Lab 4.4 Send the trainer the record, with the residual risk as a measured number, or a line that says it was never measured; remove names and restricted details Your project stays yours: keep it reproducible and add the next improvement you named today Next in the Academy: DS-309 goes deeper into privacy on a single table, DS-311 into data contracts and gates",
       "href": "../slides/capstone.html#what-next"
     },
     {
