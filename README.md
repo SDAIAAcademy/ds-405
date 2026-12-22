@@ -87,6 +87,8 @@ The three requests: **R-A**, the university partner's copy for readmission model
 
 **Assessment.** The capstone rubric: contracts and pipeline 25, synthetic data validation 25, privacy method and risk 25, release decision 15, reproducibility 10 (75%); the live defence of the release decision (25%). Passing: 70% overall and at least 60% on the capstone rubric. In the defence the participant re-runs one attack on a table the assessor chooses; run logs and commit history are the evidence of authorship.
 
+**Follow-up task.** Within four weeks of the capstone day, choose one data release that your organisation made this year and write its decision record in the form of Lab 4.4: the request, the decision, the method, the residual risk with a measured number, the checkable conditions and the approver. If the risk was never measured, say so in the record. Remove names and restricted details, then send the record to the trainer.
+
 **AI use.** AI off for the first contract (Lab 1.2). In the other labs an AI tutor may explain errors but writes no generator or attack code. AI is allowed in full for the capstone, which is defended live.
 
 ## Before Day 1
