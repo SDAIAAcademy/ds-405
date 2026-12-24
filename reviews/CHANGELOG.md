@@ -1,5 +1,11 @@
 # Changes
 
+## 2027.6.1 (2026-12-24)
+
+No slide, lab, data, outcome or question changed.
+
+- The audience line now opens with "Practitioners", the word the Academy uses for people who do, or are training to do, the hands-on work of a field. It said "Specialists". Who the course is for has not changed.
+
 ## 2027.6.0 (2026-12-22)
 
 - Changed: the tracked follow-up task now says what to hand in, to whom and by when: the decision record of one release at the participant's organisation, in the form of Lab 4.4, sent to the trainer within four weeks of the capstone day. It is in the README and on the closing slide, where the same exercise was only a suggestion. No topic, lab, dataset, outcome or answer changes.

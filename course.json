@@ -3,7 +3,7 @@
   "engine": "1",
   "id": "ds-405",
   "code": "DS-405",
-  "version": "2027.6.0",
+  "version": "2027.6.1",
   "lang": "en",
   "title": {
     "en": "Data Preparation at Scale: Contracts, Synthetic Data and Privacy",
@@ -17,7 +17,7 @@
     "name": "Data Science",
     "level": "Expert"
   },
-  "audience": "Specialists. Data scientists who have completed the level 300 core and practicum, or can show equivalent work: an analysis they led from question to recommendation and defended.",
+  "audience": "Practitioners. Data scientists who have completed the level 300 core and practicum, or can show equivalent work: an analysis they led from question to recommendation and defended.",
   "prerequisites": [
     "DS-309 Responsible Data Science: Privacy, Fairness and Documentation",
     "DS-311 Data Quality, Labelling and Pipelines for Analysis",
