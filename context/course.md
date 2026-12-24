@@ -1,7 +1,7 @@
 ---
 course: "Data Preparation at Scale: Contracts, Synthetic Data and Privacy"
 code: "DS-405"
-version: "2027.6.0"
+version: "2027.6.1"
 scope: "course"
 language: "en"
 view: "trainee"
@@ -14,7 +14,7 @@ Contract and link several data producers, prepare 30 million rows idempotently o
 
 Participants run data preparation for a fictional health data consortium (the case organisation): three hospital groups send encounter, laboratory and pharmacy extracts (about 30 million synthetic rows) for a readmission study, and a university partner wants a copy. They contract the producers and link their patients without sharing identifiers, rebuild preparation as an incremental pipeline over partitioned columnar tables with late data, backfills and change data capture, generate and attack synthetic versions, spend one privacy budget across many releases, compare privacy-enhancing methods for four requests, and write a release decision a privacy officer could sign. Single-table contracts and gated pipelines come from DS-311; de-identification and differential privacy for counts from DS-309; idempotent loads from DS-202.
 
-- **Audience:** Specialists. Data scientists who have completed the level 300 core and practicum, or can show equivalent work: an analysis they led from question to recommendation and defended.
+- **Audience:** Practitioners. Data scientists who have completed the level 300 core and practicum, or can show equivalent work: an analysis they led from question to recommendation and defended.
 - **Prerequisites:** DS-309 Responsible Data Science: Privacy, Fairness and Documentation; DS-311 Data Quality, Labelling and Pipelines for Analysis; Writes SQL with window functions and cleans data with a data-frame library; Setup: a laptop CPU with uv, or Google Colab. No model and no API key is needed. Run 00_setup_check before Day 1; see labs/README.md.
 - **Case study:** A health data consortium of three hospital groups: The case organisation is a fictional health data consortium of three hospital groups (H1, H2 and H3) that send encounter, laboratory and pharmacy extracts for a 30-day readmission study, while a university partner asks for a copy. Participants contract and link the three producers, rebuild preparation as an incremental pipeline over partitioned columnar tables, generate and attack synthetic patient and encounter tables, spend a privacy budget over twelve monthly releases, pool a rate without pooling records, and write the release decision for the university. All data is synthetic, generated with a fixed seed, with planted identifiers and planted problems.
 
