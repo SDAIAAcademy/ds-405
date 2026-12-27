@@ -224,4 +224,4 @@ A release package for one of three data requests (contracts, pipeline, protected
 
 SDAIA Academy · Data Science Track · Data Preparation at Scale: Contracts, Synthetic Data and Privacy
 
-Course version 2027.6.2 · engine 1.1.2 · built 2026-12-24 · commit 1113129
+Course version 2027.6.2 · engine 1.1.3 · built 2026-12-24 · commit 1113129
